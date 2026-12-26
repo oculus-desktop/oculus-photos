@@ -101,7 +101,7 @@ public abstract class AppWindow : PageWindow {
         application_instance.set_accels_for_action (ACTION_PREFIX + ACTION_UNDO, {"<Ctrl>Z"});
 
         var css_provider = new Gtk.CssProvider ();
-        css_provider.load_from_resource ("io/elementary/photos/application.css");
+        css_provider.load_from_resource ("/com/oculusdesktop/photos/application.css");
         Gtk.StyleContext.add_provider_for_screen (Gdk.Screen.get_default (), css_provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
 
         window_settings = new GLib.Settings (GSettingsConfigurationEngine.WINDOW_PREFS_SCHEMA_NAME);
