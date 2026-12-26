@@ -36,7 +36,6 @@ public void preconfigure (File initial_file) {
 
 public void app_init () throws Error {
     Db.init ();
-    Plugins.init ();
     Slideshow.init ();
     PhotoFileFormat.init_supported ();
     assert (initial_file != null);

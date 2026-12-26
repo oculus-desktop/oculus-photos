@@ -432,7 +432,7 @@ public abstract class SinglePhotoPage : Page {
         zoom_high_quality = !fast;
 
         if (direction != null && !transition_clock.is_in_progress ()) {
-            Spit.Transitions.Visuals visuals = new Spit.Transitions.Visuals (old_scaled,
+            Transitions.Visuals visuals = new Transitions.Visuals (old_scaled,
                     old_scaled_pos, scaled, scaled_pos, parse_color ("#000"));
 
             transition_clock.start (visuals, direction.to_transition_direction (), transition_duration_msec,

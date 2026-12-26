@@ -24,7 +24,6 @@ add_project_arguments([
 )
 
 libexecdir = join_paths(get_option('prefix'), get_option('libexecdir'), meson.project_name())
-pluginsdir = join_paths(get_option('prefix'), get_option('libdir'), meson.project_name(), 'plugins')
 
 conf_data = configuration_data()
 conf_data.set_quoted('PROJECT_NAME', meson.project_name())
@@ -48,7 +47,6 @@ gee_dep = dependency('gee-0.8', version: '>=0.8.5')
 # gexiv2 adopts API versioning since 0.15.0
 gexiv2_dep = dependency('gexiv2-0.16', 'gexiv2', version: '>=0.12.2')
 geocode_glib_dep = dependency('geocode-glib-2.0', 'geocode-glib-1.0')
-gmodule_dep = dependency('gmodule-2.0', version: '>=2.76.0')
 gstreamer_dep = dependency('gstreamer-1.0', version: '>=1.0.0')
 gstreamer_base_dep = dependency('gstreamer-base-1.0', version: '>=1.0.0')
 gstreamer_plugins_base_dep = dependency('gstreamer-plugins-base-1.0', version: '>=1.0.0')
@@ -78,7 +76,6 @@ dependencies = [
     gee_dep,
     gexiv2_dep,
     geocode_glib_dep,
-    gmodule_dep,
     gstreamer_dep,
     gstreamer_base_dep,
     gstreamer_plugins_base_dep,
@@ -112,19 +109,10 @@ icons_gresource = gnome.compile_resources(
     source_dir: 'data/icons'
 )
 
-transitions_gresource = gnome.compile_resources(
-    'gresource_plugin_transitions',
-    'plugins/pantheon-photos-transitions/com.oculusdesktop.photos.plugins.transitions.gresource.xml',
-    source_dir: 'plugins/pantheon-photos-transitions'
-)
-
 subdir('data')
 subdir('src')
 subdir('thumbnailer')
 subdir('tests')
-if get_option('plugins')
-    subdir('plugins')
-endif
 subdir('po')
 if get_option('documentation')
     subdir('docs')

@@ -116,11 +116,6 @@ src/photos/PngSupport.vala
 src/photos/RawSupport.vala
 src/photos/TiffSupport.vala
 src/photos/WebPSupport.vala
-src/plugins/SpitInterfaces.vala
-src/plugins/TransitionsInterfaces.vala
-src/plugins/Plugins.vala
-src/plugins/StandardHostInterface.vala
-src/plugins/ManifestWidget.vala
 src/searches/Branch.vala
 src/searches/SearchBoolean.vala
 src/sidebar/Branch.vala
@@ -133,6 +128,17 @@ src/sidebar/metadata/LibraryProperties.vala
 src/sidebar/metadata/MetadataSidebar.vala
 src/sidebar/metadata/Properties.vala
 src/slideshow/Slideshow.vala
+src/slideshow/Transitions.vala
+src/slideshow/effects/BlindsEffect.vala
+src/slideshow/effects/ChessEffect.vala
+src/slideshow/effects/CircleEffect.vala
+src/slideshow/effects/CirclesEffect.vala
+src/slideshow/effects/ClockEffect.vala
+src/slideshow/effects/CrumbleEffect.vala
+src/slideshow/effects/FadeEffect.vala
+src/slideshow/effects/SlideEffect.vala
+src/slideshow/effects/SquaresEffect.vala
+src/slideshow/effects/StripesEffect.vala
 src/slideshow/TransitionEffects.vala
 src/tags/Branch.vala
 src/tags/HierarchicalTagIndex.vala
@@ -184,16 +190,4 @@ src/Widgets/SearchRowText.vala
 src/Widgets/ContractMenuItem.vala
 src/Widgets/CustomPrintTab.vala
 
-plugins/pantheon-photos-transitions/StripesEffect.vala
-plugins/pantheon-photos-transitions/SquaresEffect.vala
-plugins/pantheon-photos-transitions/SlideEffect.vala
-plugins/pantheon-photos-transitions/shotwell-transitions.vala
-plugins/pantheon-photos-transitions/Resources.vala
-plugins/pantheon-photos-transitions/FadeEffect.vala
-plugins/pantheon-photos-transitions/CrumbleEffect.vala
-plugins/pantheon-photos-transitions/ClockEffect.vala
-plugins/pantheon-photos-transitions/CirclesEffect.vala
-plugins/pantheon-photos-transitions/CircleEffect.vala
-plugins/pantheon-photos-transitions/ChessEffect.vala
-plugins/pantheon-photos-transitions/BlindsEffect.vala
 

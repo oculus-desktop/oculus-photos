@@ -49,8 +49,6 @@ public const string CROP_PIVOT_RETICLE = "object-rotate-right";
 public const string PUBLISH = "applications-internet";
 public const string MERGE = "object-merge";
 
-public const string ICON_GENERIC_PLUGIN = "extension";
-public const string ICON_SLIDESHOW_EXTENSION_POINT = "media-playback-start";
 
 public const string ICON_ZOOM_IN = "zoom-in-symbolic";
 public const string ICON_ZOOM_OUT = "zoom-out-symbolic";

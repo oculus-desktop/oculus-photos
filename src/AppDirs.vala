@@ -242,14 +242,6 @@ class AppDirs {
                : get_exec_dir ();
     }
 
-    public static File get_system_plugins_dir () {
-        return get_lib_dir ().get_child ("plugins");
-    }
-
-    public static File get_user_plugins_dir () {
-        return File.new_for_path (GLib.Environment.get_user_data_dir ()).get_child (PROJECT_NAME).get_child ("plugins");
-    }
-
     public static File get_thumbnailer_bin () {
         const string FILENAME = "video-thumbnailer";
         File f = File.new_for_path (AppDirs.get_libexec_dir ().get_path () + "/thumbnailer/" + FILENAME);

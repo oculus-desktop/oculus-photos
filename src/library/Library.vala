@@ -21,7 +21,6 @@ namespace Library {
 
 public void app_init () throws Error {
     Db.init ();
-    Plugins.init ();
     Slideshow.init ();
     PhotoFileFormat.init_supported ();
     Library.TrashSidebarEntry.init ();

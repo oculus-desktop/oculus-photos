@@ -18,25 +18,21 @@
 * Boston, MA 02110-1301 USA
 */
 
-private class ChessEffectDescriptor : ShotwellTransitionDescriptor {
-    public ChessEffectDescriptor (GLib.File resource_directory) {
-        base (resource_directory);
-    }
-
+public class ChessEffectDescriptor : Transitions.Descriptor {
     public override unowned string get_id () {
         return "com.oculusdesktop.photos.transitions.chess";
     }
 
-    public override unowned string get_pluggable_name () {
+    public override unowned string get_name () {
         return _ ("Chess");
     }
 
-    public override Spit.Transitions.Effect create (Spit.HostInterface host) {
+    public override Transitions.Effect create () {
         return new ChessEffect ();
     }
 }
 
-private class ChessEffect : Object, Spit.Transitions.Effect {
+private class ChessEffect : Object, Transitions.Effect {
     private const int DESIRED_FPS = 25;
     private const int MIN_FPS = 10;
     private const int SQUARE_SIZE = 100;
@@ -51,7 +47,7 @@ private class ChessEffect : Object, Spit.Transitions.Effect {
         min_fps = ChessEffect.MIN_FPS;
     }
 
-    public void start (Spit.Transitions.Visuals visuals, Spit.Transitions.Motion motion) {
+    public void start (Transitions.Visuals visuals, Transitions.Motion motion) {
         square_count_y = visuals.to_pos.height / SQUARE_SIZE + 2;
         square_count_x = visuals.to_pos.width / SQUARE_SIZE + 2;
     }
@@ -60,7 +56,7 @@ private class ChessEffect : Object, Spit.Transitions.Effect {
         return true;
     }
 
-    public void paint (Spit.Transitions.Visuals visuals, Spit.Transitions.Motion motion, Cairo.Context ctx,
+    public void paint (Transitions.Visuals visuals, Transitions.Motion motion, Cairo.Context ctx,
                        int width, int height, int frame_number) {
         double alpha = motion.get_alpha (frame_number);
         double size = 2 * alpha * SQUARE_SIZE;
@@ -75,7 +71,7 @@ private class ChessEffect : Object, Spit.Transitions.Effect {
             for (double y = 0; y <= square_count_y; y++) {
                 for (double x = 0; x <= square_count_x; x++) {
                     double translation = (x + y) % 2 == 0 ? -1.5 * SQUARE_SIZE : 1.5 * SQUARE_SIZE;
-                    if (motion.direction == Spit.Transitions.Direction.FORWARD) {
+                    if (motion.direction == Transitions.Direction.FORWARD) {
                         ctx.rectangle (visuals.to_pos.x + translation + x * SQUARE_SIZE,
                                        visuals.to_pos.y + y * SQUARE_SIZE, size, SQUARE_SIZE);
                     } else {
@@ -91,7 +87,7 @@ private class ChessEffect : Object, Spit.Transitions.Effect {
         }
     }
 
-    public void advance (Spit.Transitions.Visuals visuals, Spit.Transitions.Motion motion, int frame_number) {
+    public void advance (Transitions.Visuals visuals, Transitions.Motion motion, int frame_number) {
     }
 
     public void cancel () {

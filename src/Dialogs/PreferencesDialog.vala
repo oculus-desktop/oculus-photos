@@ -103,26 +103,13 @@ public class PreferencesDialog {
         library_grid.attach (default_raw_developer_label, 0, 6, 1, 1);
         library_grid.attach (default_raw_developer_combo, 1, 6, 1, 1);
 
-        var manifest_widget = new Plugins.ManifestWidget ();
-
-        var stack = new Gtk.Stack ();
-        stack.expand = true;
-        stack.margin = 6;
-        stack.add_titled (library_grid, "library", _("Library"));
-        stack.add_titled (manifest_widget, "plugins", _("Plugins"));
-
-        var switcher = new Gtk.StackSwitcher ();
-        switcher.halign = Gtk.Align.CENTER;
-        switcher.homogeneous = true;
-        switcher.expand = true;
-        switcher.margin_bottom = 6;
-        switcher.stack = stack;
+        library_grid.expand = true;
+        library_grid.margin = 6;
 
         var content = dialog.get_content_area () as Gtk.Box;
         content.margin = 6;
         content.margin_top = 0;
-        content.add (switcher);
-        content.add (stack);
+        content.add (library_grid);
 
         var close_button = dialog.add_button (_("_Close"), Gtk.ResponseType.CLOSE);
         ((Gtk.Button) close_button).clicked.connect (on_close);

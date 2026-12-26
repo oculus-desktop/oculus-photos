@@ -18,25 +18,21 @@
 * Boston, MA 02110-1301 USA
 */
 
-private class BlindsEffectDescriptor : ShotwellTransitionDescriptor {
-    public BlindsEffectDescriptor (GLib.File resource_directory) {
-        base (resource_directory);
-    }
-
+public class BlindsEffectDescriptor : Transitions.Descriptor {
     public override unowned string get_id () {
         return "com.oculusdesktop.photos.transitions.blinds";
     }
 
-    public override unowned string get_pluggable_name () {
+    public override unowned string get_name () {
         return _ ("Blinds");
     }
 
-    public override Spit.Transitions.Effect create (Spit.HostInterface host) {
+    public override Transitions.Effect create () {
         return new BlindsEffect ();
     }
 }
 
-private class BlindsEffect : Object, Spit.Transitions.Effect {
+private class BlindsEffect : Object, Transitions.Effect {
     private const int DESIRED_FPS = 30;
     private const int MIN_FPS = 15;
 
@@ -58,7 +54,7 @@ private class BlindsEffect : Object, Spit.Transitions.Effect {
         return true;
     }
 
-    public void start (Spit.Transitions.Visuals visuals, Spit.Transitions.Motion motion) {
+    public void start (Transitions.Visuals visuals, Transitions.Motion motion) {
         if (visuals.from_pixbuf != null) {
             blind_count = visuals.to_pixbuf.width / BLIND_WIDTH;
             current_blind_width =
@@ -76,7 +72,7 @@ private class BlindsEffect : Object, Spit.Transitions.Effect {
         }
     }
 
-    public void paint (Spit.Transitions.Visuals visuals, Spit.Transitions.Motion motion, Cairo.Context ctx,
+    public void paint (Transitions.Visuals visuals, Transitions.Motion motion, Cairo.Context ctx,
                        int width, int height, int frame_number) {
         double alpha = motion.get_alpha (frame_number);
         int y = visuals.to_pos.y;
@@ -99,7 +95,7 @@ private class BlindsEffect : Object, Spit.Transitions.Effect {
         ctx.paint ();
     }
 
-    public void advance (Spit.Transitions.Visuals visuals, Spit.Transitions.Motion motion, int frame_number) {
+    public void advance (Transitions.Visuals visuals, Transitions.Motion motion, int frame_number) {
     }
 
     public void cancel () {

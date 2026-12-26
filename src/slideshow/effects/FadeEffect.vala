@@ -18,25 +18,21 @@
 * Boston, MA 02110-1301 USA
 */
 
-private class FadeEffectDescriptor : ShotwellTransitionDescriptor {
-    public FadeEffectDescriptor (GLib.File resource_directory) {
-        base (resource_directory);
-    }
-
+public class FadeEffectDescriptor : Transitions.Descriptor {
     public override unowned string get_id () {
         return "com.oculusdesktop.photos.transitions.fade";
     }
 
-    public override unowned string get_pluggable_name () {
+    public override unowned string get_name () {
         return _ ("Fade");
     }
 
-    public override Spit.Transitions.Effect create (Spit.HostInterface host) {
+    public override Transitions.Effect create () {
         return new FadeEffect ();
     }
 }
 
-private class FadeEffect : Object, Spit.Transitions.Effect {
+private class FadeEffect : Object, Transitions.Effect {
     private const int DESIRED_FPS = 30;
     private const int MIN_FPS = 20;
 
@@ -48,14 +44,14 @@ private class FadeEffect : Object, Spit.Transitions.Effect {
         min_fps = FadeEffect.MIN_FPS;
     }
 
-    public void start (Spit.Transitions.Visuals visuals, Spit.Transitions.Motion motion) {
+    public void start (Transitions.Visuals visuals, Transitions.Motion motion) {
     }
 
     public bool needs_clear_background () {
         return true;
     }
 
-    public void paint (Spit.Transitions.Visuals visuals, Spit.Transitions.Motion motion, Cairo.Context ctx,
+    public void paint (Transitions.Visuals visuals, Transitions.Motion motion, Cairo.Context ctx,
                        int width, int height, int frame_number) {
         double alpha = motion.get_alpha (frame_number);
 
@@ -72,7 +68,7 @@ private class FadeEffect : Object, Spit.Transitions.Effect {
         }
     }
 
-    public void advance (Spit.Transitions.Visuals visuals, Spit.Transitions.Motion motion, int frame_number) {
+    public void advance (Transitions.Visuals visuals, Transitions.Motion motion, int frame_number) {
     }
 
     public void cancel () {

@@ -24,45 +24,29 @@ public class TransitionEffectsManager {
     private static TransitionEffectsManager? instance = null;
 
     // effects are stored by effect ID
-    private Gee.Map<string, Spit.Transitions.Descriptor> effects = new Gee.HashMap <
-    string, Spit.Transitions.Descriptor > ();
-    private Spit.Transitions.Descriptor null_descriptor = new NullTransitionDescriptor ();
-    private Spit.Transitions.Descriptor random_descriptor = new RandomEffectDescriptor ();
+    private Gee.Map<string, Transitions.Descriptor> effects = new Gee.HashMap <
+    string, Transitions.Descriptor > ();
+    private Transitions.Descriptor null_descriptor = new NullTransitionDescriptor ();
+    private Transitions.Descriptor random_descriptor = new RandomEffectDescriptor ();
 
     private TransitionEffectsManager () {
-        load_transitions ();
-        Plugins.Notifier.get_instance ().pluggable_activation.connect (load_transitions);
-    }
+        Transitions.Descriptor[] all = {
+            null_descriptor,
+            random_descriptor,
+            new FadeEffectDescriptor (),
+            new SlideEffectDescriptor (),
+            new CrumbleEffectDescriptor (),
+            new BlindsEffectDescriptor (),
+            new CircleEffectDescriptor (),
+            new CirclesEffectDescriptor (),
+            new ClockEffectDescriptor (),
+            new SquaresEffectDescriptor (),
+            new ChessEffectDescriptor (),
+            new StripesEffectDescriptor ()
+        };
 
-    ~TransitionEffectsManager () {
-        Plugins.Notifier.get_instance ().pluggable_activation.disconnect (load_transitions);
-    }
-
-    private void load_transitions () {
-        effects.clear ();
-
-        // add null and random effect first
-        effects.set (null_descriptor.get_id (), null_descriptor);
-        effects.set (random_descriptor.get_id (), random_descriptor);
-
-        // load effects from plug-ins
-        Gee.Collection<Spit.Pluggable> pluggables = Plugins.get_pluggables_for_type (
-                    typeof (Spit.Transitions.Descriptor));
-        foreach (Spit.Pluggable pluggable in pluggables) {
-            int pluggable_interface = pluggable.get_pluggable_interface (Spit.Transitions.CURRENT_INTERFACE,
-                                      Spit.Transitions.CURRENT_INTERFACE);
-            if (pluggable_interface != Spit.Transitions.CURRENT_INTERFACE) {
-                warning ("Unable to load transitions plug-in %s: reported interface %d",
-                         Plugins.get_pluggable_module_id (pluggable), pluggable_interface);
-
-                continue;
-            }
-
-            Spit.Transitions.Descriptor desc = (Spit.Transitions.Descriptor) pluggable;
-            if (effects.has_key (desc.get_id ()))
-                warning ("Multiple transitions loaded with same effect ID %s", desc.get_id ());
-            else
-                effects.set (desc.get_id (), desc);
+        foreach (var desc in all) {
+            effects.set (desc.get_id (), desc);
         }
     }
 
@@ -86,37 +70,37 @@ public class TransitionEffectsManager {
 
     public Gee.Collection<string> get_effect_names (owned CompareDataFunc<string>? comparator = null) {
         Gee.Collection<string> effect_names = new Gee.TreeSet<string> ((owned) comparator);
-        foreach (Spit.Transitions.Descriptor desc in effects.values)
-            effect_names.add (desc.get_pluggable_name ());
+        foreach (Transitions.Descriptor desc in effects.values)
+            effect_names.add (desc.get_name ());
 
         return effect_names;
     }
 
     public string? get_id_for_effect_name (string effect_name) {
-        foreach (Spit.Transitions.Descriptor desc in effects.values) {
-            if (desc.get_pluggable_name () == effect_name)
+        foreach (Transitions.Descriptor desc in effects.values) {
+            if (desc.get_name () == effect_name)
                 return desc.get_id ();
         }
 
         return null;
     }
 
-    public Spit.Transitions.Descriptor? get_effect_descriptor (string effect_id) {
+    public Transitions.Descriptor? get_effect_descriptor (string effect_id) {
         return effects.get (effect_id);
     }
 
     public string get_effect_name (string effect_id) {
-        Spit.Transitions.Descriptor? desc = get_effect_descriptor (effect_id);
+        Transitions.Descriptor? desc = get_effect_descriptor (effect_id);
 
-        return (desc != null) ? desc.get_pluggable_name () : _ ("(None)");
+        return (desc != null) ? desc.get_name () : _ ("(None)");
     }
 
-    public Spit.Transitions.Descriptor get_null_descriptor () {
+    public Transitions.Descriptor get_null_descriptor () {
         return null_descriptor;
     }
 
     public TransitionClock? create_transition_clock (string effect_id) {
-        Spit.Transitions.Descriptor? desc = get_effect_descriptor (effect_id);
+        Transitions.Descriptor? desc = get_effect_descriptor (effect_id);
 
         return (desc != null) ? new TransitionClock (desc) : null;
     }
@@ -132,27 +116,27 @@ public class TransitionClock {
     // either immediately or quite soon (in an expose event).
     public delegate void RepaintCallback ();
 
-    private Spit.Transitions.Descriptor desc;
-    private Spit.Transitions.Effect effect;
+    private Transitions.Descriptor desc;
+    private Transitions.Effect effect;
     private int desired_fps;
     private int min_fps;
     private int current_fps = 0;
     private OpTimer paint_timer;
-    private Spit.Transitions.Visuals? visuals = null;
-    private Spit.Transitions.Motion? motion = null;
+    private Transitions.Visuals? visuals = null;
+    private Transitions.Motion? motion = null;
     private unowned RepaintCallback? repaint = null;
     private uint timer_id = 0;
     private int64 time_started = 0;
     private int frame_number = 0;
     private bool cancelled = false;
 
-    public TransitionClock (Spit.Transitions.Descriptor desc) {
+    public TransitionClock (Transitions.Descriptor desc) {
         this.desc = desc;
 
-        effect = desc.create (new Plugins.StandardHostInterface (desc, "transitions"));
+        effect = desc.create ();
         effect.get_fps (out desired_fps, out min_fps);
 
-        paint_timer = new OpTimer (desc.get_pluggable_name ());
+        paint_timer = new OpTimer (desc.get_name ());
     }
 
     ~TransitionClock () {
@@ -165,7 +149,7 @@ public class TransitionClock {
         return (!cancelled && motion != null) ? frame_number < motion.total_frames : false;
     }
 
-    public void start (Spit.Transitions.Visuals visuals, Spit.Transitions.Direction direction,
+    public void start (Transitions.Visuals visuals, Transitions.Direction direction,
                        int duration_msec, RepaintCallback repaint) {
         reset ();
 
@@ -175,7 +159,7 @@ public class TransitionClock {
 
         this.visuals = visuals;
         this.repaint = repaint;
-        motion = new Spit.Transitions.Motion (direction, desired_fps, duration_msec);
+        motion = new Transitions.Motion (direction, desired_fps, duration_msec);
 
         effect.start (visuals, motion);
 
@@ -285,33 +269,23 @@ public class TransitionClock {
     }
 }
 
-public class NullTransitionDescriptor : Object, Spit.Pluggable, Spit.Transitions.Descriptor {
+public class NullTransitionDescriptor : Transitions.Descriptor {
     public const string EFFECT_ID = "com.oculusdesktop.photos.transitions.null";
 
-    public int get_pluggable_interface (int min_host_version, int max_host_version) {
-        return Spit.Transitions.CURRENT_INTERFACE;
-    }
-
-    public unowned string get_id () {
+    public override unowned string get_id () {
         return EFFECT_ID;
     }
 
-    public unowned string get_pluggable_name () {
+    public override unowned string get_name () {
         return _ ("None");
     }
 
-    public void get_info (ref Spit.PluggableInfo info) {
-    }
-
-    public void activation (bool enabled) {
-    }
-
-    public Spit.Transitions.Effect create (Spit.HostInterface host) {
+    public override Transitions.Effect create () {
         return new NullEffect ();
     }
 }
 
-public class NullEffect : Object, Spit.Transitions.Effect {
+public class NullEffect : Object, Transitions.Effect {
     public NullEffect () {
     }
 
@@ -320,45 +294,35 @@ public class NullEffect : Object, Spit.Transitions.Effect {
         min_fps = 0;
     }
 
-    public void start (Spit.Transitions.Visuals visuals, Spit.Transitions.Motion motion) {
+    public void start (Transitions.Visuals visuals, Transitions.Motion motion) {
     }
 
     public bool needs_clear_background () {
         return false;
     }
 
-    public void paint (Spit.Transitions.Visuals visuals, Spit.Transitions.Motion motion, Cairo.Context ctx,
+    public void paint (Transitions.Visuals visuals, Transitions.Motion motion, Cairo.Context ctx,
                        int width, int height, int frame_number) {
     }
 
-    public void advance (Spit.Transitions.Visuals visuals, Spit.Transitions.Motion motion, int frame_number) {
+    public void advance (Transitions.Visuals visuals, Transitions.Motion motion, int frame_number) {
     }
 
     public void cancel () {
     }
 }
-public class RandomEffectDescriptor : Object, Spit.Pluggable, Spit.Transitions.Descriptor {
+public class RandomEffectDescriptor : Transitions.Descriptor {
     public const string EFFECT_ID = "com.oculusdesktop.photos.transitions.random";
 
-    public int get_pluggable_interface (int min_host_version, int max_host_version) {
-        return Spit.Transitions.CURRENT_INTERFACE;
-    }
-
-    public unowned string get_id () {
+    public override unowned string get_id () {
         return EFFECT_ID;
     }
 
-    public unowned string get_pluggable_name () {
+    public override unowned string get_name () {
         return _ ("Random");
     }
 
-    public void get_info (ref Spit.PluggableInfo info) {
-    }
-
-    public void activation (bool enabled) {
-    }
-
-    public Spit.Transitions.Effect create (Spit.HostInterface host) {
+    public override Transitions.Effect create () {
         return new NullEffect ();
     }
 }

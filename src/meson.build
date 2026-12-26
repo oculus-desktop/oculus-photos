@@ -1,8 +1,3 @@
-library_files = files(
-    'plugins/SpitInterfaces.vala',
-    'plugins/TransitionsInterfaces.vala'
-)
-
 photos_files = files(
     'AppDirs.vala',
     'Application.vala',
@@ -137,10 +132,6 @@ photos_files = files(
     'photos/RawSupport.vala',
     'photos/TiffSupport.vala',
 
-    'plugins/Plugins.vala',
-    'plugins/StandardHostInterface.vala',
-    'plugins/ManifestWidget.vala',
-
     'searches/Branch.vala',
     'searches/SearchBoolean.vala',
 
@@ -157,6 +148,17 @@ photos_files = files(
 
     'slideshow/Slideshow.vala',
     'slideshow/TransitionEffects.vala',
+    'slideshow/Transitions.vala',
+    'slideshow/effects/BlindsEffect.vala',
+    'slideshow/effects/ChessEffect.vala',
+    'slideshow/effects/CircleEffect.vala',
+    'slideshow/effects/CirclesEffect.vala',
+    'slideshow/effects/ClockEffect.vala',
+    'slideshow/effects/CrumbleEffect.vala',
+    'slideshow/effects/FadeEffect.vala',
+    'slideshow/effects/SlideEffect.vala',
+    'slideshow/effects/SquaresEffect.vala',
+    'slideshow/effects/StripesEffect.vala',
 
     'tags/Branch.vala',
     'tags/HierarchicalTagIndex.vala',
@@ -216,18 +218,10 @@ photos_files = files(
 photos_exe = executable(
     meson.project_name(),
     photos_files,
-    library_files,
     icons_gresource,
     global_gresource,
     dependencies: dependencies,
     include_directories: vapi_include,
     export_dynamic: true,
     install: true
-)
-
-# We declare a dependency to be used by plugins
-photos_dep = declare_dependency(
-    dependencies: dependencies,
-    include_directories: [vapi_include, include_directories('.')],
-    link_with: photos_exe
 )

@@ -18,25 +18,21 @@
 * Boston, MA 02110-1301 USA
 */
 
-private class ClockEffectDescriptor : ShotwellTransitionDescriptor {
-    public ClockEffectDescriptor (GLib.File resource_directory) {
-        base (resource_directory);
-    }
-
+public class ClockEffectDescriptor : Transitions.Descriptor {
     public override unowned string get_id () {
         return "com.oculusdesktop.photos.transitions.clock";
     }
 
-    public override unowned string get_pluggable_name () {
+    public override unowned string get_name () {
         return _ ("Clock");
     }
 
-    public override Spit.Transitions.Effect create (Spit.HostInterface host) {
+    public override Transitions.Effect create () {
         return new ClockEffect ();
     }
 }
 
-private class ClockEffect : Object, Spit.Transitions.Effect {
+private class ClockEffect : Object, Transitions.Effect {
     private const int DESIRED_FPS = 25;
     private const int MIN_FPS = 15;
     private const double TOP_RADIANT = 0.5 * Math.PI;
@@ -49,19 +45,19 @@ private class ClockEffect : Object, Spit.Transitions.Effect {
         min_fps = ClockEffect.MIN_FPS;
     }
 
-    public void start (Spit.Transitions.Visuals visuals, Spit.Transitions.Motion motion) {
+    public void start (Transitions.Visuals visuals, Transitions.Motion motion) {
     }
 
     public bool needs_clear_background () {
         return true;
     }
 
-    public void paint (Spit.Transitions.Visuals visuals, Spit.Transitions.Motion motion, Cairo.Context ctx,
+    public void paint (Transitions.Visuals visuals, Transitions.Motion motion, Cairo.Context ctx,
                        int width, int height, int frame_number) {
         double alpha = motion.get_alpha (frame_number);
         double start_angle = -TOP_RADIANT, stop_angle = -TOP_RADIANT;
 
-        if (motion.direction == Spit.Transitions.Direction.FORWARD)
+        if (motion.direction == Transitions.Direction.FORWARD)
             stop_angle = alpha * Math.PI * 2 - TOP_RADIANT;
         else
             start_angle = (2 * (1 - alpha)) * Math.PI - TOP_RADIANT;
@@ -86,7 +82,7 @@ private class ClockEffect : Object, Spit.Transitions.Effect {
         }
     }
 
-    public void advance (Spit.Transitions.Visuals visuals, Spit.Transitions.Motion motion, int frame_number) {
+    public void advance (Transitions.Visuals visuals, Transitions.Motion motion, int frame_number) {
     }
 
     public void cancel () {

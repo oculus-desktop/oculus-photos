@@ -28,15 +28,6 @@ public errordomain ConfigurationError {
 }
 
 public interface ConfigurationEngine : GLib.Object {
-    public abstract bool get_plugin_bool (string domain, string id, string key, bool def);
-    public abstract void set_plugin_bool (string domain, string id, string key, bool val);
-    public abstract double get_plugin_double (string domain, string id, string key, double def);
-    public abstract void set_plugin_double (string domain, string id, string key, double val);
-    public abstract int get_plugin_int (string domain, string id, string key, int def);
-    public abstract void set_plugin_int (string domain, string id, string key, int val);
-    public abstract string? get_plugin_string (string domain, string id, string key, string? def);
-    public abstract void set_plugin_string (string domain, string id, string key, string? val);
-    public abstract void unset_plugin_key (string domain, string id, string key);
 }
 
 public abstract class ConfigurationFacade : Object {
@@ -51,45 +42,5 @@ public abstract class ConfigurationFacade : Object {
     }
 
     //
-    // allow plugins to get & set arbitrary properties
     //
-    public virtual bool get_plugin_bool (string domain, string id, string key, bool def) {
-        return get_engine ().get_plugin_bool (domain, id, key, def);
-    }
-
-    public virtual void set_plugin_bool (string domain, string id, string key, bool val) {
-        get_engine ().set_plugin_bool (domain, id, key, val);
-    }
-
-    public virtual double get_plugin_double (string domain, string id, string key, double def) {
-        return get_engine ().get_plugin_double (domain, id, key, def);
-    }
-
-    public virtual void set_plugin_double (string domain, string id, string key, double val) {
-        get_engine ().set_plugin_double (domain, id, key, val);
-    }
-
-    public virtual int get_plugin_int (string domain, string id, string key, int def) {
-        return get_engine ().get_plugin_int (domain, id, key, def);
-    }
-
-    public virtual void set_plugin_int (string domain, string id, string key, int val) {
-        get_engine ().set_plugin_int (domain, id, key, val);
-    }
-
-    public virtual string? get_plugin_string (string domain, string id, string key, string? def) {
-        string? result = get_engine ().get_plugin_string (domain, id, key, def);
-        return (result == "") ? null : result;
-    }
-
-    public virtual void set_plugin_string (string domain, string id, string key, string? val) {
-        if (val == null)
-            val = "";
-
-        get_engine ().set_plugin_string (domain, id, key, val);
-    }
-
-    public virtual void unset_plugin_key (string domain, string id, string key) {
-        get_engine ().unset_plugin_key (domain, id, key);
-    }
 }

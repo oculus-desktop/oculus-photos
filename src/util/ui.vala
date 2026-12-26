@@ -27,13 +27,13 @@ public enum Direction {
     FORWARD,
     BACKWARD;
 
-    public Spit.Transitions.Direction to_transition_direction () {
+    public Transitions.Direction to_transition_direction () {
         switch (this) {
         case FORWARD:
-            return Spit.Transitions.Direction.FORWARD;
+            return Transitions.Direction.FORWARD;
 
         case BACKWARD:
-            return Spit.Transitions.Direction.BACKWARD;
+            return Transitions.Direction.BACKWARD;
 
         default:
             error ("Unknown Direction %s", this.to_string ());

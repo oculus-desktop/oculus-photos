@@ -18,25 +18,21 @@
 * Boston, MA 02110-1301 USA
 */
 
-private class SquaresEffectDescriptor : ShotwellTransitionDescriptor {
-    public SquaresEffectDescriptor (GLib.File resource_directory) {
-        base (resource_directory);
-    }
-
+public class SquaresEffectDescriptor : Transitions.Descriptor {
     public override unowned string get_id () {
         return "com.oculusdesktop.photos.transitions.squares";
     }
 
-    public override unowned string get_pluggable_name () {
+    public override unowned string get_name () {
         return _ ("Squares");
     }
 
-    public override Spit.Transitions.Effect create (Spit.HostInterface host) {
+    public override Transitions.Effect create () {
         return new SquaresEffect ();
     }
 }
 
-private class SquaresEffect : Object, Spit.Transitions.Effect {
+private class SquaresEffect : Object, Transitions.Effect {
     private const int DESIRED_FPS = 25;
     private const int MIN_FPS = 10;
     private const int SQUARE_SIZE = 100;
@@ -51,7 +47,7 @@ private class SquaresEffect : Object, Spit.Transitions.Effect {
         min_fps = SquaresEffect.MIN_FPS;
     }
 
-    public void start (Spit.Transitions.Visuals visuals, Spit.Transitions.Motion motion) {
+    public void start (Transitions.Visuals visuals, Transitions.Motion motion) {
         square_count_x = visuals.to_pos.width / SQUARE_SIZE + 1;
         square_count_y = visuals.to_pos.height / SQUARE_SIZE + 1;
     }
@@ -60,7 +56,7 @@ private class SquaresEffect : Object, Spit.Transitions.Effect {
         return true;
     }
 
-    public void paint (Spit.Transitions.Visuals visuals, Spit.Transitions.Motion motion, Cairo.Context ctx,
+    public void paint (Transitions.Visuals visuals, Transitions.Motion motion, Cairo.Context ctx,
                        int width, int height, int frame_number) {
         double alpha = motion.get_alpha (frame_number);
         if (visuals.from_pixbuf != null) {
@@ -88,7 +84,7 @@ private class SquaresEffect : Object, Spit.Transitions.Effect {
         }
     }
 
-    public void advance (Spit.Transitions.Visuals visuals, Spit.Transitions.Motion motion, int frame_number) {
+    public void advance (Transitions.Visuals visuals, Transitions.Motion motion, int frame_number) {
     }
 
     public void cancel () {
