@@ -35,7 +35,7 @@ public class SavedSearchPage : CollectionPage {
 
     // The search logic and parameters are contained in the SavedSearch.
     private SavedSearch search;
-    private Gtk.Menu page_sidebar_menu;
+    private Menu page_sidebar_menu;
 
     public SavedSearchPage (SavedSearch search) {
         base (search.get_name ());
@@ -46,19 +46,19 @@ public class SavedSearchPage : CollectionPage {
             get_view ().monitor_source_collection (sources, new SavedSearchManager (this, search), null);
     }
 
-    public override Gtk.Menu? get_page_sidebar_menu () {
+    public override Menu? get_page_sidebar_menu () {
         if (page_sidebar_menu == null) {
-            page_sidebar_menu = new Gtk.Menu ();
+            page_sidebar_menu = new Menu ();
 
-            var rename_menu_item = new Gtk.MenuItem.with_mnemonic (Resources.RENAME_SEARCH_MENU);
+            var rename_menu_item = new MenuItem.with_mnemonic (Resources.RENAME_SEARCH_MENU);
             var rename_action = get_action ("RenameSearch");
             rename_menu_item.activate.connect (() => rename_action.activate ());
 
-            var edit_menu_item = new Gtk.MenuItem.with_mnemonic (Resources.EDIT_SEARCH_MENU);
+            var edit_menu_item = new MenuItem.with_mnemonic (Resources.EDIT_SEARCH_MENU);
             var edit_action = get_action ("EditSearch");
             edit_menu_item.activate.connect (() => edit_action.activate ());
 
-            var delete_menu_item = new Gtk.MenuItem.with_mnemonic (Resources.DELETE_SEARCH_MENU);
+            var delete_menu_item = new MenuItem.with_mnemonic (Resources.DELETE_SEARCH_MENU);
             var delete_action = get_action ("DeleteSearch");
             delete_menu_item.activate.connect (() => delete_action.activate ());
 
@@ -71,16 +71,16 @@ public class SavedSearchPage : CollectionPage {
         return page_sidebar_menu;
     }
 
-    protected override Gtk.ActionEntry[] init_collect_action_entries () {
-        Gtk.ActionEntry[] actions = base.init_collect_action_entries ();
+    protected override ActionEntry[] init_collect_action_entries () {
+        ActionEntry[] actions = base.init_collect_action_entries ();
 
-        Gtk.ActionEntry rename_search = { "RenameSearch", null, Resources.TRANSLATABLE, null, null, on_rename_search };
+        ActionEntry rename_search = { "RenameSearch", null, Resources.TRANSLATABLE, null, null, on_rename_search };
         actions += rename_search;
 
-        Gtk.ActionEntry edit_search = { "EditSearch", null, Resources.TRANSLATABLE, null, null, on_edit_search };
+        ActionEntry edit_search = { "EditSearch", null, Resources.TRANSLATABLE, null, null, on_edit_search };
         actions += edit_search;
 
-        Gtk.ActionEntry delete_search = { "DeleteSearch", null, Resources.TRANSLATABLE, null, null, on_delete_search };
+        ActionEntry delete_search = { "DeleteSearch", null, Resources.TRANSLATABLE, null, null, on_delete_search };
         actions += delete_search;
 
         return actions;

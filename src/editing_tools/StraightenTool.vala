@@ -185,14 +185,14 @@ public class StraightenTool : EditingTool {
     private bool use_high_qual = true;
     private OneShotScheduler? slider_sched = null;
 
-    private Gdk.Point crop_center;  // original center in image coordinates
+    private Point crop_center;  // original center in image coordinates
     private int crop_width;
     private int crop_height;
 
     private StraightenGuide guide = new StraightenGuide ();
 
     // As the crop box rotates, we adjust its center and/or scale it so that it fits in the image.
-    private Gdk.Point rotated_center;   // in image coordinates
+    private Point rotated_center;   // in image coordinates
     private double rotate_scale;    // always <= 1.0: rotation may shrink but not grow box
 
     private double preview_scale;
@@ -226,7 +226,7 @@ public class StraightenTool : EditingTool {
         // current crop to it
         double slider_val = window.angle_slider.get_value ();
 
-        Gdk.Point new_crop_center = rotate_point_arb (rotated_center,
+        Point new_crop_center = rotate_point_arb (rotated_center,
                                     image_dims.width, image_dims.height, slider_val);
 
         StraightenCommand command = new StraightenCommand (
@@ -276,7 +276,7 @@ public class StraightenTool : EditingTool {
         }
     }
 
-    public override bool on_keypress (Gdk.EventKey event) {
+    public override bool on_keypress (KeyEvent event) {
         if ((Gdk.keyval_name (event.keyval) == "KP_Enter") ||
                 (Gdk.keyval_name (event.keyval) == "Enter") ||
                 (Gdk.keyval_name (event.keyval) == "Return")) {
@@ -388,7 +388,7 @@ public class StraightenTool : EditingTool {
         prepare_image ();
 
         // set crosshair cursor
-        canvas.drawing_window.set_cursor (new Gdk.Cursor.for_display (Gdk.Display.get_default (), Gdk.CursorType.CROSSHAIR));
+        canvas.drawing_window.set_cursor (new Gdk.Cursor.for_display (Gdk.Display.get_default (), CursorType.CROSSHAIR));
 
         window = new StraightenToolWindow (canvas.container);
         bind_window_handlers ();

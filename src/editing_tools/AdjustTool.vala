@@ -671,10 +671,10 @@ public class EditingTools.AdjustTool : EditingTool {
         init_fp_pixel_cache (canvas.scaled_pixbuf);
     }
 
-    private bool on_hscale_reset (Gtk.Widget widget, Gdk.EventButton event) {
+    private bool on_hscale_reset (Gtk.Widget widget, ButtonEvent event) {
         var source = (Gtk.Scale) widget;
 
-        if (event.button == 1 && event.type == Gdk.EventType.BUTTON_PRESS
+        if (event.button == 1 && event.type == ButtonEventType.PRESS
                 && has_only_key_modifier (event.state, Gdk.ModifierType.CONTROL_MASK)) {
             // Left Mouse Button and CTRL pressed
             source.set_value (0);
@@ -835,7 +835,7 @@ public class EditingTools.AdjustTool : EditingTool {
         }
     }
 
-    public override bool on_keypress (Gdk.EventKey event) {
+    public override bool on_keypress (KeyEvent event) {
         if ((Gdk.keyval_name (event.keyval) == "KP_Enter") ||
                 (Gdk.keyval_name (event.keyval) == "Enter") ||
                 (Gdk.keyval_name (event.keyval) == "Return")) {

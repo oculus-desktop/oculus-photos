@@ -33,7 +33,7 @@ public abstract class MediaPage : CheckerboardPage {
     private SliderAssembly? connected_slider = null;
     private DragAndDropHandler dnd_handler = null;
     private MediaViewTracker tracker;
-    private Gtk.Menu page_context_menu;
+    private Menu page_context_menu;
 
     protected MediaPage (string page_name) {
         Object (page_name: page_name);
@@ -55,25 +55,25 @@ public abstract class MediaPage : CheckerboardPage {
         dnd_handler = new DragAndDropHandler (this);
     }
 
-    public override Gtk.Menu? get_page_context_menu () {
+    public override Menu? get_page_context_menu () {
         if (page_context_menu == null) {
-            page_context_menu = new Gtk.Menu ();
+            page_context_menu = new Menu ();
 
-            var title_menu_item = new Gtk.CheckMenuItem.with_mnemonic (_("_Titles"));
+            var title_menu_item = new CheckMenuItem.with_mnemonic (_("_Titles"));
             var title_action = get_action ("ViewTitle");
             title_action.bind_property ("active", title_menu_item, "active", BindingFlags.SYNC_CREATE | BindingFlags.BIDIRECTIONAL);
 
-            var comment_menu_item = new Gtk.CheckMenuItem.with_mnemonic (_("_Comments"));
+            var comment_menu_item = new CheckMenuItem.with_mnemonic (_("_Comments"));
             var comment_action = get_action ("ViewComment");
             comment_action.bind_property ("active", comment_menu_item, "active", BindingFlags.SYNC_CREATE | BindingFlags.BIDIRECTIONAL);
 
-            var tags_menu_item = new Gtk.CheckMenuItem.with_mnemonic (_("Ta_gs"));
+            var tags_menu_item = new CheckMenuItem.with_mnemonic (_("Ta_gs"));
             var tags_action = get_action ("ViewTags");
             tags_action.bind_property ("active", tags_menu_item, "active", BindingFlags.SYNC_CREATE | BindingFlags.BIDIRECTIONAL);
 
-            var sort_photos_menu_item = new Gtk.MenuItem.with_mnemonic (_("Sort _Photos"));
+            var sort_photos_menu_item = new MenuItem.with_mnemonic (_("Sort _Photos"));
 
-            var by_title_menu_item = new Gtk.RadioMenuItem.with_mnemonic (null, _("By _Title"));
+            var by_title_menu_item = new RadioMenuItem.with_mnemonic (null, _("By _Title"));
             var by_title_action = get_action ("SortByTitle");
             by_title_action.bind_property ("active", by_title_menu_item, "active", BindingFlags.SYNC_CREATE | BindingFlags.BIDIRECTIONAL);
             by_title_menu_item.activate.connect (() => {
@@ -82,7 +82,7 @@ public abstract class MediaPage : CheckerboardPage {
                 }
             });
 
-            var by_exposure_menu_item = new Gtk.RadioMenuItem.with_mnemonic_from_widget (by_title_menu_item, _("By Exposure _Date"));
+            var by_exposure_menu_item = new RadioMenuItem.with_mnemonic_from_widget (by_title_menu_item, _("By Exposure _Date"));
             var by_exposure_action = get_action ("SortByExposureDate");
             by_exposure_action.bind_property ("active", by_exposure_menu_item, "active", BindingFlags.SYNC_CREATE | BindingFlags.BIDIRECTIONAL);
             by_exposure_menu_item.activate.connect (() => {
@@ -91,7 +91,7 @@ public abstract class MediaPage : CheckerboardPage {
                 }
             });
 
-            var by_timestamp_menu_item = new Gtk.RadioMenuItem.with_mnemonic_from_widget (by_title_menu_item, _("By _File Modification Time"));
+            var by_timestamp_menu_item = new RadioMenuItem.with_mnemonic_from_widget (by_title_menu_item, _("By _File Modification Time"));
             var by_timestamp_action = get_action ("SortByTimestamp");
             by_timestamp_action.bind_property ("active", by_timestamp_menu_item, "active", BindingFlags.SYNC_CREATE | BindingFlags.BIDIRECTIONAL);
             by_timestamp_menu_item.activate.connect (() => {
@@ -100,7 +100,7 @@ public abstract class MediaPage : CheckerboardPage {
                 }
             });
 
-            var ascending_photos_menu_item = new Gtk.RadioMenuItem.with_mnemonic (null, _("_Ascending"));
+            var ascending_photos_menu_item = new RadioMenuItem.with_mnemonic (null, _("_Ascending"));
             var ascending_photos_action = get_action ("SortAscending");
             ascending_photos_action.bind_property ("active", ascending_photos_menu_item, "active", BindingFlags.SYNC_CREATE | BindingFlags.BIDIRECTIONAL);
             ascending_photos_menu_item.activate.connect (() => {
@@ -109,7 +109,7 @@ public abstract class MediaPage : CheckerboardPage {
                 }
             });
 
-            var descending_photos_menu_item = new Gtk.RadioMenuItem.with_mnemonic_from_widget (ascending_photos_menu_item, _("D_escending"));
+            var descending_photos_menu_item = new RadioMenuItem.with_mnemonic_from_widget (ascending_photos_menu_item, _("D_escending"));
             var descending_photos_action = get_action ("SortDescending");
             descending_photos_action.bind_property ("active", descending_photos_menu_item, "active", BindingFlags.SYNC_CREATE | BindingFlags.BIDIRECTIONAL);
             descending_photos_menu_item.activate.connect (() => {
@@ -118,18 +118,18 @@ public abstract class MediaPage : CheckerboardPage {
                 }
             });
 
-            var sort_photos_menu = new Gtk.Menu ();
+            var sort_photos_menu = new Menu ();
             sort_photos_menu.add (by_title_menu_item);
             sort_photos_menu.add (by_exposure_menu_item);
             sort_photos_menu.add (by_timestamp_menu_item);
-            sort_photos_menu.add (new Gtk.SeparatorMenuItem ());
+            sort_photos_menu.add (new SeparatorMenuItem ());
             sort_photos_menu.add (ascending_photos_menu_item);
             sort_photos_menu.add (descending_photos_menu_item);
             sort_photos_menu_item.set_submenu (sort_photos_menu);
 
-            var sort_menu_item = new Gtk.MenuItem.with_mnemonic (_("Sort _Events"));
+            var sort_menu_item = new MenuItem.with_mnemonic (_("Sort _Events"));
 
-            var ascending_menu_item = new Gtk.RadioMenuItem.with_mnemonic (null, _("_Ascending"));
+            var ascending_menu_item = new RadioMenuItem.with_mnemonic (null, _("_Ascending"));
             var ascending_action = get_common_action ("CommonSortEventsAscending");
             ascending_action.bind_property ("active", ascending_menu_item, "active", BindingFlags.SYNC_CREATE | BindingFlags.BIDIRECTIONAL);
             ascending_menu_item.activate.connect (() => {
@@ -138,7 +138,7 @@ public abstract class MediaPage : CheckerboardPage {
                 }
             });
 
-            var descending_menu_item = new Gtk.RadioMenuItem.with_mnemonic_from_widget (ascending_menu_item, _("D_escending"));
+            var descending_menu_item = new RadioMenuItem.with_mnemonic_from_widget (ascending_menu_item, _("D_escending"));
             var descending_action = get_common_action ("CommonSortEventsDescending");
             descending_action.bind_property ("active", descending_menu_item, "active", BindingFlags.SYNC_CREATE | BindingFlags.BIDIRECTIONAL);
             descending_menu_item.activate.connect (() => {
@@ -147,18 +147,18 @@ public abstract class MediaPage : CheckerboardPage {
                 }
             });
 
-            var sort_menu = new Gtk.Menu ();
+            var sort_menu = new Menu ();
             sort_menu.add (ascending_menu_item);
             sort_menu.add (descending_menu_item);
             sort_menu_item.set_submenu (sort_menu);
 
-            var fullscreen_menu_item = new Gtk.MenuItem.with_mnemonic (_("Fulls_creen"));
+            var fullscreen_menu_item = new MenuItem.with_mnemonic (_("Fulls_creen"));
 
             var fullscreen_action = AppWindow.get_instance ().lookup_action (AppWindow.ACTION_FULLSCREEN);
             fullscreen_action.bind_property ("enabled", fullscreen_menu_item, "sensitive", BindingFlags.SYNC_CREATE);
             fullscreen_menu_item.activate.connect (() => fullscreen_action.activate (null));
 
-            var select_menu_item = new Gtk.MenuItem.with_mnemonic (Resources.SELECT_ALL_MENU);
+            var select_menu_item = new MenuItem.with_mnemonic (Resources.SELECT_ALL_MENU);
 
             var select_action = AppWindow.get_instance ().lookup_action (AppWindow.ACTION_SELECT_ALL);
             select_action.bind_property ("enabled", select_menu_item, "sensitive", BindingFlags.SYNC_CREATE);
@@ -167,13 +167,13 @@ public abstract class MediaPage : CheckerboardPage {
             page_context_menu.add (title_menu_item);
             page_context_menu.add (comment_menu_item);
             page_context_menu.add (tags_menu_item);
-            page_context_menu.add (new Gtk.SeparatorMenuItem ());
+            page_context_menu.add (new SeparatorMenuItem ());
             page_context_menu.add (sort_photos_menu_item);
-            page_context_menu.add (new Gtk.SeparatorMenuItem ());
+            page_context_menu.add (new SeparatorMenuItem ());
             page_context_menu.add (sort_menu_item);
-            page_context_menu.add (new Gtk.SeparatorMenuItem ());
+            page_context_menu.add (new SeparatorMenuItem ());
             page_context_menu.add (fullscreen_menu_item);
-            page_context_menu.add (new Gtk.SeparatorMenuItem ());
+            page_context_menu.add (new SeparatorMenuItem ());
             page_context_menu.add (select_menu_item);
             page_context_menu.show_all ();
         }
@@ -191,21 +191,21 @@ public abstract class MediaPage : CheckerboardPage {
         return new_scale.clamp (Thumbnail.MIN_SCALE, Thumbnail.MAX_SCALE);
     }
 
-    protected override Gtk.ActionEntry[] init_collect_action_entries () {
-        Gtk.ActionEntry export = { "Export", null, null, "<Ctrl><Shift>E", null, on_export };
-        Gtk.ActionEntry remove_from_library = { "RemoveFromLibrary", null, null, "<Shift>Delete", null, on_remove_from_library };
-        Gtk.ActionEntry move_to_trash = { "MoveToTrash", null, null, "Delete", null, on_move_to_trash };
-        Gtk.ActionEntry new_event = { "NewEvent", null, null, "<Ctrl>N", null, on_new_event };
-        Gtk.ActionEntry increase_size = { "IncreaseSize", null, null, "<Ctrl>plus", null, on_increase_size };
-        Gtk.ActionEntry decrease_size = { "DecreaseSize", null, null, "<Ctrl>minus", null, on_decrease_size };
-        Gtk.ActionEntry flag = { "Flag", null, null, "<Ctrl>G", null, on_flag_unflag };
-        Gtk.ActionEntry sort_photos = { "SortPhotos", null, null, null, null, null };
-        Gtk.ActionEntry filter_photos = { "FilterPhotos", null, null, null, null, null };
-        Gtk.ActionEntry raw_developer = { "RawDeveloper", null, null, null, null, null };
-        Gtk.ActionEntry dev_shotwell = { "RawDeveloperShotwell", null, null, null, null, on_raw_developer_shotwell };
-        Gtk.ActionEntry dev_camera = { "RawDeveloperCamera", null, null, null, null, on_raw_developer_camera };
+    protected override ActionEntry[] init_collect_action_entries () {
+        ActionEntry export = { "Export", null, null, "<Ctrl><Shift>E", null, on_export };
+        ActionEntry remove_from_library = { "RemoveFromLibrary", null, null, "<Shift>Delete", null, on_remove_from_library };
+        ActionEntry move_to_trash = { "MoveToTrash", null, null, "Delete", null, on_move_to_trash };
+        ActionEntry new_event = { "NewEvent", null, null, "<Ctrl>N", null, on_new_event };
+        ActionEntry increase_size = { "IncreaseSize", null, null, "<Ctrl>plus", null, on_increase_size };
+        ActionEntry decrease_size = { "DecreaseSize", null, null, "<Ctrl>minus", null, on_decrease_size };
+        ActionEntry flag = { "Flag", null, null, "<Ctrl>G", null, on_flag_unflag };
+        ActionEntry sort_photos = { "SortPhotos", null, null, null, null, null };
+        ActionEntry filter_photos = { "FilterPhotos", null, null, null, null, null };
+        ActionEntry raw_developer = { "RawDeveloper", null, null, null, null, null };
+        ActionEntry dev_shotwell = { "RawDeveloperShotwell", null, null, null, null, on_raw_developer_shotwell };
+        ActionEntry dev_camera = { "RawDeveloperCamera", null, null, null, null, on_raw_developer_camera };
 
-        Gtk.ActionEntry[] actions = base.init_collect_action_entries ();
+        ActionEntry[] actions = base.init_collect_action_entries ();
         actions += export;
         actions += remove_from_library;
         actions += move_to_trash;
@@ -222,22 +222,22 @@ public abstract class MediaPage : CheckerboardPage {
         return actions;
     }
 
-    protected override Gtk.ToggleActionEntry[] init_collect_toggle_action_entries () {
-        Gtk.ToggleActionEntry[] toggle_actions = base.init_collect_toggle_action_entries ();
+    protected override ToggleActionEntry[] init_collect_toggle_action_entries () {
+        ToggleActionEntry[] toggle_actions = base.init_collect_toggle_action_entries ();
 
-        Gtk.ToggleActionEntry titles = { "ViewTitle", null, _("_Titles"), "<Ctrl><Shift>T",
+        ToggleActionEntry titles = { "ViewTitle", null, _("_Titles"), "<Ctrl><Shift>T",
                                          _("Display the title of each photo"), on_display_titles,
                                          ui_settings.get_boolean ("display-photo-titles")
                                        };
         toggle_actions += titles;
 
-        Gtk.ToggleActionEntry comments = { "ViewComment", null, _("_Comments"), "<Ctrl><Shift>C",
+        ToggleActionEntry comments = { "ViewComment", null, _("_Comments"), "<Ctrl><Shift>C",
                                            _("Display the comment of each photo"), on_display_comments,
                                            ui_settings.get_boolean ("display-photo-comments")
                                          };
         toggle_actions += comments;
 
-        Gtk.ToggleActionEntry tags = { "ViewTags", null, _("Ta_gs"), "<Ctrl><Shift>G",
+        ToggleActionEntry tags = { "ViewTags", null, _("Ta_gs"), "<Ctrl><Shift>G",
                                        _("Display each photo's tags"), on_display_tags,
                                        ui_settings.get_boolean ("display-photo-tags")
                                      };
@@ -246,25 +246,25 @@ public abstract class MediaPage : CheckerboardPage {
         return toggle_actions;
     }
 
-    protected override void register_radio_actions (Gtk.ActionGroup action_group) {
+    protected override void register_radio_actions (ActionGroup action_group) {
         bool sort_order;
         int sort_by;
         get_config_photos_sort (out sort_order, out sort_by);
 
         // Sort criteria.
-        Gtk.RadioActionEntry[] sort_crit_actions = new Gtk.RadioActionEntry[0];
+        RadioActionEntry[] sort_crit_actions = new RadioActionEntry[0];
 
-        Gtk.RadioActionEntry by_title = { "SortByTitle", null, _("By _Title"), null, _("Sort photos by title"),
+        RadioActionEntry by_title = { "SortByTitle", null, _("By _Title"), null, _("Sort photos by title"),
                                           SortBy.TITLE
                                         };
         sort_crit_actions += by_title;
 
-        Gtk.RadioActionEntry by_date = { "SortByExposureDate", null, _("By Exposure _Date"), null,
+        RadioActionEntry by_date = { "SortByExposureDate", null, _("By Exposure _Date"), null,
                                          _("Sort photos by exposure date"), SortBy.EXPOSURE_DATE
                                        };
         sort_crit_actions += by_date;
 
-        Gtk.RadioActionEntry by_timestamp = { "SortByTimestamp", null, _("By _File Modification Time"), null,
+        RadioActionEntry by_timestamp = { "SortByTimestamp", null, _("By _File Modification Time"), null,
                                          _("Sort photos by import timestamp"), SortBy.TIMESTAMP
                                        };
         sort_crit_actions += by_timestamp;
@@ -272,14 +272,14 @@ public abstract class MediaPage : CheckerboardPage {
         action_group.add_radio_actions (sort_crit_actions, sort_by, on_sort_changed);
 
         // Sort order.
-        Gtk.RadioActionEntry[] sort_order_actions = new Gtk.RadioActionEntry[0];
+        RadioActionEntry[] sort_order_actions = new RadioActionEntry[0];
 
-        Gtk.RadioActionEntry ascending = { "SortAscending", null,
+        RadioActionEntry ascending = { "SortAscending", null,
                                            _("_Ascending"), null, _("Sort photos in an ascending order"), SORT_ORDER_ASCENDING
                                          };
         sort_order_actions += ascending;
 
-        Gtk.RadioActionEntry descending = { "SortDescending", null,
+        RadioActionEntry descending = { "SortDescending", null,
                                             _("D_escending"), null, _("Sort photos in a descending order"), SORT_ORDER_DESCENDING
                                           };
         sort_order_actions += descending;
@@ -373,7 +373,7 @@ public abstract class MediaPage : CheckerboardPage {
             }
         }
 
-        Gtk.Action? flag_action = get_action ("Flag");
+        Action? flag_action = get_action ("Flag");
         if (flag_action != null) {
             flag_action.label = flag_label;
         }
@@ -383,7 +383,7 @@ public abstract class MediaPage : CheckerboardPage {
         return tracker;
     }
 
-    protected override bool on_mousewheel_up (Gdk.EventScroll event) {
+    protected override bool on_mousewheel_up (ScrollEvent event) {
         if ((event.state & Gdk.ModifierType.CONTROL_MASK) != 0) {
             increase_zoom_level ();
             return true;
@@ -392,7 +392,7 @@ public abstract class MediaPage : CheckerboardPage {
         }
     }
 
-    protected override bool on_mousewheel_down (Gdk.EventScroll event) {
+    protected override bool on_mousewheel_down (ScrollEvent event) {
         if ((event.state & Gdk.ModifierType.CONTROL_MASK) != 0) {
             decrease_zoom_level ();
             return true;
@@ -417,7 +417,7 @@ public abstract class MediaPage : CheckerboardPage {
         }
     }
 
-    protected override bool on_app_key_pressed (Gdk.EventKey event) {
+    protected override bool on_app_key_pressed (KeyEvent event) {
         bool handled = true;
         switch (Gdk.keyval_name (event.keyval)) {
         case "equal":
@@ -516,7 +516,7 @@ public abstract class MediaPage : CheckerboardPage {
         get_view ().set_property (Thumbnail.PROP_SHOW_TAGS, display);
         get_view ().thaw_notifications ();
 
-        Gtk.ToggleAction? action = get_action ("ViewTags") as Gtk.ToggleAction;
+        ToggleAction? action = get_action ("ViewTags") as ToggleAction;
         if (action != null)
             action.set_active (display);
     }
@@ -568,24 +568,24 @@ public abstract class MediaPage : CheckerboardPage {
         }
     }
 
-    protected virtual void on_display_titles (Gtk.Action action) {
-        bool display = ((Gtk.ToggleAction) action).get_active ();
+    protected virtual void on_display_titles (Action action) {
+        bool display = ((ToggleAction) action).get_active ();
 
         set_display_titles (display);
 
         ui_settings.set_boolean ("display-photo-titles", display);
     }
 
-    protected virtual void on_display_comments (Gtk.Action action) {
-        bool display = ((Gtk.ToggleAction) action).get_active ();
+    protected virtual void on_display_comments (Action action) {
+        bool display = ((ToggleAction) action).get_active ();
 
         set_display_comments (display);
 
         ui_settings.set_boolean ("display-photo-comments", display);
     }
 
-    protected virtual void on_display_tags (Gtk.Action action) {
-        bool display = ((Gtk.ToggleAction) action).get_active ();
+    protected virtual void on_display_tags (Action action) {
+        bool display = ((ToggleAction) action).get_active ();
 
         set_display_tags (display);
 
@@ -610,11 +610,11 @@ public abstract class MediaPage : CheckerboardPage {
         set_config_photos_sort (sort_order, sort_by);
     }
 
-    private void on_raw_developer_shotwell (Gtk.Action action) {
+    private void on_raw_developer_shotwell (Action action) {
         developer_changed (RawDeveloper.SHOTWELL);
     }
 
-    private void on_raw_developer_camera (Gtk.Action action) {
+    private void on_raw_developer_camera (Action action) {
         developer_changed (RawDeveloper.CAMERA);
     }
 
@@ -651,7 +651,7 @@ public abstract class MediaPage : CheckerboardPage {
     protected override void set_display_titles (bool display) {
         base.set_display_titles (display);
 
-        Gtk.ToggleAction? action = get_action ("ViewTitle") as Gtk.ToggleAction;
+        ToggleAction? action = get_action ("ViewTitle") as ToggleAction;
         if (action != null)
             action.set_active (display);
     }
@@ -659,19 +659,19 @@ public abstract class MediaPage : CheckerboardPage {
     protected override void set_display_comments (bool display) {
         base.set_display_comments (display);
 
-        Gtk.ToggleAction? action = get_action ("ViewComment") as Gtk.ToggleAction;
+        ToggleAction? action = get_action ("ViewComment") as ToggleAction;
         if (action != null)
             action.set_active (display);
     }
 
-    private Gtk.RadioAction sort_by_title_action () {
-        Gtk.RadioAction action = (Gtk.RadioAction) get_action ("SortByTitle");
+    private RadioAction sort_by_title_action () {
+        RadioAction action = (RadioAction) get_action ("SortByTitle");
         assert (action != null);
         return action;
     }
 
-    private Gtk.RadioAction sort_ascending_action () {
-        Gtk.RadioAction action = (Gtk.RadioAction) get_action ("SortAscending");
+    private RadioAction sort_ascending_action () {
+        RadioAction action = (RadioAction) get_action ("SortAscending");
         assert (action != null);
         return action;
     }
@@ -812,7 +812,7 @@ public abstract class MediaPage : CheckerboardPage {
     }
 
     public static Gtk.Button create_sidebar_button () {
-        var show_sidebar_button = new Gtk.Button.from_icon_name (Resources.SHOW_PANE, Gtk.IconSize.LARGE_TOOLBAR);
+        var show_sidebar_button = icon_button (Resources.SHOW_PANE, Gtk.IconSize.LARGE);
         show_sidebar_button.tooltip_text = Resources.TOGGLE_METAPANE_TOOLTIP;
         return show_sidebar_button;
     }

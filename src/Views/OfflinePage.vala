@@ -37,8 +37,8 @@ public class OfflinePage : CheckerboardPage {
 
     private OfflineSearchViewFilter search_filter = new OfflineSearchViewFilter ();
     private MediaViewTracker tracker;
-    private Gtk.Menu page_context_menu;
-    private Gtk.Menu page_sidebar_menu;
+    private Menu page_context_menu;
+    private Menu page_sidebar_menu;
 
     public OfflinePage () {
         base (NAME);
@@ -71,11 +71,11 @@ public class OfflinePage : CheckerboardPage {
         base.add_toolbar_widgets (toolbar);
     }
 
-    public override Gtk.Menu? get_page_sidebar_menu () {
+    public override Menu? get_page_sidebar_menu () {
         if (page_sidebar_menu == null) {
-            page_sidebar_menu = new Gtk.Menu ();
+            page_sidebar_menu = new Menu ();
 
-            var remove_menu_item = new Gtk.CheckMenuItem.with_mnemonic (Resources.REMOVE_FROM_LIBRARY_MENU);
+            var remove_menu_item = new CheckMenuItem.with_mnemonic (Resources.REMOVE_FROM_LIBRARY_MENU);
             var remove_action = get_action ("RemoveFromLibrary");
             remove_action.bind_property ("sensitive", remove_menu_item, "sensitive", BindingFlags.SYNC_CREATE);
             remove_menu_item.activate.connect (() => remove_action.activate ());
@@ -87,13 +87,13 @@ public class OfflinePage : CheckerboardPage {
         return page_sidebar_menu;
     }
 
-    public override Gtk.Menu? get_page_context_menu () {
+    public override Menu? get_page_context_menu () {
         if (page_context_menu == null) {
-            page_context_menu = new Gtk.Menu ();
+            page_context_menu = new Menu ();
 
-            var sort_menu_item = new Gtk.MenuItem.with_mnemonic (_("Sort _Events"));
+            var sort_menu_item = new MenuItem.with_mnemonic (_("Sort _Events"));
 
-            var ascending_menu_item = new Gtk.RadioMenuItem.with_mnemonic (null, _("_Ascending"));
+            var ascending_menu_item = new RadioMenuItem.with_mnemonic (null, _("_Ascending"));
             var ascending_action = get_common_action ("CommonSortEventsAscending");
             ascending_action.bind_property ("active", ascending_menu_item, "active", BindingFlags.SYNC_CREATE | BindingFlags.BIDIRECTIONAL);
             ascending_menu_item.activate.connect (() => {
@@ -102,7 +102,7 @@ public class OfflinePage : CheckerboardPage {
                 }
             });
 
-            var descending_menu_item = new Gtk.RadioMenuItem.with_mnemonic_from_widget (ascending_menu_item, _("D_escending"));
+            var descending_menu_item = new RadioMenuItem.with_mnemonic_from_widget (ascending_menu_item, _("D_escending"));
             var descending_action = get_common_action ("CommonSortEventsDescending");
             descending_action.bind_property ("active", descending_menu_item, "active", BindingFlags.SYNC_CREATE | BindingFlags.BIDIRECTIONAL);
             descending_menu_item.activate.connect (() => {
@@ -111,19 +111,19 @@ public class OfflinePage : CheckerboardPage {
                 }
             });
 
-            var sort_menu = new Gtk.Menu ();
+            var sort_menu = new Menu ();
             sort_menu.add (ascending_menu_item);
             sort_menu.add (descending_menu_item);
             sort_menu_item.set_submenu (sort_menu);
 
-            var select_menu_item = new Gtk.MenuItem.with_mnemonic (Resources.SELECT_ALL_MENU);
+            var select_menu_item = new MenuItem.with_mnemonic (Resources.SELECT_ALL_MENU);
 
             var select_action = AppWindow.get_instance ().lookup_action (AppWindow.ACTION_SELECT_ALL);
             select_action.bind_property ("enabled", select_menu_item, "sensitive", BindingFlags.SYNC_CREATE);
             select_menu_item.activate.connect (() => select_action.activate (null));
 
             page_context_menu.add (sort_menu_item);
-            page_context_menu.add (new Gtk.SeparatorMenuItem ());
+            page_context_menu.add (new SeparatorMenuItem ());
             page_context_menu.add (select_menu_item);
             page_context_menu.show_all ();
         }
@@ -131,10 +131,10 @@ public class OfflinePage : CheckerboardPage {
         return page_context_menu;
     }
 
-    protected override Gtk.ActionEntry[] init_collect_action_entries () {
-        Gtk.ActionEntry[] actions = base.init_collect_action_entries ();
+    protected override ActionEntry[] init_collect_action_entries () {
+        ActionEntry[] actions = base.init_collect_action_entries ();
 
-        Gtk.ActionEntry remove = { "RemoveFromLibrary", null, Resources.REMOVE_FROM_LIBRARY_MENU, "Delete",
+        ActionEntry remove = { "RemoveFromLibrary", null, Resources.REMOVE_FROM_LIBRARY_MENU, "Delete",
                                        Resources.DELETE_FROM_LIBRARY_TOOLTIP, on_remove_from_library
                                      };
         actions += remove;

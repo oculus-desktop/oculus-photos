@@ -106,17 +106,17 @@ public class KeyValueMap {
     }
 
     // REDEYE: redeye reduction operates on circular regions defined by
-    //         (Gdk.Point, int) pairs, where the Gdk.Point specifies the
+    //         (Point, int) pairs, where the Point specifies the
     //         bounding circle's center and the the int specifies the circle's
     //         radius so, get_point( ) and set_point( ) functions have been
     //         added here to easily encode/decode Gdk.Points as strings.
-    public Gdk.Point get_point (string key, Gdk.Point def) {
+    public Point get_point (string key, Point def) {
         string value = map.get (key);
 
         if (value == null) {
             return def;
         } else {
-            Gdk.Point result = {0};
+            Point result = {0};
             if (value.scanf ("(%d, %d)", &result.x, &result.y) == 2)
                 return result;
             else
@@ -124,7 +124,7 @@ public class KeyValueMap {
         }
     }
 
-    public void set_point (string key, Gdk.Point point) {
+    public void set_point (string key, Point point) {
         map.set (key, "(%d, %d)".printf (point.x, point.y));
     }
 }

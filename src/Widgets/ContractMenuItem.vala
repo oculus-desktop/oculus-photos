@@ -17,7 +17,7 @@
 * Boston, MA 02110-1301 USA
 */
 
-public class ContractMenuItem : Gtk.MenuItem {
+public class ContractMenuItem : MenuItem {
     public Granite.Services.Contract contract { get; construct; }
     public Gee.List<DataSource> sources { get; construct; }
 
@@ -30,10 +30,10 @@ public class ContractMenuItem : Gtk.MenuItem {
 
     construct {
         label = contract.get_display_name ();
-        tooltip_text = contract.get_description ();
+        activate.connect (execute);
     }
 
-    public override void activate () {
+    private void execute () {
         try {
             File[] modified_files = null;
             foreach (var source in sources) {

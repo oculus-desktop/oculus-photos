@@ -38,9 +38,9 @@ public class TrashPage : CheckerboardPage {
 
     private TrashSearchViewFilter search_filter = new TrashSearchViewFilter ();
     private MediaViewTracker tracker;
-    private Gtk.Menu page_sidebar_menu;
-    private Gtk.Menu item_context_menu;
-    private Gtk.Menu page_context_menu;
+    private Menu page_sidebar_menu;
+    private Menu item_context_menu;
+    private Menu page_context_menu;
 
     public TrashPage () {
         base (NAME);
@@ -103,36 +103,36 @@ public class TrashPage : CheckerboardPage {
         base.add_toolbar_widgets (toolbar);
     }
 
-    public override Gtk.Menu? get_item_context_menu () {
+    public override Menu? get_item_context_menu () {
         if (item_context_menu == null) {
-            item_context_menu = new Gtk.Menu ();
+            item_context_menu = new Menu ();
 
-            var delete_menu_item = new Gtk.MenuItem.with_mnemonic (Resources.DELETE_PHOTOS_MENU);
+            var delete_menu_item = new MenuItem.with_mnemonic (Resources.DELETE_PHOTOS_MENU);
             var delete_action = get_action ("Delete");
             delete_action.bind_property ("sensitive", delete_menu_item, "sensitive", BindingFlags.SYNC_CREATE);
             delete_menu_item.activate.connect (() => delete_action.activate ());
 
-            var restore_menu_item = new Gtk.MenuItem.with_mnemonic (Resources.RESTORE_PHOTOS_MENU);
+            var restore_menu_item = new MenuItem.with_mnemonic (Resources.RESTORE_PHOTOS_MENU);
             var restore_action = get_action ("Restore");
             restore_action.bind_property ("sensitive", restore_menu_item, "sensitive", BindingFlags.SYNC_CREATE);
             restore_menu_item.activate.connect (() => restore_action.activate ());
 
-            var jump_menu_item = new Gtk.MenuItem.with_mnemonic (Resources.JUMP_TO_FILE_MENU);
+            var jump_menu_item = new MenuItem.with_mnemonic (Resources.JUMP_TO_FILE_MENU);
 
             var jump_menu_action = AppWindow.get_instance ().lookup_action (AppWindow.ACTION_JUMP_TO_FILE);
             jump_menu_action.bind_property ("enabled", jump_menu_item, "sensitive", BindingFlags.SYNC_CREATE);
             jump_menu_item.activate.connect (() => jump_menu_action.activate (null));
 
-            var empty_menu_item = new Gtk.MenuItem.with_mnemonic (_("_Empty Trash"));
+            var empty_menu_item = new MenuItem.with_mnemonic (_("_Empty Trash"));
             var empty_trash_action = get_action ("EmptyTrash");
             empty_trash_action.bind_property ("sensitive", empty_menu_item, "sensitive", BindingFlags.SYNC_CREATE);
             empty_menu_item.activate.connect (() => empty_trash_action.activate ());
 
             item_context_menu.add (delete_menu_item);
             item_context_menu.add (restore_menu_item);
-            item_context_menu.add (new Gtk.SeparatorMenuItem ());
+            item_context_menu.add (new SeparatorMenuItem ());
             item_context_menu.add (jump_menu_item);
-            item_context_menu.add (new Gtk.SeparatorMenuItem ());
+            item_context_menu.add (new SeparatorMenuItem ());
             item_context_menu.add (empty_menu_item);
             item_context_menu.show_all ();
         }
@@ -140,13 +140,13 @@ public class TrashPage : CheckerboardPage {
         return item_context_menu;
     }
 
-    public override Gtk.Menu? get_page_context_menu () {
+    public override Menu? get_page_context_menu () {
         if (page_context_menu == null) {
-            page_context_menu = new Gtk.Menu ();
+            page_context_menu = new Menu ();
 
-            var sort_menu_item = new Gtk.MenuItem.with_mnemonic (_("Sort _Events"));
+            var sort_menu_item = new MenuItem.with_mnemonic (_("Sort _Events"));
 
-            var ascending_menu_item = new Gtk.RadioMenuItem.with_mnemonic (null, _("_Ascending"));
+            var ascending_menu_item = new RadioMenuItem.with_mnemonic (null, _("_Ascending"));
             var ascending_action = get_common_action ("CommonSortEventsAscending");
             ascending_action.bind_property ("active", ascending_menu_item, "active", BindingFlags.SYNC_CREATE | BindingFlags.BIDIRECTIONAL);
             ascending_menu_item.activate.connect (() => {
@@ -155,7 +155,7 @@ public class TrashPage : CheckerboardPage {
                 }
             });
 
-            var descending_menu_item = new Gtk.RadioMenuItem.with_mnemonic_from_widget (ascending_menu_item, _("D_escending"));
+            var descending_menu_item = new RadioMenuItem.with_mnemonic_from_widget (ascending_menu_item, _("D_escending"));
             var descending_action = get_common_action ("CommonSortEventsDescending");
             descending_action.bind_property ("active", descending_menu_item, "active", BindingFlags.SYNC_CREATE | BindingFlags.BIDIRECTIONAL);
             descending_menu_item.activate.connect (() => {
@@ -164,19 +164,19 @@ public class TrashPage : CheckerboardPage {
                 }
             });
 
-            var sort_menu = new Gtk.Menu ();
+            var sort_menu = new Menu ();
             sort_menu.add (ascending_menu_item);
             sort_menu.add (descending_menu_item);
             sort_menu_item.set_submenu (sort_menu);
 
-            var select_menu_item = new Gtk.MenuItem.with_mnemonic (Resources.SELECT_ALL_MENU);
+            var select_menu_item = new MenuItem.with_mnemonic (Resources.SELECT_ALL_MENU);
 
             var select_action = AppWindow.get_instance ().lookup_action (AppWindow.ACTION_SELECT_ALL);
             select_action.bind_property ("enabled", select_menu_item, "sensitive", BindingFlags.SYNC_CREATE);
             select_menu_item.activate.connect (() => select_action.activate (null));
 
             page_context_menu.add (sort_menu_item);
-            page_context_menu.add (new Gtk.SeparatorMenuItem ());
+            page_context_menu.add (new SeparatorMenuItem ());
             page_context_menu.add (select_menu_item);
             page_context_menu.show_all ();
         }
@@ -184,10 +184,10 @@ public class TrashPage : CheckerboardPage {
         return page_context_menu;
     }
 
-    public override Gtk.Menu? get_page_sidebar_menu () {
+    public override Menu? get_page_sidebar_menu () {
         if (page_sidebar_menu == null) {
-            page_sidebar_menu = new Gtk.Menu ();
-            var empty_menu_item = new Gtk.MenuItem.with_mnemonic (_("_Empty Trash"));
+            page_sidebar_menu = new Menu ();
+            var empty_menu_item = new MenuItem.with_mnemonic (_("_Empty Trash"));
             var empty_trash_action = get_action ("EmptyTrash");
             empty_trash_action.bind_property ("sensitive", empty_menu_item, "sensitive", BindingFlags.SYNC_CREATE);
             empty_menu_item.activate.connect (() => empty_trash_action.activate ());
@@ -198,20 +198,20 @@ public class TrashPage : CheckerboardPage {
         return page_sidebar_menu;
     }
 
-    protected override Gtk.ActionEntry[] init_collect_action_entries () {
-        Gtk.ActionEntry[] actions = base.init_collect_action_entries ();
+    protected override ActionEntry[] init_collect_action_entries () {
+        ActionEntry[] actions = base.init_collect_action_entries ();
 
-        Gtk.ActionEntry delete_action = { "Delete", null, Resources.DELETE_PHOTOS_MENU, "Delete",
+        ActionEntry delete_action = { "Delete", null, Resources.DELETE_PHOTOS_MENU, "Delete",
                                           Resources.DELETE_FROM_TRASH_TOOLTIP, on_delete
                                         };
         actions += delete_action;
 
-        Gtk.ActionEntry restore = { "Restore", null, Resources.RESTORE_PHOTOS_MENU, "Restore", Resources.RESTORE_PHOTOS_TOOLTIP,
+        ActionEntry restore = { "Restore", null, Resources.RESTORE_PHOTOS_MENU, "Restore", Resources.RESTORE_PHOTOS_TOOLTIP,
                                     on_restore
                                   };
         actions += restore;
 
-        Gtk.ActionEntry empty = { "EmptyTrash", null, _("_Empty Trash"), null, _("Delete all photos in the trash"),
+        ActionEntry empty = { "EmptyTrash", null, _("_Empty Trash"), null, _("Delete all photos in the trash"),
                                   on_empty_trash
                                 };
         actions += empty;

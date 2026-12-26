@@ -133,7 +133,7 @@ public class Tags.Branch : Sidebar.Branch {
 
 public class Tags.Grouping : Sidebar.Grouping, Sidebar.InternalDropTargetEntry,
     Sidebar.InternalDragSourceEntry, Sidebar.Contextable {
-    private Gtk.Menu? context_menu = null;
+    private Menu? context_menu = null;
 
     public Grouping () {
         base (_ ("Tags"), new ThemedIcon (Resources.ICON_TAGS));
@@ -165,11 +165,11 @@ public class Tags.Grouping : Sidebar.Grouping, Sidebar.InternalDropTargetEntry,
         ;
     }
 
-    public Gtk.Menu? get_sidebar_context_menu (Gdk.EventButton? event) {
+    public Menu? get_sidebar_context_menu (ButtonEvent? event) {
         if (context_menu == null) {
-            context_menu = new Gtk.Menu ();
+            context_menu = new Menu ();
 
-            var new_tag_menu_item = new Gtk.MenuItem.with_mnemonic (Resources.NEW_CHILD_TAG_SIDEBAR_MENU);
+            var new_tag_menu_item = new MenuItem.with_mnemonic (Resources.NEW_CHILD_TAG_SIDEBAR_MENU);
             new_tag_menu_item.activate.connect (() => on_new_tag);
             context_menu.add (new_tag_menu_item);
             context_menu.show_all ();

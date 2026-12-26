@@ -105,7 +105,7 @@ public class LibraryWindow : AppWindow {
     private Gtk.Paned right_client_paned;
     private MetadataView metadata_sidebar;
     private Gtk.ScrolledWindow scrolled_sidebar;
-    private Gtk.ActionGroup common_action_group = new Gtk.ActionGroup ("LibraryWindowGlobalActionGroup");
+    private ActionGroup common_action_group = new ActionGroup ("LibraryWindowGlobalActionGroup");
 
     private OneShotScheduler properties_scheduler = null;
     private bool notify_library_is_home_dir = true;
@@ -200,7 +200,7 @@ public class LibraryWindow : AppWindow {
         menu_popover.add (menu_popover_grid);
 
         var settings = new Gtk.MenuButton () {
-            image = new Gtk.Image.from_icon_name ("open-menu", Gtk.IconSize.LARGE_TOOLBAR),
+            image = icon_image ("open-menu", Gtk.IconSize.LARGE),
             tooltip_text = _("Settings"),
             popover = menu_popover
         };
@@ -388,19 +388,19 @@ public class LibraryWindow : AppWindow {
         monitor.auto_import_progress.disconnect (on_library_monitor_auto_import_progress);
     }
 
-    private Gtk.ActionEntry[] create_common_actions () {
-        Gtk.ActionEntry import = { "CommonFileImport", null, null, "<Ctrl>I", null, on_file_import };
-        Gtk.ActionEntry sort = { "CommonSortEvents", null, _("Sort _Events"), null, null, null };
-        Gtk.ActionEntry preferences = { "CommonPreferences", null, null, null, null, on_preferences };
-        Gtk.ActionEntry jump_to_event = { "CommonJumpToEvent", null, _("View Eve_nt for Photo"), null, null, on_jump_to_event };
-        Gtk.ActionEntry find = { "CommonFind", null, null, null, null, on_find };
+    private ActionEntry[] create_common_actions () {
+        ActionEntry import = { "CommonFileImport", null, null, "<Ctrl>I", null, on_file_import };
+        ActionEntry sort = { "CommonSortEvents", null, _("Sort _Events"), null, null, null };
+        ActionEntry preferences = { "CommonPreferences", null, null, null, null, on_preferences };
+        ActionEntry jump_to_event = { "CommonJumpToEvent", null, _("View Eve_nt for Photo"), null, null, on_jump_to_event };
+        ActionEntry find = { "CommonFind", null, null, null, null, on_find };
 
         // add the common action for the FilterPhotos submenu (the submenu contains items from
         // SearchFilterActions)
-        Gtk.ActionEntry filter_photos = { "CommonFilterPhotos", null, Resources.FILTER_PHOTOS_MENU, null, null, null };
-        Gtk.ActionEntry new_search = { "CommonNewSearch", null, _("New Smart Album…"), "<Ctrl>S", null, on_new_search };
+        ActionEntry filter_photos = { "CommonFilterPhotos", null, Resources.FILTER_PHOTOS_MENU, null, null, null };
+        ActionEntry new_search = { "CommonNewSearch", null, _("New Smart Album…"), "<Ctrl>S", null, on_new_search };
 
-        Gtk.ActionEntry[] actions = new Gtk.ActionEntry[0];
+        ActionEntry[] actions = new ActionEntry[0];
         actions += import;
         actions += sort;
         actions += preferences;
@@ -412,21 +412,21 @@ public class LibraryWindow : AppWindow {
         return actions;
     }
 
-    private Gtk.ToggleActionEntry[] create_common_toggle_actions () {
-        Gtk.ToggleActionEntry[] actions = new Gtk.ToggleActionEntry[0];
+    private ToggleActionEntry[] create_common_toggle_actions () {
+        ToggleActionEntry[] actions = new ToggleActionEntry[0];
 
-        Gtk.ToggleActionEntry searchbar = { "CommonDisplaySearchbar", null, Resources.TRANSLATABLE,
+        ToggleActionEntry searchbar = { "CommonDisplaySearchbar", null, Resources.TRANSLATABLE,
                                             "<Ctrl>F", Resources.TRANSLATABLE, on_focus_search_entry, true
                                           };
         actions += searchbar;
 
-        Gtk.ToggleActionEntry sidebar = {
+        ToggleActionEntry sidebar = {
             "CommonDisplaySidebar", null, null,
             "F9", null, on_display_sidebar, is_sidebar_visible ()
         };
         actions += sidebar;
 
-        Gtk.ToggleActionEntry meta_sidebar = { "CommonDisplayMetadataSidebar", null, _("Edit Photo In_fo"),
+        ToggleActionEntry meta_sidebar = { "CommonDisplayMetadataSidebar", null, _("Edit Photo In_fo"),
                                                "F10", _("Edit Photo In_fo"), on_display_metadata_sidebar, is_metadata_sidebar_visible ()
                                              };
         actions += meta_sidebar;
@@ -434,16 +434,16 @@ public class LibraryWindow : AppWindow {
         return actions;
     }
 
-    private void add_common_radio_actions (Gtk.ActionGroup group) {
-        Gtk.RadioActionEntry[] actions = new Gtk.RadioActionEntry[0];
+    private void add_common_radio_actions (ActionGroup group) {
+        RadioActionEntry[] actions = new RadioActionEntry[0];
 
-        Gtk.RadioActionEntry ascending = { "CommonSortEventsAscending",
+        RadioActionEntry ascending = { "CommonSortEventsAscending",
                                            null, _("_Ascending"), null, _("Sort photos in an ascending order"),
                                            SORT_EVENTS_ORDER_ASCENDING
                                          };
         actions += ascending;
 
-        Gtk.RadioActionEntry descending = { "CommonSortEventsDescending",
+        RadioActionEntry descending = { "CommonSortEventsDescending",
                                             null, _("D_escending"), null, _("Sort photos in a descending order"),
                                             SORT_EVENTS_ORDER_DESCENDING
                                           };
@@ -452,14 +452,14 @@ public class LibraryWindow : AppWindow {
         group.add_radio_actions (actions, SORT_EVENTS_ORDER_ASCENDING, on_events_sort_changed);
     }
 
-    protected override Gtk.ActionGroup[] create_common_action_groups () {
-        Gtk.ActionGroup[] groups = base.create_common_action_groups ();
+    protected override ActionGroup[] create_common_action_groups () {
+        ActionGroup[] groups = base.create_common_action_groups ();
 
         common_action_group.add_actions (create_common_actions (), this);
         common_action_group.add_toggle_actions (create_common_toggle_actions (), this);
         add_common_radio_actions (common_action_group);
 
-        Gtk.Action? action = common_action_group.get_action ("CommonDisplaySearchbar");
+        Action? action = common_action_group.get_action ("CommonDisplaySearchbar");
         if (action != null) {
             action.short_label = Resources.FIND_LABEL;
             action.is_important = true;
@@ -500,8 +500,8 @@ public class LibraryWindow : AppWindow {
             return;
 
         // always show the searchbar when items are filtered
-        Gtk.ToggleAction? display_searchbar = get_common_action ("CommonDisplaySearchbar")
-                                              as Gtk.ToggleAction;
+        ToggleAction? display_searchbar = get_common_action ("CommonDisplaySearchbar")
+                                              as ToggleAction;
         if (display_searchbar != null)
             display_searchbar.active = true;
     }
@@ -721,7 +721,7 @@ public class LibraryWindow : AppWindow {
     }
 
     public void update_common_toggle_actions () {
-        Gtk.ToggleAction? sidebar_action = get_common_action ("CommonDisplayMetadataSidebar") as Gtk.ToggleAction;
+        ToggleAction? sidebar_action = get_common_action ("CommonDisplayMetadataSidebar") as ToggleAction;
         if (sidebar_action != null) {
             sidebar_action.toggled.disconnect (on_display_metadata_sidebar);
             sidebar_action.active = is_metadata_sidebar_visible ();
@@ -763,7 +763,7 @@ public class LibraryWindow : AppWindow {
     }
 
     private void on_find () {
-        Gtk.ToggleAction action = (Gtk.ToggleAction) get_current_page ().get_common_action (
+        ToggleAction action = (ToggleAction) get_current_page ().get_common_action (
                                       "CommonDisplaySearchbar");
         // Toggle state so repeated ctrl+F hides and unhides the search bar
         action.active = !action.active;
@@ -774,13 +774,13 @@ public class LibraryWindow : AppWindow {
     }
 
     public int get_events_sort () {
-        Gtk.RadioAction? action = get_common_action ("CommonSortEventsAscending") as Gtk.RadioAction;
+        RadioAction? action = get_common_action ("CommonSortEventsAscending") as RadioAction;
 
         return (action != null) ? action.current_value : SORT_EVENTS_ORDER_DESCENDING;
     }
 
-    private void on_events_sort_changed (Gtk.Action action, Gtk.Action c) {
-        Gtk.RadioAction current = (Gtk.RadioAction) c;
+    private void on_events_sort_changed (Action action, Action c) {
+        RadioAction current = (RadioAction) c;
 
         ui_settings.set_boolean ("events-sort-ascending", current.current_value == SORT_EVENTS_ORDER_ASCENDING);
     }
@@ -789,17 +789,17 @@ public class LibraryWindow : AppWindow {
         PreferencesDialog.show ();
     }
 
-    private void on_display_sidebar (Gtk.Action action) {
-        set_sidebar_visible (((Gtk.ToggleAction) action).get_active ());
+    private void on_display_sidebar (Action action) {
+        set_sidebar_visible (((ToggleAction) action).get_active ());
 
     }
 
-    private void on_focus_search_entry (Gtk.Action action) {
+    private void on_focus_search_entry (Action action) {
         search_entry.grab_focus ();
     }
 
-    private void on_display_metadata_sidebar (Gtk.Action action) {
-        set_metadata_sidebar_visible (((Gtk.ToggleAction) action).get_active ());
+    private void on_display_metadata_sidebar (Action action) {
+        set_metadata_sidebar_visible (((ToggleAction) action).get_active ());
         get_current_page ().update_sidebar_action (!is_metadata_sidebar_visible ());
     }
 
@@ -873,7 +873,7 @@ public class LibraryWindow : AppWindow {
         get_window ().get_device_position (seat.get_pointer (), null, null, out mask);
 
         bool ctrl = (mask & Gdk.ModifierType.CONTROL_MASK) != 0;
-        bool alt = (mask & Gdk.ModifierType.MOD1_MASK) != 0;
+        bool alt = (mask & Gdk.ModifierType.ALT_MASK) != 0;
         bool shift = (mask & Gdk.ModifierType.SHIFT_MASK) != 0;
 
         if (ctrl && !alt && !shift)
@@ -1064,8 +1064,8 @@ public class LibraryWindow : AppWindow {
 
     // check for settings that should persist between instances
     private void load_configuration () {
-        Gtk.RadioAction? sort_events_action = get_common_action ("CommonSortEventsAscending")
-                                              as Gtk.RadioAction;
+        RadioAction? sort_events_action = get_common_action ("CommonSortEventsAscending")
+                                              as RadioAction;
         assert (sort_events_action != null);
 
         // Ticket #3321 - Event sorting order wasn't saving on exit.
@@ -1369,7 +1369,7 @@ public class LibraryWindow : AppWindow {
         }
     }
 
-    public override bool key_press_event (Gdk.EventKey event) {
+    public override bool key_press_event (KeyEvent event) {
         if (sidebar_tree.has_focus && sidebar_tree.is_keypress_interpreted (event)
                 && sidebar_tree.key_press_event (event)) {
             return true;

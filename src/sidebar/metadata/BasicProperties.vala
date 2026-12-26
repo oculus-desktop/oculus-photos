@@ -424,7 +424,7 @@ private class BasicProperties : Properties {
         public ExifItem (string icon_name, string tooltip_text, string data) {
             can_focus = false;
 
-            var icon = new Gtk.Image.from_icon_name (icon_name, Gtk.IconSize.MENU);
+            var icon = icon_image (icon_name, Gtk.IconSize.NORMAL);
             var label = new Properties.Label (data);
 
             var grid = new Gtk.Grid ();

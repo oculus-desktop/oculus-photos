@@ -58,7 +58,7 @@ public class TransitionEffectSelector : Gtk.ToolItem {
         button_grid.column_spacing = 6;
         button_grid.valign = Gtk.Align.CENTER;
         button_grid.add (effect_label);
-        button_grid.add (new Gtk.Image.from_icon_name ("pan-down-symbolic", Gtk.IconSize.MENU));
+        button_grid.add (icon_image ("pan-down-symbolic", Gtk.IconSize.NORMAL));
 
         var button = new Gtk.ToggleButton ();
         button.width_request = 175;

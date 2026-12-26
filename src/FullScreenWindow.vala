@@ -48,11 +48,11 @@ public class FullscreenWindow : PageWindow {
         set_border_width (0);
 
         pin_button = new Gtk.ToggleButton ();
-        pin_button.image = new Gtk.Image.from_icon_name ("view-pin-symbolic", Gtk.IconSize.LARGE_TOOLBAR);
+        pin_button.child = icon_image ("view-pin-symbolic", Gtk.IconSize.LARGE);
         pin_button.tooltip_text = _("Pin the toolbar open");
         pin_button.bind_property ("active", this, "auto-dismiss-toolbar", GLib.BindingFlags.INVERT_BOOLEAN);
 
-        var close_button = new Gtk.Button.from_icon_name ("window-restore-symbolic", Gtk.IconSize.LARGE_TOOLBAR);
+        var close_button = icon_button ("window-restore-symbolic", Gtk.IconSize.LARGE);
         close_button.tooltip_text = _("Leave fullscreen");
         close_button.clicked.connect (on_close);
 
@@ -120,7 +120,7 @@ public class FullscreenWindow : PageWindow {
         return result;
     }
 
-    public override bool key_press_event (Gdk.EventKey event) {
+    public override bool key_press_event (KeyEvent event) {
         // check for an escape/abort
         switch (Gdk.keyval_name (event.keyval)) {
             case "F11":
@@ -161,7 +161,7 @@ public class FullscreenWindow : PageWindow {
         return true;
     }
 
-    public override bool motion_notify_event (Gdk.EventMotion event) {
+    public override bool motion_notify_event (MotionEvent event) {
         if (!revealer.reveal_child) {
             invoke_toolbar ();
         }

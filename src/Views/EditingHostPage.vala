@@ -86,7 +86,7 @@ public abstract class EditingHostPage : SinglePhotoPage {
     private PixbufCache cache = null;
     private PixbufCache master_cache = null;
     private DragAndDropHandler dnd_handler = null;
-    private Gdk.Point zoom_pan_start_point;
+    private Point zoom_pan_start_point;
     private bool is_pan_in_progress = false;
     private double saved_slider_val = 0.0;
     private ZoomBuffer? zoom_buffer = null;
@@ -122,40 +122,40 @@ public abstract class EditingHostPage : SinglePhotoPage {
     }
 
     protected override void add_toolbar_widgets (Gtk.ActionBar toolbar) {
-        rotate_button = new Gtk.Button.from_icon_name ("object-rotate-right", Gtk.IconSize.LARGE_TOOLBAR);
+        rotate_button = icon_button ("object-rotate-right", Gtk.IconSize.LARGE);
         rotate_button.tooltip_text = Resources.ROTATE_CW_TOOLTIP;
         rotate_button.clicked.connect (on_rotate_clockwise);
 
-        flip_button = new Gtk.Button.from_icon_name ("object-flip-horizontal", Gtk.IconSize.LARGE_TOOLBAR);
+        flip_button = icon_button ("object-flip-horizontal", Gtk.IconSize.LARGE);
         flip_button.tooltip_text = Resources.HFLIP_TOOLTIP;
         flip_button.clicked.connect (on_flip_horizontally);
 
         crop_button = new Gtk.ToggleButton ();
-        crop_button.image = new Gtk.Image.from_icon_name ("image-crop", Gtk.IconSize.LARGE_TOOLBAR);
+        crop_button.child = icon_image ("image-crop", Gtk.IconSize.LARGE);
         crop_button.tooltip_text = Resources.CROP_TOOLTIP;
         crop_button.toggled.connect (on_crop_toggled);
 
         straighten_button = new Gtk.ToggleButton ();
-        straighten_button.image = new Gtk.Image.from_icon_name ("object-straighten", Gtk.IconSize.LARGE_TOOLBAR);
+        straighten_button.child = icon_image ("object-straighten", Gtk.IconSize.LARGE);
         straighten_button.tooltip_text = Resources.STRAIGHTEN_TOOLTIP;
         straighten_button.toggled.connect (on_straighten_toggled);
 
         redeye_button = new Gtk.ToggleButton ();
-        redeye_button.image = new Gtk.Image.from_icon_name ("image-red-eye", Gtk.IconSize.LARGE_TOOLBAR);
+        redeye_button.child = icon_image ("image-red-eye", Gtk.IconSize.LARGE);
         redeye_button.tooltip_text = Resources.RED_EYE_TOOLTIP;
         redeye_button.toggled.connect (on_redeye_toggled);
 
         adjust_button = new Gtk.ToggleButton ();
-        adjust_button.image = new Gtk.Image.from_icon_name ("image-adjust", Gtk.IconSize.LARGE_TOOLBAR);
+        adjust_button.child = icon_image ("image-adjust", Gtk.IconSize.LARGE);
         adjust_button.tooltip_text = Resources.ADJUST_TOOLTIP;
         adjust_button.toggled.connect (on_adjust_toggled);
 
         enhance_button = new Gtk.ToggleButton ();
-        enhance_button.image = new Gtk.Image.from_icon_name ("image-auto-adjust", Gtk.IconSize.LARGE_TOOLBAR);
+        enhance_button.child = icon_image ("image-auto-adjust", Gtk.IconSize.LARGE);
         enhance_button.tooltip_text = Resources.ENHANCE_TOOLTIP;
         enhance_button.clicked.connect (on_enhance);
 
-        var zoom_fit = new Gtk.Button.from_icon_name ("zoom-fit-best-symbolic", Gtk.IconSize.MENU);
+        var zoom_fit = icon_button ("zoom-fit-best-symbolic", Gtk.IconSize.NORMAL);
         zoom_fit.tooltip_text = _("Zoom to fit page");
         zoom_fit.valign = Gtk.Align.CENTER;
         zoom_fit.get_style_context ().add_class (Gtk.STYLE_CLASS_FLAT);
@@ -164,7 +164,7 @@ public abstract class EditingHostPage : SinglePhotoPage {
         zoom_fit_action.bind_property ("sensitive", zoom_fit, "sensitive", BindingFlags.SYNC_CREATE);
         zoom_fit.clicked.connect (() => zoom_fit_action.activate ());
 
-        var zoom_original = new Gtk.Button.from_icon_name ("zoom-original-symbolic", Gtk.IconSize.MENU);
+        var zoom_original = icon_button ("zoom-original-symbolic", Gtk.IconSize.NORMAL);
         zoom_original.tooltip_text = _("Zoom 1:1");
         zoom_original.valign = Gtk.Align.CENTER;
         zoom_original.get_style_context ().add_class (Gtk.STYLE_CLASS_FLAT);
@@ -184,11 +184,11 @@ public abstract class EditingHostPage : SinglePhotoPage {
         var group_wrapper = new Gtk.ToolItem ();
         group_wrapper.add (zoom_group);
 
-        prev_button = new Gtk.Button.from_icon_name ("go-previous-symbolic", Gtk.IconSize.LARGE_TOOLBAR);
+        prev_button = icon_button ("go-previous-symbolic", Gtk.IconSize.LARGE);
         prev_button.tooltip_text = _("Previous photo");
         prev_button.clicked.connect (on_previous_photo);
 
-        next_button = new Gtk.Button.from_icon_name ("go-next-symbolic", Gtk.IconSize.LARGE_TOOLBAR);
+        next_button = icon_button ("go-next-symbolic", Gtk.IconSize.LARGE);
         next_button.tooltip_text = _("Next photo");
         next_button.clicked.connect (on_next_photo);
 
@@ -243,13 +243,13 @@ public abstract class EditingHostPage : SinglePhotoPage {
         update_cursor_for_zoom_context ();
     }
 
-    private Gdk.Point get_cursor_wrt_viewport (Gdk.EventScroll event) {
-        Gdk.Point cursor_wrt_canvas = {0};
+    private Point get_cursor_wrt_viewport (ScrollEvent event) {
+        Point cursor_wrt_canvas = {0};
         cursor_wrt_canvas.x = (int) event.x;
         cursor_wrt_canvas.y = (int) event.y;
 
         Gdk.Rectangle viewport_wrt_canvas = get_zoom_state ().get_viewing_rectangle_wrt_screen ();
-        Gdk.Point result = {0};
+        Point result = {0};
         result.x = cursor_wrt_canvas.x - viewport_wrt_canvas.x;
         result.x = result.x.clamp (0, viewport_wrt_canvas.width);
         result.y = cursor_wrt_canvas.y - viewport_wrt_canvas.y;
@@ -258,22 +258,22 @@ public abstract class EditingHostPage : SinglePhotoPage {
         return result;
     }
 
-    private Gdk.Point get_cursor_wrt_viewport_center (Gdk.EventScroll event) {
-        Gdk.Point cursor_wrt_viewport = get_cursor_wrt_viewport (event);
+    private Point get_cursor_wrt_viewport_center (ScrollEvent event) {
+        Point cursor_wrt_viewport = get_cursor_wrt_viewport (event);
         Gdk.Rectangle viewport_wrt_canvas = get_zoom_state ().get_viewing_rectangle_wrt_screen ();
 
-        Gdk.Point viewport_center = {0};
+        Point viewport_center = {0};
         viewport_center.x = viewport_wrt_canvas.width / 2;
         viewport_center.y = viewport_wrt_canvas.height / 2;
 
         return subtract_points (cursor_wrt_viewport, viewport_center);
     }
 
-    private Gdk.Point get_iso_pixel_under_cursor (Gdk.EventScroll event) {
-        Gdk.Point viewport_center_iso = scale_point (get_zoom_state ().get_viewport_center (),
+    private Point get_iso_pixel_under_cursor (ScrollEvent event) {
+        Point viewport_center_iso = scale_point (get_zoom_state ().get_viewport_center (),
                                         1.0 / get_zoom_state ().get_zoom_factor ());
 
-        Gdk.Point cursor_wrt_center_iso = scale_point (get_cursor_wrt_viewport_center (event),
+        Point cursor_wrt_center_iso = scale_point (get_cursor_wrt_viewport_center (event),
                                           1.0 / get_zoom_state ().get_zoom_factor ());
 
         return add_points (viewport_center_iso, cursor_wrt_center_iso);
@@ -293,15 +293,15 @@ public abstract class EditingHostPage : SinglePhotoPage {
     }
 
     bool zooming = false;
-    private void zoom_about_event_cursor_point (Gdk.EventScroll event, double zoom_increment) {
+    private void zoom_about_event_cursor_point (ScrollEvent event, double zoom_increment) {
         if (photo_missing || zooming) {
             return;
         }
 
         zooming = true;
 
-        Gdk.Point cursor_wrt_viewport_center = get_cursor_wrt_viewport_center (event);
-        Gdk.Point iso_pixel_under_cursor = get_iso_pixel_under_cursor (event);
+        Point cursor_wrt_viewport_center = get_cursor_wrt_viewport_center (event);
+        Point iso_pixel_under_cursor = get_iso_pixel_under_cursor (event);
 
         double interp = adjust_interpolation_factor (get_ctrl_pressed () ? zoom_increment / 5.0 : zoom_increment);
 
@@ -314,9 +314,9 @@ public abstract class EditingHostPage : SinglePhotoPage {
             return;
         }
 
-        Gdk.Point new_zoomed_old_cursor = scale_point (iso_pixel_under_cursor,
+        Point new_zoomed_old_cursor = scale_point (iso_pixel_under_cursor,
                                           new_zoom_state.get_zoom_factor ());
-        Gdk.Point desired_new_viewport_center = subtract_points (new_zoomed_old_cursor,
+        Point desired_new_viewport_center = subtract_points (new_zoomed_old_cursor,
                                                 cursor_wrt_viewport_center);
 
         new_zoom_state = ZoomState.pan (new_zoom_state, desired_new_viewport_center);
@@ -349,7 +349,7 @@ public abstract class EditingHostPage : SinglePhotoPage {
         zoom_assembly.slider_value = iso_state.get_interpolation_factor ();
     }
 
-    protected virtual bool on_zoom_assembly_key_press (Gdk.EventKey event) {
+    protected virtual bool on_zoom_assembly_key_press (KeyEvent event) {
         switch (Gdk.keyval_name (event.keyval)) {
         case "equal":
         case "plus":
@@ -392,7 +392,7 @@ public abstract class EditingHostPage : SinglePhotoPage {
         return zoom_buffer;
     }
 
-    protected override bool on_mousewheel_up (Gdk.EventScroll event) {
+    protected override bool on_mousewheel_up (ScrollEvent event) {
         if (get_ctrl_pressed ()) {
             if (zoom_assembly.get_sensitive ()) {
                 zoom_about_event_cursor_point (
@@ -406,7 +406,7 @@ public abstract class EditingHostPage : SinglePhotoPage {
         return false;
     }
 
-    protected override bool on_mousewheel_down (Gdk.EventScroll event) {
+    protected override bool on_mousewheel_down (ScrollEvent event) {
         if (get_ctrl_pressed ()) {
             if (zoom_assembly.get_sensitive ()) {
                 zoom_about_event_cursor_point (
@@ -442,7 +442,7 @@ public abstract class EditingHostPage : SinglePhotoPage {
 
     protected void update_enhance_action () {
         if (has_photo ()) {
-            Gtk.Action? action = get_action ("Enhance");
+            Action? action = get_action ("Enhance");
             assert (action != null);
 
             bool is_enhanced = get_photo ().is_enhanced ();
@@ -843,7 +843,7 @@ public abstract class EditingHostPage : SinglePhotoPage {
             weak Gtk.IconTheme icon_theme = Gtk.IconTheme.get_for_screen (get_window ().get_screen ());
             // Create empty pixbuf.
             try {
-                pixbuf = icon_theme.load_icon ("image-missing", Gtk.IconSize.DIALOG, Gtk.IconLookupFlags.GENERIC_FALLBACK);
+                pixbuf = icon_theme.load_icon ("image-missing", Gtk.IconSize.LARGE, Gtk.IconLookupFlags.GENERIC_FALLBACK);
                 get_canvas_scaling ().perform_on_pixbuf (pixbuf, Gdk.InterpType.NEAREST, true);
             } catch (Error e) {
                 critical (e.message);
@@ -914,7 +914,7 @@ public abstract class EditingHostPage : SinglePhotoPage {
         // was possible; the null guards are required because zoom can be cancelled at
         // any time
         if (canvas != null && canvas.get_window () != null)
-            set_page_cursor (Gdk.CursorType.LEFT_PTR);
+            set_page_cursor (CursorType.LEFT_PTR);
 
         repaint ();
     }
@@ -1036,7 +1036,7 @@ public abstract class EditingHostPage : SinglePhotoPage {
         base.update_actions (selected_count, count);
     }
 
-    protected override bool on_shift_pressed (Gdk.EventKey? event) {
+    protected override bool on_shift_pressed (KeyEvent? event) {
         // show quick compare of original only if no tool is in use, the original pixbuf is handy
         if (current_tool == null && !get_ctrl_pressed () && !get_alt_pressed ())
             swap_in_original ();
@@ -1044,21 +1044,21 @@ public abstract class EditingHostPage : SinglePhotoPage {
         return base.on_shift_pressed (event);
     }
 
-    protected override bool on_shift_released (Gdk.EventKey? event) {
+    protected override bool on_shift_released (KeyEvent? event) {
         if (current_tool == null)
             swap_out_original ();
 
         return base.on_shift_released (event);
     }
 
-    protected override bool on_alt_pressed (Gdk.EventKey? event) {
+    protected override bool on_alt_pressed (KeyEvent? event) {
         if (current_tool == null)
             swap_out_original ();
 
         return base.on_alt_pressed (event);
     }
 
-    protected override bool on_alt_released (Gdk.EventKey? event) {
+    protected override bool on_alt_released (KeyEvent? event) {
         if (current_tool == null && get_shift_pressed () && !get_ctrl_pressed ())
             swap_in_original ();
 
@@ -1211,14 +1211,14 @@ public abstract class EditingHostPage : SinglePhotoPage {
 
     // This virtual method is called only when the user double-clicks on the page and no tool
     // is active
-    protected virtual bool on_double_click (Gdk.EventButton event) {
+    protected virtual bool on_double_click (ButtonEvent event) {
         return false;
     }
 
     // Return true to block the DnD handler from activating a drag
-    protected override bool on_left_click (Gdk.EventButton event) {
+    protected override bool on_left_click (ButtonEvent event) {
         // report double-click if no tool is active, otherwise all double-clicks are eaten
-        if (event.type == Gdk.EventType.2BUTTON_PRESS)
+        if (event.type == ButtonEventType.DOUBLE_PRESS)
             return (current_tool == null) ? on_double_click (event) : false;
 
         int x = (int) event.x;
@@ -1251,9 +1251,9 @@ public abstract class EditingHostPage : SinglePhotoPage {
         return true;
     }
 
-    protected override bool on_left_released (Gdk.EventButton event) {
+    protected override bool on_left_released (ButtonEvent event) {
         if (is_pan_in_progress) {
-            Gdk.Point viewport_center = get_zoom_state ().get_viewport_center ();
+            Point viewport_center = get_zoom_state ().get_viewport_center ();
             int delta_x = ((int) event.x) - zoom_pan_start_point.x;
             int delta_y = ((int) event.y) - zoom_pan_start_point.y;
             viewport_center.x -= delta_x;
@@ -1280,7 +1280,7 @@ public abstract class EditingHostPage : SinglePhotoPage {
         return false;
     }
 
-    protected override bool on_right_click (Gdk.EventButton event) {
+    protected override bool on_right_click (ButtonEvent event) {
         return on_context_buttonpress (event);
     }
 
@@ -1322,13 +1322,13 @@ public abstract class EditingHostPage : SinglePhotoPage {
 
     private void update_cursor_for_zoom_context () {
         if (is_panning_possible ())
-            set_page_cursor (Gdk.CursorType.FLEUR);
+            set_page_cursor (CursorType.FLEUR);
         else
-            set_page_cursor (Gdk.CursorType.LEFT_PTR);
+            set_page_cursor (CursorType.LEFT_PTR);
     }
 
     // Return true to block the DnD handler from activating a drag
-    protected override bool on_motion (Gdk.EventMotion event, int x, int y, Gdk.ModifierType mask) {
+    protected override bool on_motion (MotionEvent event, int x, int y, Gdk.ModifierType mask) {
         if (current_tool != null) {
             current_tool.on_motion (x, y, mask);
 
@@ -1344,7 +1344,7 @@ public abstract class EditingHostPage : SinglePhotoPage {
             int delta_x = ((int) event.x) - zoom_pan_start_point.x;
             int delta_y = ((int) event.y) - zoom_pan_start_point.y;
 
-            Gdk.Point viewport_center = get_zoom_state ().get_viewport_center ();
+            Point viewport_center = get_zoom_state ().get_viewport_center ();
             viewport_center.x -= delta_x;
             viewport_center.y -= delta_y;
 
@@ -1370,9 +1370,9 @@ public abstract class EditingHostPage : SinglePhotoPage {
         base.on_move_finished (rect);
     }
 
-    private bool on_keyboard_pan_event (Gdk.EventKey event) {
+    private bool on_keyboard_pan_event (KeyEvent event) {
         ZoomState current_zoom_state = get_zoom_state ();
-        Gdk.Point viewport_center = current_zoom_state.get_viewport_center ();
+        Point viewport_center = current_zoom_state.get_viewport_center ();
 
         switch (Gdk.keyval_name (event.keyval)) {
         case "Left":
@@ -1410,7 +1410,7 @@ public abstract class EditingHostPage : SinglePhotoPage {
         return true;
     }
 
-    public override bool key_press_event (Gdk.EventKey event) {
+    public override bool key_press_event (KeyEvent event) {
         // editing tool gets first crack at the keypress
         if (current_tool != null) {
             if (current_tool.on_keypress (event))
@@ -1766,14 +1766,14 @@ public abstract class EditingHostPage : SinglePhotoPage {
         );
     }
 
-    protected override bool on_ctrl_pressed (Gdk.EventKey? event) {
-        rotate_button.image = (new Gtk.Image.from_icon_name ("object-rotate-left", Gtk.IconSize.LARGE_TOOLBAR));
+    protected override bool on_ctrl_pressed (KeyEvent? event) {
+        rotate_button.child = icon_image ("object-rotate-left", Gtk.IconSize.LARGE);
         rotate_button.set_tooltip_text (Resources.ROTATE_CCW_TOOLTIP);
         rotate_button.show_all ();
         rotate_button.clicked.disconnect (on_rotate_clockwise);
         rotate_button.clicked.connect (on_rotate_counterclockwise);
 
-        flip_button.image = new Gtk.Image.from_icon_name (Resources.VFLIP, Gtk.IconSize.LARGE_TOOLBAR);
+        flip_button.child = icon_image (Resources.VFLIP, Gtk.IconSize.LARGE);
         flip_button.set_tooltip_text (Resources.VFLIP_TOOLTIP);
         flip_button.clicked.disconnect (on_flip_horizontally);
         flip_button.clicked.connect (on_flip_vertically);
@@ -1784,14 +1784,14 @@ public abstract class EditingHostPage : SinglePhotoPage {
         return base.on_ctrl_pressed (event);
     }
 
-    protected override bool on_ctrl_released (Gdk.EventKey? event) {
-        rotate_button.image = new Gtk.Image.from_icon_name ("object-rotate-right", Gtk.IconSize.LARGE_TOOLBAR);
+    protected override bool on_ctrl_released (KeyEvent? event) {
+        rotate_button.child = icon_image ("object-rotate-right", Gtk.IconSize.LARGE);
         rotate_button.set_tooltip_text (Resources.ROTATE_CW_TOOLTIP);
         rotate_button.show_all ();
         rotate_button.clicked.disconnect (on_rotate_counterclockwise);
         rotate_button.clicked.connect (on_rotate_clockwise);
 
-        flip_button.image = new Gtk.Image.from_icon_name (Resources.HFLIP, Gtk.IconSize.LARGE_TOOLBAR);
+        flip_button.child = icon_image (Resources.HFLIP, Gtk.IconSize.LARGE);
         flip_button.set_tooltip_text (Resources.HFLIP_TOOLTIP);
         flip_button.clicked.disconnect (on_flip_vertically);
         flip_button.clicked.connect (on_flip_horizontally);

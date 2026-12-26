@@ -64,7 +64,7 @@ public abstract class EditingTools.PhotoCanvas : Object {
         return photo.unscaled_to_raw_rect (rectangle);
     }
 
-    private Gdk.Point active_to_unscaled_point (Gdk.Point active_point) {
+    private Point active_to_unscaled_point (Point active_point) {
         Dimensions unscaled_dims = photo.get_dimensions ();
 
         var scale_factor_x = ((double) unscaled_dims.width) /
@@ -72,7 +72,7 @@ public abstract class EditingTools.PhotoCanvas : Object {
         var scale_factor_y = ((double) unscaled_dims.height) /
                                 ((double) scaled_position.height);
 
-        Gdk.Point result = {0};
+        Point result = {0};
         result.x = (int) (((double) active_point.x) * scale_factor_x + 0.5);
         result.y = (int) (((double) active_point.y) * scale_factor_y + 0.5);
 
@@ -80,8 +80,8 @@ public abstract class EditingTools.PhotoCanvas : Object {
     }
 
     public Gdk.Rectangle active_to_unscaled_rect (Gdk.Rectangle active_rect) {
-        Gdk.Point upper_left = {0};
-        Gdk.Point lower_right = {0};
+        Point upper_left = {0};
+        Point lower_right = {0};
         upper_left.x = active_rect.x;
         upper_left.y = active_rect.y;
         lower_right.x = upper_left.x + active_rect.width;
@@ -99,8 +99,8 @@ public abstract class EditingTools.PhotoCanvas : Object {
         return unscaled_rect;
     }
 
-    public Gdk.Point user_to_active_point (Gdk.Point user_point) {
-        Gdk.Point result = {0};
+    public Point user_to_active_point (Point user_point) {
+        Point result = {0};
         result.x = user_point.x - scaled_position.x;
         result.y = user_point.y - scaled_position.y;
 
@@ -108,8 +108,8 @@ public abstract class EditingTools.PhotoCanvas : Object {
     }
 
     public Gdk.Rectangle user_to_active_rect (Gdk.Rectangle user_rect) {
-        Gdk.Point upper_left = {0};
-        Gdk.Point lower_right = {0};
+        Point upper_left = {0};
+        Point lower_right = {0};
         upper_left.x = user_rect.x;
         upper_left.y = user_rect.y;
         lower_right.x = upper_left.x + user_rect.width;

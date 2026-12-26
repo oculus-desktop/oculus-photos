@@ -19,7 +19,7 @@
 
 public class TagPage : CollectionPage {
     private Tag tag;
-    private Gtk.Menu page_sidebar_menu;
+    private Menu page_sidebar_menu;
 
     public TagPage (Tag tag) {
         base (tag.get_name ());
@@ -35,27 +35,27 @@ public class TagPage : CollectionPage {
         Tag.global.items_altered.disconnect (on_tags_altered);
     }
 
-    public override Gtk.Menu? get_page_sidebar_menu () {
+    public override Menu? get_page_sidebar_menu () {
         if (page_sidebar_menu == null) {
-            page_sidebar_menu = new Gtk.Menu ();
+            page_sidebar_menu = new Menu ();
 
-            var new_child_menu_item = new Gtk.MenuItem.with_mnemonic (Resources.NEW_CHILD_TAG_SIDEBAR_MENU);
+            var new_child_menu_item = new MenuItem.with_mnemonic (Resources.NEW_CHILD_TAG_SIDEBAR_MENU);
             var new_child_action = get_action ("NewChildTagSidebar");
             new_child_action.bind_property ("sensitive", new_child_menu_item, "sensitive", BindingFlags.SYNC_CREATE);
             new_child_menu_item.activate.connect (() => new_child_action.activate ());
 
-            var rename_menu_item = new Gtk.MenuItem.with_mnemonic (Resources.RENAME_TAG_SIDEBAR_MENU);
+            var rename_menu_item = new MenuItem.with_mnemonic (Resources.RENAME_TAG_SIDEBAR_MENU);
             var rename_action = get_action ("RenameTagSidebar");
             rename_action.bind_property ("sensitive", rename_menu_item, "sensitive", BindingFlags.SYNC_CREATE);
             rename_menu_item.activate.connect (() => rename_action.activate ());
 
-            var delete_menu_item = new Gtk.MenuItem.with_mnemonic (Resources.DELETE_TAG_SIDEBAR_MENU);
+            var delete_menu_item = new MenuItem.with_mnemonic (Resources.DELETE_TAG_SIDEBAR_MENU);
             var delete_action = get_action ("DeleteTagSidebar");
             delete_action.bind_property ("sensitive", delete_menu_item, "sensitive", BindingFlags.SYNC_CREATE);
             delete_menu_item.activate.connect (() => delete_action.activate ());
 
             page_sidebar_menu.add (new_child_menu_item);
-            page_sidebar_menu.add (new Gtk.SeparatorMenuItem ());
+            page_sidebar_menu.add (new SeparatorMenuItem ());
             page_sidebar_menu.add (rename_menu_item);
             page_sidebar_menu.add (delete_menu_item);
             page_sidebar_menu.show_all ();
@@ -78,34 +78,34 @@ public class TagPage : CollectionPage {
         ui_settings.set_int ("event-photos-sort-by", sort_by);
     }
 
-    protected override Gtk.ActionEntry[] init_collect_action_entries () {
-        Gtk.ActionEntry[] actions = base.init_collect_action_entries ();
+    protected override ActionEntry[] init_collect_action_entries () {
+        ActionEntry[] actions = base.init_collect_action_entries ();
 
-        Gtk.ActionEntry delete_tag = { "DeleteTag", null, Resources.TRANSLATABLE, null, null, on_delete_tag };
+        ActionEntry delete_tag = { "DeleteTag", null, Resources.TRANSLATABLE, null, null, on_delete_tag };
         // label and tooltip are assigned when the menu is displayed
         actions += delete_tag;
 
-        Gtk.ActionEntry rename_tag = { "RenameTag", null, Resources.TRANSLATABLE, null, null, on_rename_tag };
+        ActionEntry rename_tag = { "RenameTag", null, Resources.TRANSLATABLE, null, null, on_rename_tag };
         // label and tooltip are assigned when the menu is displayed
         actions += rename_tag;
 
-        Gtk.ActionEntry remove_tag = { "RemoveTagFromPhotos", null, Resources.TRANSLATABLE, null, null,
+        ActionEntry remove_tag = { "RemoveTagFromPhotos", null, Resources.TRANSLATABLE, null, null,
                                        on_remove_tag_from_photos
                                      };
         // label and tooltip are assigned when the menu is displayed
         actions += remove_tag;
 
-        Gtk.ActionEntry delete_tag_sidebar = { "DeleteTagSidebar", null, Resources.DELETE_TAG_SIDEBAR_MENU,
+        ActionEntry delete_tag_sidebar = { "DeleteTagSidebar", null, Resources.DELETE_TAG_SIDEBAR_MENU,
                                                null, null, on_delete_tag
                                              };
         actions += delete_tag_sidebar;
 
-        Gtk.ActionEntry rename_tag_sidebar = { "RenameTagSidebar", null, Resources.RENAME_TAG_SIDEBAR_MENU,
+        ActionEntry rename_tag_sidebar = { "RenameTagSidebar", null, Resources.RENAME_TAG_SIDEBAR_MENU,
                                                null, null, on_rename_tag
                                              };
         actions += rename_tag_sidebar;
 
-        Gtk.ActionEntry new_child_tag_sidebar = { "NewChildTagSidebar", null, Resources.NEW_CHILD_TAG_SIDEBAR_MENU,
+        ActionEntry new_child_tag_sidebar = { "NewChildTagSidebar", null, Resources.NEW_CHILD_TAG_SIDEBAR_MENU,
                                                   null, null, on_new_child_tag_sidebar
                                                 };
         actions += new_child_tag_sidebar;

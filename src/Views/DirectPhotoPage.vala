@@ -23,8 +23,8 @@ public class DirectPhotoPage : EditingHostPage {
     private DirectViewCollection? view_controller = null;
     private File current_save_dir;
     private bool drop_if_dirty = false;
-    private Gtk.Menu contractor_menu;
-    private Gtk.Menu context_menu;
+    private Menu contractor_menu;
+    private Menu context_menu;
     private bool fullscreen;
 
     public DirectPhotoPage (File file, bool fullscreen = false) {
@@ -49,28 +49,28 @@ public class DirectPhotoPage : EditingHostPage {
         DirectPhoto.global.items_altered.disconnect (on_photos_altered);
     }
 
-    protected override Gtk.ActionEntry[] init_collect_action_entries () {
-        Gtk.ActionEntry save = { "Save", null, null, "<Ctrl>S", null, on_save };
-        Gtk.ActionEntry save_as = { "SaveAs", null, null, "<Ctrl><Shift>S", null, on_save_as };
-        Gtk.ActionEntry print = { "Print", null, null, "<Ctrl>P", null, on_print };
-        Gtk.ActionEntry rotate_right = { "RotateClockwise", null, null, "<Ctrl>R", null, on_rotate_clockwise };
-        Gtk.ActionEntry rotate_left = { "RotateCounterclockwise", null, null, "<Ctrl><Shift>R", null, on_rotate_counterclockwise };
-        Gtk.ActionEntry enhance = { "Enhance", null, null, "<Ctrl>E", null, on_enhance };
-        Gtk.ActionEntry crop = { "Crop", null, null, "<Ctrl>O", null, toggle_crop };
-        Gtk.ActionEntry straighten = { "Straighten", null, null, "<Ctrl>A", null, toggle_straighten };
-        Gtk.ActionEntry red_eye = { "RedEye", null, null, "<Ctrl>Y", null, toggle_redeye };
-        Gtk.ActionEntry adjust = { "Adjust", null, null, "<Ctrl>D", null, toggle_adjust };
-        Gtk.ActionEntry revert = { "Revert", null, null, null, null, on_revert };
-        Gtk.ActionEntry adjust_date_time = { "AdjustDateTime", null, null, null, null, on_adjust_date_time };
-        Gtk.ActionEntry increase_size = { "IncreaseSize", null, null, "<Ctrl>plus", null, on_increase_size };
-        Gtk.ActionEntry decrease_size = { "DecreaseSize", null, null, "<Ctrl>minus", null, on_decrease_size };
-        Gtk.ActionEntry best_fit = { "ZoomFit", null, null, "<Ctrl>0", null, snap_zoom_to_min };
-        Gtk.ActionEntry actual_size = { "Zoom100", null, null, "<Ctrl>1", null, snap_zoom_to_isomorphic };
-        Gtk.ActionEntry max_size = { "Zoom200", null, null, "<Ctrl>2", null, snap_zoom_to_max };
-        Gtk.ActionEntry copy_image = { "CopyImage", null, null, "<Ctrl>C", null, on_copy_image };
-        Gtk.ActionEntry copy_metadata = { "CopyMetadata", null, null, "<Ctrl><Shift>C", null, on_copy_metadata };
+    protected override ActionEntry[] init_collect_action_entries () {
+        ActionEntry save = { "Save", null, null, "<Ctrl>S", null, on_save };
+        ActionEntry save_as = { "SaveAs", null, null, "<Ctrl><Shift>S", null, on_save_as };
+        ActionEntry print = { "Print", null, null, "<Ctrl>P", null, on_print };
+        ActionEntry rotate_right = { "RotateClockwise", null, null, "<Ctrl>R", null, on_rotate_clockwise };
+        ActionEntry rotate_left = { "RotateCounterclockwise", null, null, "<Ctrl><Shift>R", null, on_rotate_counterclockwise };
+        ActionEntry enhance = { "Enhance", null, null, "<Ctrl>E", null, on_enhance };
+        ActionEntry crop = { "Crop", null, null, "<Ctrl>O", null, toggle_crop };
+        ActionEntry straighten = { "Straighten", null, null, "<Ctrl>A", null, toggle_straighten };
+        ActionEntry red_eye = { "RedEye", null, null, "<Ctrl>Y", null, toggle_redeye };
+        ActionEntry adjust = { "Adjust", null, null, "<Ctrl>D", null, toggle_adjust };
+        ActionEntry revert = { "Revert", null, null, null, null, on_revert };
+        ActionEntry adjust_date_time = { "AdjustDateTime", null, null, null, null, on_adjust_date_time };
+        ActionEntry increase_size = { "IncreaseSize", null, null, "<Ctrl>plus", null, on_increase_size };
+        ActionEntry decrease_size = { "DecreaseSize", null, null, "<Ctrl>minus", null, on_decrease_size };
+        ActionEntry best_fit = { "ZoomFit", null, null, "<Ctrl>0", null, snap_zoom_to_min };
+        ActionEntry actual_size = { "Zoom100", null, null, "<Ctrl>1", null, snap_zoom_to_isomorphic };
+        ActionEntry max_size = { "Zoom200", null, null, "<Ctrl>2", null, snap_zoom_to_max };
+        ActionEntry copy_image = { "CopyImage", null, null, "<Ctrl>C", null, on_copy_image };
+        ActionEntry copy_metadata = { "CopyMetadata", null, null, "<Ctrl><Shift>C", null, on_copy_metadata };
 
-        Gtk.ActionEntry[] actions = base.init_collect_action_entries ();
+        ActionEntry[] actions = base.init_collect_action_entries ();
         actions += save;
         actions += save_as;
         actions += print;
@@ -126,55 +126,55 @@ public class DirectPhotoPage : EditingHostPage {
         return get_photo ().get_file ();
     }
 
-    protected override bool on_context_buttonpress (Gdk.EventButton event) {
+    protected override bool on_context_buttonpress (ButtonEvent event) {
         if (context_menu == null) {
-            context_menu = new Gtk.Menu () {
+            context_menu = new Menu () {
                 attach_widget = this
             };
 
-            var revert_menu_item = new Gtk.MenuItem.with_mnemonic (Resources.REVERT_MENU);
+            var revert_menu_item = new MenuItem.with_mnemonic (Resources.REVERT_MENU);
             var revert_action = get_action ("Revert");
             revert_action.bind_property ("sensitive", revert_menu_item, "sensitive", BindingFlags.SYNC_CREATE);
             revert_menu_item.activate.connect (() => revert_action.activate ());
 
-            var adjust_datetime_menu_item = new Gtk.MenuItem.with_mnemonic (Resources.ADJUST_DATE_TIME_MENU);
+            var adjust_datetime_menu_item = new MenuItem.with_mnemonic (Resources.ADJUST_DATE_TIME_MENU);
             var adjust_datetime_action = get_action ("AdjustDateTime");
             adjust_datetime_action.bind_property ("sensitive", adjust_datetime_menu_item, "sensitive", BindingFlags.SYNC_CREATE);
             adjust_datetime_menu_item.activate.connect (() => adjust_datetime_action.activate ());
 
             context_menu.add (revert_menu_item);
-            context_menu.add (new Gtk.SeparatorMenuItem ());
+            context_menu.add (new SeparatorMenuItem ());
             context_menu.add (adjust_datetime_menu_item);
 
             if (fullscreen == false) {
-                var copy_image_menu_item = new Gtk.MenuItem.with_mnemonic (Resources.COPY_IMAGE_LABEL);
+                var copy_image_menu_item = new MenuItem.with_mnemonic (Resources.COPY_IMAGE_LABEL);
                 var copy_image_action = get_action ("CopyImage");
                 copy_image_menu_item.activate.connect (() => copy_image_action.activate ());
 
-                var copy_metadata_menu_item = new Gtk.MenuItem.with_mnemonic (Resources.COPY_METADATA_LABEL);
+                var copy_metadata_menu_item = new MenuItem.with_mnemonic (Resources.COPY_METADATA_LABEL);
                 var copy_metadata_action = get_action ("CopyMetadata");
                 copy_metadata_menu_item.activate.connect (() => copy_metadata_action.activate ());
 
-                var open_menu_item = new Gtk.MenuItem.with_label (_("Show in Files")) {
+                var open_menu_item = new MenuItem.with_label (_("Show in Files")) {
                     action_name = AppWindow.ACTION_PREFIX + AppWindow.ACTION_JUMP_TO_FILE
                 };
 
-                var print_menu_item = new Gtk.MenuItem.with_mnemonic (Resources.PRINT_MENU);
+                var print_menu_item = new MenuItem.with_mnemonic (Resources.PRINT_MENU);
                 var print_action = get_action ("Print");
                 print_action.bind_property ("sensitive", print_menu_item, "sensitive", BindingFlags.SYNC_CREATE);
                 print_menu_item.activate.connect (() => print_action.activate ());
 
-                var contractor_menu_item = new Gtk.MenuItem.with_mnemonic (_("Other Actions"));
-                contractor_menu = new Gtk.Menu ();
+                var contractor_menu_item = new MenuItem.with_mnemonic (_("Other Actions"));
+                contractor_menu = new Menu ();
                 contractor_menu.add (print_menu_item);
                 contractor_menu.add (wallpaper_menuitem);
                 contractor_menu.add (email_menuitem);
                 contractor_menu_item.set_submenu (contractor_menu);
 
-                context_menu.add (new Gtk.SeparatorMenuItem ());
+                context_menu.add (new SeparatorMenuItem ());
                 context_menu.add (copy_image_menu_item);
                 context_menu.add (copy_metadata_menu_item);
-                context_menu.add (new Gtk.SeparatorMenuItem ());
+                context_menu.add (new SeparatorMenuItem ());
                 context_menu.add (open_menu_item);
                 context_menu.add (contractor_menu_item);
             }
@@ -237,7 +237,7 @@ public class DirectPhotoPage : EditingHostPage {
         get_command_manager ().reset ();
     }
 
-    protected override bool on_double_click (Gdk.EventButton event) {
+    protected override bool on_double_click (ButtonEvent event) {
         if (AppWindow.get_fullscreen () != null) {
             AppWindow.get_instance ().end_fullscreen ();
         } else {
@@ -466,7 +466,7 @@ public class DirectPhotoPage : EditingHostPage {
     }
 
 
-    protected override bool on_app_key_pressed (Gdk.EventKey event) {
+    protected override bool on_app_key_pressed (KeyEvent event) {
         uint keycode = event.hardware_keycode;
 
         if (match_keycode (Gdk.Key.s, keycode)) {

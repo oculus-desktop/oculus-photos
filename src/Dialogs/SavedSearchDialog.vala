@@ -97,7 +97,7 @@ public class SavedSearchDialog : Object {
         match2_label.hexpand = true;
         match2_label.xalign = 0;
 
-        add_criteria = new Gtk.Button.from_icon_name ("list-add-symbolic", Gtk.IconSize.BUTTON);
+        add_criteria = icon_button ("list-add-symbolic", Gtk.IconSize.NORMAL);
         add_criteria.tooltip_text = _("Add rule");
         add_criteria.button_press_event.connect (on_add_criteria);
 
@@ -138,7 +138,7 @@ public class SavedSearchDialog : Object {
     }
 
     // Adds a row of search criteria.
-    private bool on_add_criteria (Gdk.EventButton event) {
+    private bool on_add_criteria (ButtonEvent event) {
         add_text_search ();
         return false;
     }

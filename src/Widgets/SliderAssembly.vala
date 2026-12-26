@@ -51,7 +51,7 @@ public class SliderAssembly : Gtk.Grid {
         margin_top = 5;
         margin_bottom = 5;
 
-        var decrease = new Gtk.Image.from_icon_name (Resources.ICON_ZOOM_OUT, Gtk.IconSize.MENU) {
+        var decrease = icon_image (Resources.ICON_ZOOM_OUT, Gtk.IconSize.NORMAL) {
             tooltip_markup = Granite.markup_accel_tooltip ({"<Control>minus"}, _("Zoom Out"))
         };
         decrease_box = new Gtk.EventBox ();
@@ -83,7 +83,7 @@ public class SliderAssembly : Gtk.Grid {
 
         add (slider);
 
-        var increase = new Gtk.Image.from_icon_name (Resources.ICON_ZOOM_IN, Gtk.IconSize.MENU) {
+        var increase = icon_image (Resources.ICON_ZOOM_IN, Gtk.IconSize.NORMAL) {
             tooltip_markup = Granite.markup_accel_tooltip ({"<Control>plus"}, _("Zoom In"))
         };
         increase_box = new Gtk.EventBox ();
@@ -143,7 +143,7 @@ public class SliderAssembly : Gtk.Grid {
         slider.set_value (new_value);
     }
 
-    private bool on_button_pressed (Gtk.Widget sender, Gdk.EventButton event) {
+    private bool on_button_pressed (Gtk.Widget sender, ButtonEvent event) {
         clear_timeouts ();
 
         active_box = (Gtk.EventBox)sender;
@@ -158,7 +158,7 @@ public class SliderAssembly : Gtk.Grid {
         return true;
     }
 
-    private bool on_button_released (Gtk.Widget sender, Gdk.EventButton event) {
+    private bool on_button_released (Gtk.Widget sender, ButtonEvent event) {
         clear_timeouts ();
 
         return true;

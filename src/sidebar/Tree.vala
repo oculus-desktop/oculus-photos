@@ -89,7 +89,7 @@ public class Sidebar.Tree : Gtk.TreeView {
     private int editing_disabled = 0;
     private bool mask_entry_selected_signal = false;
     private weak EntryWrapper? selected_wrapper = null;
-    private Gtk.Menu? default_context_menu = null;
+    private Menu? default_context_menu = null;
     private bool is_internal_drag_in_progress = false;
     private Sidebar.Entry? internal_drag_source_entry = null;
     private Gtk.TreeRowReference? old_path_ref = null;
@@ -818,7 +818,7 @@ public class Sidebar.Tree : Gtk.TreeView {
         return (wrapper != null) ? (wrapper.entry is Sidebar.SelectableEntry) : false;
     }
 
-    private Gtk.TreePath? get_path_from_event (Gdk.EventButton event) {
+    private Gtk.TreePath? get_path_from_event (ButtonEvent event) {
         int x, y;
         Gdk.ModifierType mask;
         var seat = event.get_seat ();
@@ -851,7 +851,7 @@ public class Sidebar.Tree : Gtk.TreeView {
         return popup_context_menu (path);
     }
 
-    private bool popup_context_menu (Gtk.TreePath path, Gdk.EventButton? event = null) {
+    private bool popup_context_menu (Gtk.TreePath path, ButtonEvent? event = null) {
         EntryWrapper? wrapper = get_wrapper_at_path (path);
         if (wrapper == null)
             return false;
@@ -865,7 +865,7 @@ public class Sidebar.Tree : Gtk.TreeView {
         if (selectable != null)
             entry_selected (selectable);
 
-        Gtk.Menu? context_menu = contextable.get_sidebar_context_menu (event);
+        Menu? context_menu = contextable.get_sidebar_context_menu (event);
         if (context_menu == null)
             return false;
 
@@ -874,14 +874,14 @@ public class Sidebar.Tree : Gtk.TreeView {
         return true;
     }
 
-    private bool popup_default_context_menu (Gdk.EventButton event) {
+    private bool popup_default_context_menu (ButtonEvent event) {
         if (default_context_menu == null) {
-            default_context_menu = new Gtk.Menu ();
+            default_context_menu = new Menu ();
 
-            var new_search_menu_item = new Gtk.MenuItem.with_mnemonic (_("New Smart Album…"));
+            var new_search_menu_item = new MenuItem.with_mnemonic (_("New Smart Album…"));
             new_search_menu_item.activate.connect (() => on_new_search);
 
-            var new_tag_menu_item = new Gtk.MenuItem.with_mnemonic (_("New _Tag…"));
+            var new_tag_menu_item = new MenuItem.with_mnemonic (_("New _Tag…"));
             new_tag_menu_item.activate.connect (() => on_new_tag);
 
             default_context_menu.add (new_search_menu_item);
@@ -893,7 +893,7 @@ public class Sidebar.Tree : Gtk.TreeView {
         return true;
     }
 
-    public override bool button_press_event (Gdk.EventButton event) {
+    public override bool button_press_event (ButtonEvent event) {
         Gtk.TreePath? path = get_path_from_event (event);
 
         // user clicked on empty area, but isn't trying to spawn a context menu?
@@ -901,13 +901,13 @@ public class Sidebar.Tree : Gtk.TreeView {
             return true;
         }
 
-        if (event.button == 3 && event.type == Gdk.EventType.BUTTON_PRESS) {
+        if (event.button == 3 && event.type == ButtonEventType.PRESS) {
             // single right click
             if (path != null)
                 popup_context_menu (path, event);
             else
                 popup_default_context_menu (event);
-        } else if (event.button == 1 && event.type == Gdk.EventType.2BUTTON_PRESS) {
+        } else if (event.button == 1 && event.type == ButtonEventType.DOUBLE_PRESS) {
             // double left click
             if (path != null) {
                 toggle_branch_expansion (path, false);
@@ -915,7 +915,7 @@ public class Sidebar.Tree : Gtk.TreeView {
                 if (can_rename_path (path))
                     return false;
             }
-        } else if (event.button == 1 && event.type == Gdk.EventType.BUTTON_PRESS) {
+        } else if (event.button == 1 && event.type == ButtonEventType.PRESS) {
             // Is this a click on an already-highlighted tree item?
             if ((old_path_ref != null) && (old_path_ref.get_path () != null)
                     && (old_path_ref.get_path ().compare (path) == 0)) {
@@ -938,7 +938,7 @@ public class Sidebar.Tree : Gtk.TreeView {
         return base.button_press_event (event);
     }
 
-    public bool is_keypress_interpreted (Gdk.EventKey event) {
+    public bool is_keypress_interpreted (KeyEvent event) {
         switch (Gdk.keyval_name (event.keyval)) {
         case "F2":
         case "Delete":
@@ -951,7 +951,7 @@ public class Sidebar.Tree : Gtk.TreeView {
         }
     }
 
-    public override bool key_press_event (Gdk.EventKey event) {
+    public override bool key_press_event (KeyEvent event) {
         switch (Gdk.keyval_name (event.keyval)) {
         case "Return":
         case "KP_Enter":

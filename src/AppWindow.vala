@@ -32,11 +32,9 @@ public abstract class AppWindow : PageWindow {
 
     // the AppWindow maintains its own UI manager because the first UIManager an action group is
     // added to is the one that claims its accelerators
-    protected Gtk.ActionGroup[] common_action_groups;
+    protected ActionGroup[] common_action_groups;
     protected Dimensions dimensions;
-    private int pos_x = 0;
-    private int pos_y = 0;
-    protected Hdy.HeaderBar header;
+    protected Gtk.HeaderBar header;
 
     protected Gtk.Button redo_btn;
     protected Gtk.Button undo_btn;
@@ -77,14 +75,14 @@ public abstract class AppWindow : PageWindow {
         command_manager = new CommandManager ();
         command_manager.altered.connect (on_command_manager_altered);
 
-        redo_btn = new Gtk.Button.from_icon_name ("edit-redo", Gtk.IconSize.LARGE_TOOLBAR);
+        redo_btn = icon_button ("edit-redo", Gtk.IconSize.LARGE);
         redo_btn.action_name = ACTION_PREFIX + ACTION_REDO;
 
-        undo_btn = new Gtk.Button.from_icon_name ("edit-undo", Gtk.IconSize.LARGE_TOOLBAR);
+        undo_btn = icon_button ("edit-undo", Gtk.IconSize.LARGE);
         undo_btn.action_name = ACTION_PREFIX + ACTION_UNDO;
 
-        header = new Hdy.HeaderBar ();
-        header.show_close_button = true;
+        header = new Gtk.HeaderBar ();
+        set_titlebar (header);
 
         icon_name = "com.oculusdesktop.photos";
         title = _(Resources.APP_TITLE);
@@ -102,27 +100,30 @@ public abstract class AppWindow : PageWindow {
 
         var css_provider = new Gtk.CssProvider ();
         css_provider.load_from_resource ("/com/oculusdesktop/photos/application.css");
-        Gtk.StyleContext.add_provider_for_screen (Gdk.Screen.get_default (), css_provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
+        Gtk.StyleContext.add_provider_for_display (Gdk.Display.get_default (), css_provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
 
         window_settings = new GLib.Settings (Config.WINDOW_PREFS_SCHEMA_NAME);
 
-        // Because the first UIManager to associated with an ActionGroup claims the accelerators,
-        // need to create the AppWindow's ActionGroup early on and add it to an application-wide
-        // UIManager.  In order to activate those accelerators, we need to create a dummy UI string
-        // that lists all the common actions.  We build it on-the-fly from the actions associated
-        // with each ActionGroup while we're adding the groups to the UIManager.
         common_action_groups = create_common_action_groups ();
-        foreach (Gtk.ActionGroup group in common_action_groups)
-            ui.insert_action_group (group, 0);
-
-        try {
-            ui.add_ui_from_string (build_dummy_ui_string (common_action_groups), -1);
-        } catch (Error err) {
-            error ("Unable to add AppWindow UI: %s", err.message);
+        foreach (ActionGroup group in common_action_groups) {
+            insert_action_group (group.name, group.gactions);
+            ((Gtk.Widget) this).add_controller (group.create_shortcuts ());
         }
 
-        ui.ensure_update ();
-        add_accel_group (ui.get_accel_group ());
+        // Kept for the size the window had before it was maximized
+        notify["default-width"].connect (remember_dimensions);
+        notify["default-height"].connect (remember_dimensions);
+        close_request.connect (() => {
+            on_quit ();
+            return true;
+        });
+    }
+
+    private void remember_dimensions () {
+        if (!maximized) {
+            dimensions.width = default_width;
+            dimensions.height = default_height;
+        }
     }
 
     protected abstract void on_fullscreen ();
@@ -143,7 +144,7 @@ public abstract class AppWindow : PageWindow {
             Gtk.ButtonsType.CLOSE
         );
         dialog.transient_for = parent ?? get_instance ();
-        dialog.run ();
+        run_dialog (dialog);
         dialog.destroy ();
     }
 
@@ -156,7 +157,7 @@ public abstract class AppWindow : PageWindow {
         );
         dialog.transient_for = get_instance ();
         dialog.add_button (affirmative, Gtk.ResponseType.YES);
-        int response = dialog.run ();
+        int response = run_dialog (dialog);
         dialog.destroy ();
 
         return (Gtk.ResponseType) response;
@@ -195,10 +196,6 @@ public abstract class AppWindow : PageWindow {
         }
     }
 
-    protected override void destroy () {
-        on_quit ();
-    }
-
     private void show_file_uri (File file) throws Error {
         Xdp.Parent? parent = Xdp.parent_new_gtk (this);
 
@@ -206,12 +203,12 @@ public abstract class AppWindow : PageWindow {
         portal.open_directory.begin (parent, file.get_uri (), NONE, null);
     }
 
-    protected virtual Gtk.ActionGroup[] create_common_action_groups () {
-        Gtk.ActionGroup[] groups = new Gtk.ActionGroup[0];
+    protected virtual ActionGroup[] create_common_action_groups () {
+        ActionGroup[] groups = new ActionGroup[0];
         return groups;
     }
 
-    public Gtk.ActionGroup[] get_common_action_groups () {
+    public ActionGroup[] get_common_action_groups () {
         return common_action_groups;
     }
 
@@ -223,8 +220,7 @@ public abstract class AppWindow : PageWindow {
             return;
         }
 
-        get_position (out pos_x, out pos_y);
-        hide ();
+        visible = false;
 
         FullscreenWindow fsw = new FullscreenWindow (page);
 
@@ -239,23 +235,20 @@ public abstract class AppWindow : PageWindow {
         if (fullscreen_window == null)
             return;
 
-        move (pos_x, pos_y);
-
-        show_all ();
+        visible = true;
 
         if (get_current_page () != null)
             get_current_page ().returning_from_fullscreen (fullscreen_window);
 
-        fullscreen_window.hide ();
         fullscreen_window.destroy ();
         fullscreen_window = null;
 
         present ();
     }
 
-    public Gtk.Action? get_common_action (string name) {
-        foreach (Gtk.ActionGroup group in common_action_groups) {
-            Gtk.Action? action = group.get_action (name);
+    public Action? get_common_action (string name) {
+        foreach (ActionGroup group in common_action_groups) {
+            Action? action = group.get_action (name);
             if (action != null)
                 return action;
         }
@@ -266,13 +259,13 @@ public abstract class AppWindow : PageWindow {
     }
 
     public void set_common_action_sensitive (string name, bool sensitive) {
-        Gtk.Action? action = get_common_action (name);
+        Action? action = get_common_action (name);
         if (action != null)
             action.sensitive = sensitive;
     }
 
     public void set_common_action_visible (string name, bool visible) {
-        Gtk.Action? action = get_common_action (name);
+        Action? action = get_common_action (name);
         if (action != null)
             action.visible = visible;
     }
@@ -373,7 +366,7 @@ public abstract class AppWindow : PageWindow {
                         transient_for = this
                     };
                     message_dialog.response.connect (message_dialog.destroy);
-                    message_dialog.run ();
+                    message_dialog.present ();
                 }
             }
         );
@@ -397,12 +390,5 @@ public abstract class AppWindow : PageWindow {
         Page? page = get_current_page () as CheckerboardPage;
         if (page != null)
             page.get_view ().unselect_all ();
-    }
-
-    public override bool configure_event (Gdk.EventConfigure event) {
-        if (!is_maximized)
-            get_size (out dimensions.width, out dimensions.height);
-
-        return base.configure_event (event);
     }
 }

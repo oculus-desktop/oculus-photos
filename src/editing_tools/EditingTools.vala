@@ -126,7 +126,7 @@ public abstract class EditingTools.EditingTool : Object {
         return false;
     }
 
-    public virtual bool on_keypress (Gdk.EventKey event) {
+    public virtual bool on_keypress (KeyEvent event) {
         // check for an escape/abort first
         if (Gdk.keyval_name (event.keyval) == "Escape") {
             notify_cancel ();

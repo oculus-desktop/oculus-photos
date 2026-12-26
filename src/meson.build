@@ -210,7 +210,10 @@ photos_files = files(
     'Widgets/SearchRowText.vala',
     'Widgets/SliderAssembly.vala',
     'Widgets/ContractMenuItem.vala',
-    'Widgets/CustomPrintTab.vala'
+    'Widgets/CustomPrintTab.vala',
+    'compat/Events.vala',
+    'compat/Actions.vala',
+    'compat/Menu.vala'
 )
 
 # main.vala stays out of photos_files: the tests compile those files with their own main

@@ -42,8 +42,10 @@ public enum Direction {
 }
 
 public void spin_event_loop () {
-    while (Gtk.events_pending ())
-        Gtk.main_iteration ();
+    var context = MainContext.default ();
+    while (context.pending ()) {
+        context.iteration (false);
+    }
 }
 
 public AdjustmentRelation get_adjustment_relation (Gtk.Adjustment adjustment, int value) {
@@ -70,35 +72,65 @@ public Gdk.Rectangle get_adjustment_page (Gtk.Adjustment hadj, Gtk.Adjustment va
 // one or more bits set, but should only consist of these values:
 // * Gdk.ModifierType.SHIFT_MASK
 // * Gdk.ModifierType.CONTROL_MASK
-// * Gdk.ModifierType.MOD1_MASK (Alt)
-// * Gdk.ModifierType.MOD3_MASK
-// * Gdk.ModifierType.MOD4_MASK
-// * Gdk.ModifierType.MOD5_MASK
+// * Gdk.ModifierType.ALT_MASK (Alt)
+// * Gdk.ModifierType.SUPER_MASK
 // * Gdk.ModifierType.SUPER_MASK
 // * Gdk.ModifierType.HYPER_MASK
 // * Gdk.ModifierType.META_MASK
-//
-// (Note: MOD2 seems to be Num Lock in GDK.)
 public bool has_only_key_modifier (Gdk.ModifierType field, Gdk.ModifierType mask) {
     return (field
             & (Gdk.ModifierType.SHIFT_MASK
                | Gdk.ModifierType.CONTROL_MASK
-               | Gdk.ModifierType.MOD1_MASK
+               | Gdk.ModifierType.ALT_MASK
                | Gdk.ModifierType.MOD3_MASK
-               | Gdk.ModifierType.MOD4_MASK
+               | Gdk.ModifierType.SUPER_MASK
                | Gdk.ModifierType.MOD5_MASK
                | Gdk.ModifierType.SUPER_MASK
                | Gdk.ModifierType.HYPER_MASK
                | Gdk.ModifierType.META_MASK)) == mask;
 }
 
-public string build_dummy_ui_string (Gtk.ActionGroup[] groups) {
-    string ui_string = "<ui>";
-    foreach (Gtk.ActionGroup group in groups) {
-        foreach (Gtk.Action action in group.list_actions ())
-            ui_string += "<accelerator name=\"%s\" action=\"%s\" />".printf (action.name, action.name);
-    }
-    ui_string += "</ui>";
+public Gtk.Image icon_image (string name, Gtk.IconSize size) {
+    return new Gtk.Image.from_icon_name (name) {
+        icon_size = size
+    };
+}
 
-    return ui_string;
+public Gtk.Button icon_button (string name, Gtk.IconSize size) {
+    var button = new Gtk.Button () {
+        child = icon_image (name, size)
+    };
+    button.add_css_class ("image-button");
+    return button;
+}
+
+// Shows a dialog and waits for its answer, running the main loop meanwhile
+public int run_dialog (Gtk.Dialog dialog) {
+    var loop = new MainLoop ();
+    int answer = Gtk.ResponseType.DELETE_EVENT;
+    var handler = dialog.response.connect ((response) => {
+        answer = response;
+        loop.quit ();
+    });
+    dialog.modal = true;
+    dialog.present ();
+    loop.run ();
+    dialog.disconnect (handler);
+
+    return answer;
+}
+
+public int run_native_dialog (Gtk.NativeDialog dialog) {
+    var loop = new MainLoop ();
+    int answer = Gtk.ResponseType.DELETE_EVENT;
+    var handler = dialog.response.connect ((response) => {
+        answer = response;
+        loop.quit ();
+    });
+    dialog.modal = true;
+    dialog.show ();
+    loop.run ();
+    dialog.disconnect (handler);
+
+    return answer;
 }

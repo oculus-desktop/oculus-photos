@@ -17,7 +17,8 @@
 * Boston, MA 02110-1301 USA
 */
 
-public abstract class Page : Gtk.ScrolledWindow {
+// A view of the library: a scrolling area, a toolbar and the actions that work on what it shows
+public abstract class Page : Gtk.Box {
     private const int CONSIDER_CONFIGURE_HALTED_MSEC = 400;
     private const int64 MAX_EMAIL_ATTACH_BYTES = 10 * 1024 * 1024; // typical email limit
 
@@ -28,30 +29,36 @@ public abstract class Page : Gtk.ScrolledWindow {
     private Gtk.Window container = null;
     private Gdk.Rectangle last_position = Gdk.Rectangle ();
     private Gtk.Widget event_source = null;
+    private Gtk.EventController[] source_controllers = {};
+    private double pointer_x = 0;
+    private double pointer_y = 0;
+    private Gdk.ModifierType pointer_state = 0;
     private int64 last_configure_ms = 0;
     private bool report_move_finished = false;
     private bool report_resize_finished = false;
-    private Gdk.Point last_down = Gdk.Point ();
+    private Point last_down = Point ();
     private bool is_destroyed = false;
     private bool ctrl_pressed = false;
     private bool alt_pressed = false;
     private bool shift_pressed = false;
     private bool super_pressed = false;
-    private Gdk.CursorType last_cursor = Gdk.CursorType.LEFT_PTR;
+    private CursorType last_cursor = CursorType.LEFT_PTR;
     private bool cursor_hidden = false;
     private int cursor_hide_msec = 0;
     private uint last_timeout_id = 0;
     private int cursor_hide_time_cached = 0;
     private bool are_actions_attached = false;
     private OneShotScheduler? update_actions_scheduler = null;
-    private Gtk.ActionGroup? action_group = null;
-    private Gtk.ActionGroup[]? common_action_groups = null;
-    private GLib.List<Gtk.Widget> contractor_menu_items;
+    private ActionGroup? action_group = null;
+    private ActionGroup[]? common_action_groups = null;
+    private GLib.List<MenuItem> contractor_menu_items;
     protected Gtk.Box header_box;
     protected GLib.Settings ui_settings;
 
-    protected Gtk.MenuItem wallpaper_menuitem;
-    protected Gtk.MenuItem email_menuitem;
+    protected MenuItem wallpaper_menuitem;
+    protected MenuItem email_menuitem;
+
+    protected Gtk.ScrolledWindow scrolled = new Gtk.ScrolledWindow ();
 
     public bool in_view { get; private set; default = false; }
     public string page_name { get; construct set; }
@@ -68,25 +75,35 @@ public abstract class Page : Gtk.ScrolledWindow {
 
         last_down = { -1, -1 };
 
-        set_can_focus (true);
+        orientation = Gtk.Orientation.VERTICAL;
+        hexpand = true;
+        vexpand = true;
+        focusable = true;
+        scrolled.hexpand = true;
+        scrolled.vexpand = true;
+        append (scrolled);
 
-        popup_menu.connect (on_context_keypress);
+        // The keys that open a context menu
+        var menu_keys = new Gtk.ShortcutController ();
+        menu_keys.add_shortcut (new Gtk.Shortcut (Gtk.ShortcutTrigger.parse_string ("Menu|<Shift>F10"),
+                                                  new Gtk.CallbackAction (() => on_context_keypress ())));
+        add_controller (menu_keys);
 
-        action_group = new Gtk.ActionGroup ("PageActionGroup");
+        action_group = new ActionGroup ("page");
 
-        // Collect all Gtk.Actions and add them to the Page's Gtk.ActionGroup
-        Gtk.ActionEntry[] action_entries = init_collect_action_entries ();
+        // Collect all Gtk.Actions and add them to the Page's ActionGroup
+        ActionEntry[] action_entries = init_collect_action_entries ();
         if (action_entries.length > 0) {
-            action_group.add_actions (action_entries, this);
+            action_group.add_actions (action_entries);
         }
 
-        // Collect all Gtk.ToggleActionEntries and add them to the Gtk.ActionGroup
-        Gtk.ToggleActionEntry[] toggle_entries = init_collect_toggle_action_entries ();
+        // Collect all Gtk.ToggleActionEntries and add them to the ActionGroup
+        ToggleActionEntry[] toggle_entries = init_collect_toggle_action_entries ();
         if (toggle_entries.length > 0) {
-            action_group.add_toggle_actions (toggle_entries, this);
+            action_group.add_toggle_actions (toggle_entries);
         }
 
-        // Collect all Gtk.RadioActionEntries and add them to the Gtk.ActionGroup
+        // Collect all Gtk.RadioActionEntries and add them to the ActionGroup
         // (Would use a similar collection scheme as the other calls, but there is a binding
         // problem with Gtk.RadioActionCallback that doesn't allow it to be stored in a struct)
         register_radio_actions (action_group);
@@ -94,16 +111,16 @@ public abstract class Page : Gtk.ScrolledWindow {
         // Get global (common) action groups from the application window
         common_action_groups = AppWindow.get_instance ().get_common_action_groups ();
 
-        contractor_menu_items = new GLib.List<Gtk.Widget> ();
+        contractor_menu_items = new GLib.List<MenuItem> ();
         realize.connect (attach_view_signals);
 
-        wallpaper_menuitem = new Gtk.MenuItem.with_label (_("Set as Wallpaper")) {
-            action_name = AppWindow.ACTION_PREFIX + AppWindow.ACTION_SET_WALLPAPER,
+        wallpaper_menuitem = new MenuItem.with_label (_("Set as Wallpaper")) {
+            action_name = "win." + AppWindow.ACTION_SET_WALLPAPER,
             action_target = new Variant.string ("")
         };
 
-        email_menuitem = new Gtk.MenuItem.with_label (_("Send via Email")) {
-            action_name = AppWindow.ACTION_PREFIX + AppWindow.ACTION_SEND_EMAIL,
+        email_menuitem = new MenuItem.with_label (_("Send via Email")) {
+            action_name = "win." + AppWindow.ACTION_SEND_EMAIL,
             action_target = new Variant.strv ({""})
         };
     }
@@ -114,7 +131,7 @@ public abstract class Page : Gtk.ScrolledWindow {
 #endif
     }
 
-    protected void populate_contractor_menu (Gtk.Menu menu) {
+    protected void populate_contractor_menu (Menu menu) {
         File[] files = {};
         Gee.List<Granite.Services.Contract> contracts = null;
         try {
@@ -130,25 +147,22 @@ public abstract class Page : Gtk.ScrolledWindow {
             warning (e.message);
         }
         // Remove old contracts
-        contractor_menu_items.foreach ((item) => {
-            // Contractor items only added here below so cannot be null
-            item.destroy ();
-        });
+        foreach (var item in contractor_menu_items) {
+            menu.remove (item);
+        }
+
+        contractor_menu_items = new GLib.List<MenuItem> ();
 
         //and replace it with menu_item from contractor
-        for (int i = 0; i < contracts.size; i++) {
+        for (int i = 0; contracts != null && i < contracts.size; i++) {
             var contract = contracts.get (i);
-            Gtk.MenuItem menu_item;
-
             var sources = view.get_selected_sources (); // Maybe empty list?
             if (sources.size > 0) {
-                menu_item = new ContractMenuItem (contract, sources);
+                var menu_item = new ContractMenuItem (contract, sources);
                 menu.append (menu_item);
                 contractor_menu_items.append (menu_item);
             }
         }
-
-        menu.show_all ();
     }
 
     protected void populate_portal_menu_items () {
@@ -206,7 +220,10 @@ public abstract class Page : Gtk.ScrolledWindow {
     // This is called by the page
     // controller when it has removed this page ... pages should override
     // this (or the signal) to clean up
-    public override void destroy () {
+    public virtual signal void destroyed () {
+    }
+
+    public virtual void destroy () {
         if (is_destroyed)
             return;
 
@@ -218,18 +235,22 @@ public abstract class Page : Gtk.ScrolledWindow {
         // remove refs to external objects which may be pointing to the Page
         clear_container ();
 
-        if (toolbar != null)
-            toolbar.destroy ();
-
         // halt any pending callbacks
         if (update_actions_scheduler != null)
             update_actions_scheduler.cancel ();
 
-        is_destroyed = true;
+        stop_cursor_hiding ();
+        action_group.clear ();
 
-        base.destroy ();
+        is_destroyed = true;
+        unparent ();
+        destroyed ();
 
         debug ("Page %s Destroyed", page_name);
+    }
+
+    public ActionGroup get_action_group () {
+        return action_group;
     }
 
     public ViewCollection get_view () {
@@ -254,31 +275,66 @@ public abstract class Page : Gtk.ScrolledWindow {
         assert (this.event_source == null);
 
         this.event_source = event_source;
-        event_source.set_can_focus (true);
+        event_source.focusable = true;
 
         // interested in mouse button and motion events on the event source
-        event_source.add_events (Gdk.EventMask.BUTTON_PRESS_MASK | Gdk.EventMask.BUTTON_RELEASE_MASK
-                                 | Gdk.EventMask.POINTER_MOTION_MASK | Gdk.EventMask.POINTER_MOTION_HINT_MASK
-                                 | Gdk.EventMask.BUTTON_MOTION_MASK | Gdk.EventMask.LEAVE_NOTIFY_MASK
-                                 | Gdk.EventMask.SCROLL_MASK | Gdk.EventMask.SMOOTH_SCROLL_MASK);
-        event_source.button_press_event.connect (on_button_pressed_internal);
-        event_source.button_release_event.connect (on_button_released_internal);
-        event_source.motion_notify_event.connect (on_motion_internal);
-        event_source.leave_notify_event.connect (on_leave_notify_event);
-        event_source.scroll_event.connect (on_mousewheel_internal);
-        event_source.realize.connect (on_event_source_realize);
+        var click = new Gtk.GestureClick ();
+        click.button = 0;
+        click.pressed.connect ((gesture, n_press, x, y) => {
+            var event = button_event (click, x, y);
+            // GTK 3 reported a single press before each double one, which GTK 4 only counts
+            if (n_press == 2) {
+                event.type = ButtonEventType.DOUBLE_PRESS;
+            }
+
+            if (on_button_pressed_internal (event)) {
+                click.set_state (Gtk.EventSequenceState.CLAIMED);
+            }
+        });
+        click.released.connect ((gesture, n_press, x, y) => {
+            var event = button_event (click, x, y);
+            event.type = ButtonEventType.RELEASE;
+            on_button_released_internal (event);
+        });
+
+        var motion = new Gtk.EventControllerMotion ();
+        motion.motion.connect ((controller, x, y) => {
+            pointer_x = x;
+            pointer_y = y;
+            pointer_state = controller.get_current_event_state ();
+            on_motion (new MotionEvent (event_source, x, y, pointer_state), (int) x, (int) y, pointer_state);
+        });
+        motion.leave.connect (() => on_leave_notify_event ());
+
+        var scroll = new Gtk.EventControllerScroll (Gtk.EventControllerScrollFlags.BOTH_AXES);
+        scroll.scroll.connect ((dx, dy) => {
+            return on_mousewheel_internal (new ScrollEvent (dx, dy, scroll.get_current_event_state ()));
+        });
+
+        source_controllers = { click, motion, scroll };
+        foreach (var controller in source_controllers) {
+            event_source.add_controller (controller);
+        }
+    }
+
+    private ButtonEvent button_event (Gtk.GestureClick click, double x, double y) {
+        var event = new ButtonEvent (event_source, x, y, click.get_current_button (), click.get_current_event_state ());
+        event.time = click.get_current_event_time ();
+        pointer_x = x;
+        pointer_y = y;
+        pointer_state = event.state;
+        return event;
     }
 
     private void detach_event_source () {
         if (event_source == null)
             return;
 
-        event_source.button_press_event.disconnect (on_button_pressed_internal);
-        event_source.button_release_event.disconnect (on_button_released_internal);
-        event_source.motion_notify_event.disconnect (on_motion_internal);
-        event_source.leave_notify_event.disconnect (on_leave_notify_event);
-        event_source.scroll_event.disconnect (on_mousewheel_internal);
+        foreach (var controller in source_controllers) {
+            event_source.remove_controller (controller);
+        }
 
+        source_controllers = {};
         event_source = null;
     }
 
@@ -294,7 +350,7 @@ public abstract class Page : Gtk.ScrolledWindow {
 
         if (toolbar == null) {
             toolbar = new Gtk.ActionBar ();
-            toolbar.get_style_context ().add_class ("bottom-toolbar"); // for elementary theme
+            toolbar.add_css_class ("bottom-toolbar"); // for elementary theme
             toolbar.valign = Gtk.Align.END;
             toolbar.halign = Gtk.Align.FILL;
 
@@ -307,8 +363,6 @@ public abstract class Page : Gtk.ScrolledWindow {
             if (add_widget != null && position == Gtk.PackType.END) {
                 toolbar.pack_end (add_widget);
             }
-
-            show_all ();
         }
 
         return toolbar;
@@ -317,11 +371,11 @@ public abstract class Page : Gtk.ScrolledWindow {
     protected virtual void add_toolbar_widgets (Gtk.ActionBar toolbar) {
     }
 
-    public virtual Gtk.Menu? get_page_context_menu () {
+    public virtual Menu? get_page_context_menu () {
         return null;
     }
 
-    public virtual Gtk.Menu? get_page_sidebar_menu () {
+    public virtual Menu? get_page_sidebar_menu () {
         return null;
     }
 
@@ -344,11 +398,11 @@ public abstract class Page : Gtk.ScrolledWindow {
     public virtual void returning_from_fullscreen (FullscreenWindow fsw) {
     }
 
-    public Gtk.Action? get_action (string name) {
+    public Action? get_action (string name) {
         if (action_group == null)
             return null;
 
-        Gtk.Action? action = action_group.get_action (name);
+        Action? action = action_group.get_action (name);
         if (action == null)
             action = get_common_action (name, false);
 
@@ -359,13 +413,13 @@ public abstract class Page : Gtk.ScrolledWindow {
     }
 
     public void set_action_sensitive (string name, bool sensitive) {
-        Gtk.Action? action = get_action (name);
+        Action? action = get_action (name);
         if (action != null)
             action.sensitive = sensitive;
     }
 
     public void set_action_visible (string name, bool visible) {
-        Gtk.Action? action = get_action (name);
+        Action? action = get_action (name);
         if (action == null)
             return;
 
@@ -374,17 +428,17 @@ public abstract class Page : Gtk.ScrolledWindow {
     }
 
     public void activate_action (string name) {
-        Gtk.Action? action = get_action (name);
+        Action? action = get_action (name);
         if (action != null)
             action.activate ();
     }
 
-    public Gtk.Action? get_common_action (string name, bool log_warning = true) {
+    public Action? get_common_action (string name, bool log_warning = true) {
         if (common_action_groups == null)
             return null;
 
-        foreach (Gtk.ActionGroup group in common_action_groups) {
-            Gtk.Action? action = group.get_action (name);
+        foreach (ActionGroup group in common_action_groups) {
+            Action? action = group.get_action (name);
             if (action != null)
                 return action;
         }
@@ -399,10 +453,10 @@ public abstract class Page : Gtk.ScrolledWindow {
         if (show_sidebar_button == null)
             return;
         if (!show) {
-            show_sidebar_button.image = new Gtk.Image.from_icon_name (Resources.HIDE_PANE, Gtk.IconSize.LARGE_TOOLBAR);
+            show_sidebar_button.child = icon_image (Resources.HIDE_PANE, Gtk.IconSize.LARGE);
             show_sidebar_button.tooltip_text = Resources.UNTOGGLE_METAPANE_TOOLTIP;
         } else {
-            show_sidebar_button.image = new Gtk.Image.from_icon_name (Resources.SHOW_PANE, Gtk.IconSize.LARGE_TOOLBAR);
+            show_sidebar_button.child = icon_image (Resources.SHOW_PANE, Gtk.IconSize.LARGE);
             show_sidebar_button.tooltip_text = Resources.TOGGLE_METAPANE_TOOLTIP;
         }
         var app = AppWindow.get_instance () as LibraryWindow;
@@ -426,7 +480,9 @@ public abstract class Page : Gtk.ScrolledWindow {
     }
 
     private bool get_modifiers (out bool ctrl, out bool alt, out bool shift, out bool super) {
-        if (AppWindow.get_instance ().get_window () == null) {
+        var seat = Gdk.Display.get_default ().get_default_seat ();
+        var keyboard = seat == null ? null : seat.get_keyboard ();
+        if (keyboard == null) {
             ctrl = false;
             alt = false;
             shift = false;
@@ -435,15 +491,11 @@ public abstract class Page : Gtk.ScrolledWindow {
             return false;
         }
 
-        int x, y;
-        Gdk.ModifierType mask;
-        var seat = Gdk.Display.get_default ().get_default_seat ();
-        AppWindow.get_instance ().get_window ().get_device_position (seat.get_pointer (), out x, out y, out mask);
-
+        var mask = keyboard.modifier_state;
         ctrl = (mask & Gdk.ModifierType.CONTROL_MASK) != 0;
-        alt = (mask & Gdk.ModifierType.MOD1_MASK) != 0;
+        alt = (mask & Gdk.ModifierType.ALT_MASK) != 0;
         shift = (mask & Gdk.ModifierType.SHIFT_MASK) != 0;
-        super = (mask & Gdk.ModifierType.MOD4_MASK) != 0; // not SUPER_MASK
+        super = (mask & Gdk.ModifierType.SUPER_MASK) != 0;
 
         return true;
     }
@@ -542,17 +594,17 @@ public abstract class Page : Gtk.ScrolledWindow {
     }
 
     // This is called during init_ui () to collect all Gtk.ActionEntries for the page.
-    protected virtual Gtk.ActionEntry[] init_collect_action_entries () {
-        return new Gtk.ActionEntry[0];
+    protected virtual ActionEntry[] init_collect_action_entries () {
+        return new ActionEntry[0];
     }
 
     // This is called during init_ui () to collect all Gtk.ToggleActionEntries for the page
-    protected virtual Gtk.ToggleActionEntry[] init_collect_toggle_action_entries () {
-        return new Gtk.ToggleActionEntry[0];
+    protected virtual ToggleActionEntry[] init_collect_toggle_action_entries () {
+        return new ToggleActionEntry[0];
     }
 
     // This is called during init_ui () to collect all Gtk.RadioActionEntries for the page
-    protected virtual void register_radio_actions (Gtk.ActionGroup action_group) {
+    protected virtual void register_radio_actions (ActionGroup action_group) {
     }
 
     // This is called during "map" allowing for Gtk.Actions to be updated at
@@ -579,50 +631,38 @@ public abstract class Page : Gtk.ScrolledWindow {
             return false;
         }
 
-        var seat = Gdk.Display.get_default ().get_default_seat ();
-        event_source.get_window ().get_device_position (seat.get_pointer (), out x, out y, out mask);
-
-        if (last_down.x < 0 || last_down.y < 0)
-            return true;
-
-        // check for bogus values inside a drag which goes outside the window
-        // caused by (most likely) X windows signed 16-bit int overflow and fixup
-        // (https://bugzilla.gnome.org/show_bug.cgi?id=599937)
-
-        if ((x - last_down.x).abs () >= 0x7FFF)
-            x += 0xFFFF;
-
-        if ((y - last_down.y).abs () >= 0x7FFF)
-            y += 0xFFFF;
+        x = (int) pointer_x;
+        y = (int) pointer_y;
+        mask = pointer_state;
 
         return true;
     }
 
-    protected virtual bool on_left_click (Gdk.EventButton event) {
+    protected virtual bool on_left_click (ButtonEvent event) {
         return false;
     }
 
-    protected virtual bool on_middle_click (Gdk.EventButton event) {
+    protected virtual bool on_middle_click (ButtonEvent event) {
         return false;
     }
 
-    protected virtual bool on_right_click (Gdk.EventButton event) {
+    protected virtual bool on_right_click (ButtonEvent event) {
         return false;
     }
 
-    protected virtual bool on_left_released (Gdk.EventButton event) {
+    protected virtual bool on_left_released (ButtonEvent event) {
         return false;
     }
 
-    protected virtual bool on_middle_released (Gdk.EventButton event) {
+    protected virtual bool on_middle_released (ButtonEvent event) {
         return false;
     }
 
-    protected virtual bool on_right_released (Gdk.EventButton event) {
+    protected virtual bool on_right_released (ButtonEvent event) {
         return false;
     }
 
-    private bool on_button_pressed_internal (Gdk.EventButton event) {
+    private bool on_button_pressed_internal (ButtonEvent event) {
         switch (event.button) {
         case 1:
             if (event_source != null)
@@ -645,7 +685,7 @@ public abstract class Page : Gtk.ScrolledWindow {
         }
     }
 
-    private bool on_button_released_internal (Gdk.EventButton event) {
+    private bool on_button_released_internal (ButtonEvent event) {
         switch (event.button) {
         case 1:
             // clear when button released, only for drag fixups
@@ -664,56 +704,51 @@ public abstract class Page : Gtk.ScrolledWindow {
         }
     }
 
-    protected virtual bool on_ctrl_pressed (Gdk.EventKey? event) {
+    protected virtual bool on_ctrl_pressed (KeyEvent? event) {
         return false;
     }
 
-    protected virtual bool on_ctrl_released (Gdk.EventKey? event) {
+    protected virtual bool on_ctrl_released (KeyEvent? event) {
         return false;
     }
 
-    protected virtual bool on_alt_pressed (Gdk.EventKey? event) {
+    protected virtual bool on_alt_pressed (KeyEvent? event) {
         return false;
     }
 
-    protected virtual bool on_alt_released (Gdk.EventKey? event) {
+    protected virtual bool on_alt_released (KeyEvent? event) {
         return false;
     }
 
-    protected virtual bool on_shift_pressed (Gdk.EventKey? event) {
+    protected virtual bool on_shift_pressed (KeyEvent? event) {
         return false;
     }
 
-    protected virtual bool on_shift_released (Gdk.EventKey? event) {
+    protected virtual bool on_shift_released (KeyEvent? event) {
         return false;
     }
 
-    protected virtual bool on_super_pressed (Gdk.EventKey? event) {
+    protected virtual bool on_super_pressed (KeyEvent? event) {
         return false;
     }
 
-    protected virtual bool on_super_released (Gdk.EventKey? event) {
+    protected virtual bool on_super_released (KeyEvent? event) {
         return false;
     }
 
-    protected virtual bool on_app_key_pressed (Gdk.EventKey event) {
+    protected virtual bool on_app_key_pressed (KeyEvent event) {
         return false;
     }
 
-    protected virtual bool on_app_key_released (Gdk.EventKey event) {
+    protected virtual bool on_app_key_released (KeyEvent event) {
         return false;
     }
 
-    public bool notify_app_key_pressed (Gdk.EventKey event) {
-        bool ctrl_currently_pressed, alt_currently_pressed, shift_currently_pressed,
-             super_currently_pressed;
-        get_modifiers (out ctrl_currently_pressed, out alt_currently_pressed,
-                       out shift_currently_pressed, out super_currently_pressed);
-
+    public bool notify_app_key_pressed (KeyEvent event) {
         switch (Gdk.keyval_name (event.keyval)) {
         case "Control_L":
         case "Control_R":
-            if (!ctrl_currently_pressed || ctrl_pressed)
+            if (ctrl_pressed)
                 return false;
 
             ctrl_pressed = true;
@@ -724,7 +759,7 @@ public abstract class Page : Gtk.ScrolledWindow {
         case "Meta_R":
         case "Alt_L":
         case "Alt_R":
-            if (!alt_currently_pressed || alt_pressed)
+            if (alt_pressed)
                 return false;
 
             alt_pressed = true;
@@ -733,7 +768,7 @@ public abstract class Page : Gtk.ScrolledWindow {
 
         case "Shift_L":
         case "Shift_R":
-            if (!shift_currently_pressed || shift_pressed)
+            if (shift_pressed)
                 return false;
 
             shift_pressed = true;
@@ -742,7 +777,7 @@ public abstract class Page : Gtk.ScrolledWindow {
 
         case "Super_L":
         case "Super_R":
-            if (!super_currently_pressed || super_pressed)
+            if (super_pressed)
                 return false;
 
             super_pressed = true;
@@ -753,16 +788,11 @@ public abstract class Page : Gtk.ScrolledWindow {
         return on_app_key_pressed (event);
     }
 
-    public bool notify_app_key_released (Gdk.EventKey event) {
-        bool ctrl_currently_pressed, alt_currently_pressed, shift_currently_pressed,
-             super_currently_pressed;
-        get_modifiers (out ctrl_currently_pressed, out alt_currently_pressed,
-                       out shift_currently_pressed, out super_currently_pressed);
-
+    public bool notify_app_key_released (KeyEvent event) {
         switch (Gdk.keyval_name (event.keyval)) {
         case "Control_L":
         case "Control_R":
-            if (ctrl_currently_pressed || !ctrl_pressed)
+            if (!ctrl_pressed)
                 return false;
 
             ctrl_pressed = false;
@@ -773,7 +803,7 @@ public abstract class Page : Gtk.ScrolledWindow {
         case "Meta_R":
         case "Alt_L":
         case "Alt_R":
-            if (alt_currently_pressed || !alt_pressed)
+            if (!alt_pressed)
                 return false;
 
             alt_pressed = false;
@@ -782,7 +812,7 @@ public abstract class Page : Gtk.ScrolledWindow {
 
         case "Shift_L":
         case "Shift_R":
-            if (shift_currently_pressed || !shift_pressed)
+            if (!shift_pressed)
                 return false;
 
             shift_pressed = false;
@@ -791,7 +821,7 @@ public abstract class Page : Gtk.ScrolledWindow {
 
         case "Super_L":
         case "Super_R":
-            if (super_currently_pressed || !super_pressed)
+            if (!super_pressed)
                 return false;
 
             super_pressed = false;
@@ -806,12 +836,8 @@ public abstract class Page : Gtk.ScrolledWindow {
      * Returns true if the code parameter matches the keycode of the keyval parameter for
      * any keyboard group or level (in order to allow for non-QWERTY keyboards)
      */
-#if VALA_0_42
     protected bool match_keycode (uint keyval, uint code) {
-#else
-    protected bool match_keycode (int keyval, uint code) {
-#endif
-        Gdk.KeymapKey [] keys;
+        Gdk.KeymapKey[] keys;
 
         Gdk.Display? default_display = Gdk.Display.get_default ();
         if (default_display == null) {
@@ -819,8 +845,7 @@ public abstract class Page : Gtk.ScrolledWindow {
             return false;
         }
 
-        Gdk.Keymap keymap = Gdk.Keymap.get_for_display (default_display);
-        if (keymap.get_entries_for_keyval (keyval, out keys)) {
+        if (default_display.map_keyval (keyval, out keys)) {
             foreach (var key in keys) {
                 if (code == key.keycode)
                     return true;
@@ -829,13 +854,13 @@ public abstract class Page : Gtk.ScrolledWindow {
         return false;
     }
 
-    public bool notify_app_focus_in (Gdk.EventFocus event) {
+    public bool notify_app_focus_in () {
         update_modifiers ();
 
         return false;
     }
 
-    public bool notify_app_focus_out (Gdk.EventFocus event) {
+    public bool notify_app_focus_out () {
         return false;
     }
 
@@ -857,24 +882,18 @@ public abstract class Page : Gtk.ScrolledWindow {
     protected virtual void on_resize_finished (Gdk.Rectangle rect) {
     }
 
-    protected virtual bool on_configure (Gdk.EventConfigure event, Gdk.Rectangle rect) {
+    protected virtual bool on_configure (Gdk.Rectangle rect) {
         return false;
     }
 
-    public bool notify_configure_event (Gdk.EventConfigure event) {
+    // The window, and so the page, has a new size
+    public bool notify_configure_event () {
         Gdk.Rectangle rect = Gdk.Rectangle ();
-        rect.x = event.x;
-        rect.y = event.y;
-        rect.width = event.width;
-        rect.height = event.height;
+        rect.width = get_width ();
+        rect.height = get_height ();
 
         // special case events, to report when a configure first starts (and appears to end)
         if (last_configure_ms == 0) {
-            if (last_position.x != rect.x || last_position.y != rect.y) {
-                on_move_start (rect);
-                report_move_finished = true;
-            }
-
             if (last_position.width != rect.width || last_position.height != rect.height) {
                 on_resize_start (rect);
                 report_resize_finished = true;
@@ -885,16 +904,13 @@ public abstract class Page : Gtk.ScrolledWindow {
             Timeout.add (CONSIDER_CONFIGURE_HALTED_MSEC / 8, check_configure_halted);
         }
 
-        if (last_position.x != rect.x || last_position.y != rect.y)
-            on_move (rect);
-
         if (last_position.width != rect.width || last_position.height != rect.height)
             on_resize (rect);
 
         last_position = rect;
         last_configure_ms = now_ms ();
 
-        return on_configure (event, rect);
+        return on_configure (rect);
     }
 
     private bool check_configure_halted () {
@@ -904,14 +920,11 @@ public abstract class Page : Gtk.ScrolledWindow {
         if ((now_ms () - last_configure_ms) < CONSIDER_CONFIGURE_HALTED_MSEC)
             return true;
 
-        Gtk.Allocation allocation;
-        get_allocation (out allocation);
-
         if (report_move_finished)
-            on_move_finished ((Gdk.Rectangle) allocation);
+            on_move_finished (last_position);
 
         if (report_resize_finished)
-            on_resize_finished ((Gdk.Rectangle) allocation);
+            on_resize_finished (last_position);
 
         last_configure_ms = 0;
         report_move_finished = false;
@@ -920,7 +933,7 @@ public abstract class Page : Gtk.ScrolledWindow {
         return false;
     }
 
-    protected virtual bool on_motion (Gdk.EventMotion event, int x, int y, Gdk.ModifierType mask) {
+    protected virtual bool on_motion (MotionEvent event, int x, int y, Gdk.ModifierType mask) {
         check_cursor_hiding ();
 
         return false;
@@ -930,74 +943,39 @@ public abstract class Page : Gtk.ScrolledWindow {
         return false;
     }
 
-    private bool on_motion_internal (Gdk.EventMotion event) {
-        int x, y;
-        Gdk.ModifierType mask;
-        if (event.is_hint == 1) {
-            get_event_source_pointer (out x, out y, out mask);
-        } else {
-            x = (int) event.x;
-            y = (int) event.y;
-            mask = event.state;
-        }
-
-        return on_motion (event, x, y, mask);
-    }
-
     private double total_dx = 0.0;
     private double total_dy = 0.0;
-    private bool on_mousewheel_internal (Gdk.EventScroll event) {
-        switch (event.direction) {
-        case Gdk.ScrollDirection.UP:
-            return on_mousewheel_up (event);
-
-        case Gdk.ScrollDirection.DOWN:
-            return on_mousewheel_down (event);
-
-        case Gdk.ScrollDirection.LEFT:
-            return on_mousewheel_left (event);
-
-        case Gdk.ScrollDirection.RIGHT:
-            return on_mousewheel_right (event);
-
-        case Gdk.ScrollDirection.SMOOTH:
-            double dx, dy;
-            bool vertical = false;
-            bool horizontal = false;
-            if (event.get_scroll_deltas (out dx, out dy)) {
-                total_dx += dx;
-                total_dy += dy;
-                if (total_dx.abs () > 0.05) {
-                    horizontal = total_dx > 0 ? on_mousewheel_right (event) : on_mousewheel_left (event);
-                    total_dx = 0.0;
-                }
-                if (total_dy.abs () > 0.05) {
-                    vertical = total_dy > 0 ? on_mousewheel_down (event) : on_mousewheel_up (event);
-                    total_dy = 0.0;
-                }
-
-                return horizontal || vertical;
-            }
-
-            return false;
-        default:
-            return false;
+    private bool on_mousewheel_internal (ScrollEvent event) {
+        bool vertical = false;
+        bool horizontal = false;
+        total_dx += event.dx;
+        total_dy += event.dy;
+        if (total_dx.abs () > 0.05) {
+            horizontal = total_dx > 0 ? on_mousewheel_right (event) : on_mousewheel_left (event);
+            total_dx = 0.0;
         }
+
+        if (total_dy.abs () > 0.05) {
+            vertical = total_dy > 0 ? on_mousewheel_down (event) : on_mousewheel_up (event);
+            total_dy = 0.0;
+        }
+
+        return horizontal || vertical;
     }
 
-    protected virtual bool on_mousewheel_up (Gdk.EventScroll event) {
+    protected virtual bool on_mousewheel_up (ScrollEvent event) {
         return false;
     }
 
-    protected virtual bool on_mousewheel_down (Gdk.EventScroll event) {
+    protected virtual bool on_mousewheel_down (ScrollEvent event) {
         return false;
     }
 
-    protected virtual bool on_mousewheel_left (Gdk.EventScroll event) {
+    protected virtual bool on_mousewheel_left (ScrollEvent event) {
         return false;
     }
 
-    protected virtual bool on_mousewheel_right (Gdk.EventScroll event) {
+    protected virtual bool on_mousewheel_right (ScrollEvent event) {
         return false;
     }
 
@@ -1005,7 +983,7 @@ public abstract class Page : Gtk.ScrolledWindow {
         return false;
     }
 
-    protected virtual bool on_context_buttonpress (Gdk.EventButton event) {
+    protected virtual bool on_context_buttonpress (ButtonEvent event) {
         return false;
     }
 
@@ -1013,41 +991,15 @@ public abstract class Page : Gtk.ScrolledWindow {
         return true;
     }
 
-    protected bool popup_context_menu (Gtk.Menu? context_menu,
-                                       Gdk.EventButton? event = null) {
-
+    protected bool popup_context_menu (Menu? context_menu, ButtonEvent? event = null) {
         if (context_menu == null || !on_context_invoked ())
             return false;
 
-        // `popup_at_pointer (event)` does not work properly with multiple monitors but `popup_at_rect (...)` does
-        var rect = Gdk.Rectangle () {
-            x = (int)event.x,
-            y = (int)event.y,
-            width = 1,
-            height = 1
-        };
-        context_menu.popup_at_rect (get_window (), rect, Gdk.Gravity.NORTH_WEST, Gdk.Gravity.NORTH_WEST, event);
-
+        // Opened by the keyboard, at the pointer's last place
+        var parent = event == null ? (event_source ?? this) : event.widget;
+        context_menu.popup_at (parent, event == null ? pointer_x : event.x, event == null ? pointer_y : event.y);
 
         return true;
-    }
-
-    private void on_event_source_realize () {
-        assert (event_source.get_window () != null); // the realize event means the Widget has a window
-
-        if (event_source.get_window ().get_cursor () != null) {
-            last_cursor = event_source.get_window ().get_cursor ().get_cursor_type ();
-            return;
-        }
-
-        // no custom cursor defined, check parents
-        Gdk.Window? parent_window = event_source.get_window ();
-        do {
-            parent_window = parent_window.get_parent ();
-        } while (parent_window != null && parent_window.get_cursor () == null);
-
-        if (parent_window != null)
-            last_cursor = parent_window.get_cursor ().get_cursor_type ();
     }
 
     public void set_cursor_hide_time (int hide_time) {
@@ -1082,11 +1034,11 @@ public abstract class Page : Gtk.ScrolledWindow {
     }
 
     // Use this method to set the cursor for a page, NOT window.set_cursor(...)
-    protected virtual void set_page_cursor (Gdk.CursorType cursor_type) {
+    protected virtual void set_page_cursor (CursorType cursor_type) {
         last_cursor = cursor_type;
 
         if (!cursor_hidden && event_source != null)
-            event_source.get_window ().set_cursor (new Gdk.Cursor.for_display (Gdk.Display.get_default (), cursor_type));
+            event_source.set_cursor_from_name (cursor_type.to_name ());
     }
 
     private void check_cursor_hiding () {
@@ -1106,7 +1058,7 @@ public abstract class Page : Gtk.ScrolledWindow {
         cursor_hidden = true;
 
         if (event_source != null)
-            event_source.get_window ().set_cursor (new Gdk.Cursor.for_display (Gdk.Display.get_default (), Gdk.CursorType.BLANK_CURSOR));
+            event_source.set_cursor_from_name (CursorType.BLANK_CURSOR.to_name ());
 
         last_timeout_id = 0;
         return false;

@@ -112,7 +112,7 @@ public class RGBHistogramManipulator : Gtk.DrawingArea {
             return LocationCode.RIGHT_TROUGH;
     }
 
-    private bool on_button_press (Gdk.EventButton event_record) {
+    private bool on_button_press (ButtonEvent event_record) {
         LocationCode loc = hit_test_point ((int) event_record.x, (int) event_record.y);
 
         switch (loc) {
@@ -149,7 +149,7 @@ public class RGBHistogramManipulator : Gtk.DrawingArea {
         }
     }
 
-    private bool on_button_release (Gdk.EventButton event_record) {
+    private bool on_button_release (ButtonEvent event_record) {
         if (is_left_nub_tracking || is_right_nub_tracking) {
             nub_position_changed ();
             update_nub_extrema ();
@@ -161,7 +161,7 @@ public class RGBHistogramManipulator : Gtk.DrawingArea {
         return false;
     }
 
-    private bool on_button_motion (Gdk.EventMotion event_record) {
+    private bool on_button_motion (MotionEvent event_record) {
         if ((!is_left_nub_tracking) && (!is_right_nub_tracking))
             return false;
 

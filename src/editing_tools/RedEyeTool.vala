@@ -25,11 +25,11 @@ public struct EditingTools.RedeyeInstance {
     public const int MAX_RADIUS = 32;
     public const int DEFAULT_RADIUS = 10;
 
-    public Gdk.Point center;
+    public Point center;
     public int radius;
 
     RedeyeInstance () {
-        Gdk.Point default_center = Gdk.Point ();
+        Point default_center = Point ();
         center = default_center;
         radius = DEFAULT_RADIUS;
     }
@@ -95,8 +95,8 @@ public class EditingTools.RedeyeTool : EditingTool {
     private RedeyeToolWindow redeye_tool_window = null;
     private RedeyeInstance user_interaction_instance;
     private bool is_reticle_move_in_progress = false;
-    private Gdk.Point reticle_move_mouse_start_point;
-    private Gdk.Point reticle_move_anchor;
+    private Point reticle_move_mouse_start_point;
+    private Point reticle_move_anchor;
     private Gdk.Cursor cached_arrow_cursor;
     private Gdk.Cursor cached_grab_cursor;
     private Gdk.Rectangle old_scaled_position;
@@ -120,7 +120,7 @@ public class EditingTools.RedeyeTool : EditingTool {
 
     private RedeyeInstance new_interaction_instance (PhotoCanvas canvas) {
         Gdk.Rectangle photo_bounds = canvas.scaled_position;
-        Gdk.Point photo_center = {0};
+        Point photo_center = {0};
         photo_center.x = photo_bounds.x + (photo_bounds.width / (2 * scale_factor));
         photo_center.y = photo_bounds.y + (photo_bounds.height / (2 * scale_factor));
 
@@ -251,8 +251,8 @@ public class EditingTools.RedeyeTool : EditingTool {
 
         bind_window_handlers ();
 
-        cached_arrow_cursor = new Gdk.Cursor.for_display (Gdk.Display.get_default (), Gdk.CursorType.LEFT_PTR);
-        cached_grab_cursor = new Gdk.Cursor.for_display (Gdk.Display.get_default (), Gdk.CursorType.FLEUR);
+        cached_arrow_cursor = new Gdk.Cursor.for_display (Gdk.Display.get_default (), CursorType.LEFT_PTR);
+        cached_grab_cursor = new Gdk.Cursor.for_display (Gdk.Display.get_default (), CursorType.FLEUR);
 
         DataCollection? owner = canvas.photo.get_membership ();
         if (owner != null) {
@@ -380,7 +380,7 @@ public class EditingTools.RedeyeTool : EditingTool {
         }
     }
 
-    public override bool on_keypress (Gdk.EventKey event) {
+    public override bool on_keypress (KeyEvent event) {
         if ((Gdk.keyval_name (event.keyval) == "KP_Enter") ||
                 (Gdk.keyval_name (event.keyval) == "Enter") ||
                 (Gdk.keyval_name (event.keyval) == "Return")) {

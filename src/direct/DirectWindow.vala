@@ -43,12 +43,12 @@ public class DirectWindow : AppWindow {
 
         var save_btn = new Gtk.Button ();
         save_btn.related_action = get_direct_page ().get_action ("Save");
-        save_btn.image = new Gtk.Image.from_icon_name ("document-save", Gtk.IconSize.LARGE_TOOLBAR);
+        save_btn.child = icon_image ("document-save", Gtk.IconSize.LARGE);
         save_btn.tooltip_text = _("Save photo");
 
         var save_as_btn = new Gtk.Button ();
         save_as_btn.related_action = get_direct_page ().get_action ("SaveAs");
-        save_as_btn.image = new Gtk.Image.from_icon_name ("document-save-as", Gtk.IconSize.LARGE_TOOLBAR);
+        save_as_btn.child = icon_image ("document-save-as", Gtk.IconSize.LARGE);
         save_as_btn.tooltip_text = _("Save photo with a different name");
 
         header.has_subtitle = false;
@@ -120,7 +120,7 @@ public class DirectWindow : AppWindow {
         return (base.delete_event != null) ? base.delete_event (event) : false;
     }
 
-    public override bool key_press_event (Gdk.EventKey event) {
+    public override bool key_press_event (KeyEvent event) {
         // check for an escape
         if (Gdk.keyval_name (event.keyval) == "Escape") {
             on_quit ();

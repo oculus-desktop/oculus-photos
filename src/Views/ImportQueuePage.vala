@@ -45,7 +45,7 @@ public class ImportQueuePage : SinglePhotoPage {
 
         progress_bar.set_show_text (true);
 
-        var stop_button = new Gtk.Button.from_icon_name ("process-stop-symbolic", Gtk.IconSize.LARGE_TOOLBAR);
+        var stop_button = icon_button ("process-stop-symbolic", Gtk.IconSize.LARGE);
         stop_button.set_related_action (get_action ("Stop"));
 
         toolbar.pack_start (progress_item);
@@ -53,10 +53,10 @@ public class ImportQueuePage : SinglePhotoPage {
         base.add_toolbar_widgets (toolbar);
     }
 
-    protected override Gtk.ActionEntry[] init_collect_action_entries () {
-        Gtk.ActionEntry[] actions = base.init_collect_action_entries ();
+    protected override ActionEntry[] init_collect_action_entries () {
+        ActionEntry[] actions = base.init_collect_action_entries ();
 
-        Gtk.ActionEntry stop = { "Stop", null, _("_Stop Import"), null, _("Stop importing photos"),
+        ActionEntry stop = { "Stop", null, _("_Stop Import"), null, _("Stop importing photos"),
                                  on_stop
                                };
         actions += stop;

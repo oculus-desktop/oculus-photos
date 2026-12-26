@@ -54,8 +54,8 @@ public class CheckerboardLayout : Gtk.DrawingArea {
     private int last_width = 0;
     private int columns = 0;
     private int rows = 0;
-    private Gdk.Point drag_origin = Gdk.Point ();
-    private Gdk.Point drag_endpoint = Gdk.Point ();
+    private Point drag_origin = Point ();
+    private Point drag_endpoint = Point ();
     private Gdk.Rectangle selection_band = Gdk.Rectangle ();
     private int scale = 0;
     private bool flow_scheduled = false;

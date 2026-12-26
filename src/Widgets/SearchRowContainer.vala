@@ -57,7 +57,7 @@ public class SearchRowContainer : Object {
         set_type_combo_box (SearchCondition.SearchType.ANY_TEXT); // Sets default.
         type_combo.changed.connect (on_type_changed);
 
-        remove_button = new Gtk.Button.from_icon_name ("list-remove-symbolic", Gtk.IconSize.BUTTON);
+        remove_button = icon_button ("list-remove-symbolic", Gtk.IconSize.NORMAL);
         remove_button.halign = Gtk.Align.END;
         remove_button.hexpand = true;
         remove_button.tooltip_text = _("Remove rule");
@@ -124,7 +124,7 @@ public class SearchRowContainer : Object {
         return search_types[type_combo.get_active ()];
     }
 
-    private bool on_removed (Gdk.EventButton event) {
+    private bool on_removed (ButtonEvent event) {
         remove (this);
         return false;
     }

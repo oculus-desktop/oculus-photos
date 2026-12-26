@@ -74,17 +74,17 @@ public class Searches.Branch : Sidebar.Branch {
 }
 
 public class Searches.Grouping : Sidebar.Grouping, Sidebar.Contextable {
-    private Gtk.Menu? context_menu = null;
+    private Menu? context_menu = null;
 
     public Grouping () {
         base (_ ("Smart Albums"), new ThemedIcon ("playlist-automatic"));
     }
 
-    public Gtk.Menu? get_sidebar_context_menu (Gdk.EventButton? event) {
+    public Menu? get_sidebar_context_menu (ButtonEvent? event) {
         if (context_menu == null) {
-            context_menu = new Gtk.Menu ();
+            context_menu = new Menu ();
 
-            var new_search_menu_item = new Gtk.MenuItem.with_mnemonic (_("New Smart Album…"));
+            var new_search_menu_item = new MenuItem.with_mnemonic (_("New Smart Album…"));
             new_search_menu_item.activate.connect (() => on_new_search);
             context_menu.add (new_search_menu_item);
             context_menu.show_all ();

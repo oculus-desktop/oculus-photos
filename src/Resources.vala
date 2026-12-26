@@ -249,23 +249,24 @@ public Gdk.Pixbuf? get_flag_trinket () {
 
     int size = 16;
     int padded_size = size + FLAG_PADDING * 2;
-    Granite.Drawing.BufferSurface surface = new Granite.Drawing.BufferSurface (padded_size, padded_size);
-    Cairo.Context cr = surface.context;
+    var surface = new Cairo.ImageSurface (Cairo.Format.ARGB32, padded_size, padded_size);
+    var cr = new Cairo.Context (surface);
 
     cr.set_source_rgba (0, 0, 0, 0.35);
     cr.rectangle (0, 0, padded_size, padded_size);
     cr.paint ();
 
-    Gdk.Pixbuf flag;
+    var icon = Gtk.IconTheme.get_for_display (Gdk.Display.get_default ()).lookup_icon (
+        ICON_FLAGGED_PAGE, null, size, 1, Gtk.TextDirection.NONE, 0);
     try {
-        flag = Gtk.IconTheme.get_default ().load_icon (ICON_FLAGGED_PAGE, size, Gtk.IconLookupFlags.FORCE_SIZE);
+        var flag = new Gdk.Pixbuf.from_file_at_size (icon.file.get_path (), size, size);
+        Gdk.cairo_set_source_pixbuf (cr, flag, FLAG_PADDING, FLAG_PADDING);
+        cr.paint ();
     } catch (Error e) {
         return null;
     }
 
-    Gdk.cairo_set_source_pixbuf (cr, flag, FLAG_PADDING, FLAG_PADDING);
-    cr.paint ();
-    flag_trinket_cache = surface.load_to_pixbuf ();
+    flag_trinket_cache = Gdk.pixbuf_get_from_surface (surface, 0, 0, padded_size, padded_size);
     return flag_trinket_cache;
 }
 

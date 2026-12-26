@@ -51,14 +51,14 @@ gstreamer_dep = dependency('gstreamer-1.0', version: '>=1.0.0')
 gstreamer_base_dep = dependency('gstreamer-base-1.0', version: '>=1.0.0')
 gstreamer_plugins_base_dep = dependency('gstreamer-plugins-base-1.0', version: '>=1.0.0')
 gstreamer_pbutils_dep = dependency('gstreamer-pbutils-1.0', version: '>=1.0.0')
-granite_dep = dependency('granite', version: '>=6.0.0')
-gtk_dep = dependency('gtk+-3.0', version: '>=3.6.0')
+granite_dep = dependency('granite-9', version: '>=9.0.0')
+marble_dep = dependency('marble-9')
+gtk_dep = dependency('gtk4', version: '>=4.20')
 gudev_dep = dependency('gudev-1.0', version: '>=145')
-handy = dependency('libhandy-1')
 gphoto2_dep = dependency('libgphoto2', version: '>=2.4.2')
 libraw_dep = dependency('libraw', version: '>=0.13.2')
 portal_dep = dependency('libportal')
-portal_gtk3_dep = dependency('libportal-gtk3')
+portal_gtk4_dep = dependency('libportal-gtk4')
 sqlite3_dep = dependency('sqlite3', version: '>=3.5.9')
 gstreamer_plugins_base_vapi = meson.get_compiler('vala').find_library('gstreamer-base-1.0')
 gstreamer_plugins_base_dep = declare_dependency(dependencies: [gstreamer_plugins_base_vapi])
@@ -80,16 +80,16 @@ dependencies = [
     gstreamer_plugins_base_dep,
     gstreamer_pbutils_dep,
     granite_dep,
+    marble_dep,
     gtk_dep,
     gudev_dep,
-    handy,
     gphoto2_dep,
     libraw_dep,
     sqlite3_dep,
     lconv_dep,
     linux_dep,
     portal_dep,
-    portal_gtk3_dep
+    portal_gtk4_dep
 ]
 
 add_project_arguments(['--vapidir', join_paths(meson.current_source_dir(), 'vapi')], language: 'vala')

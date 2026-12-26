@@ -357,8 +357,8 @@ public abstract class CheckerboardItem : ThumbnailView {
         return dimensions;
     }
 
-    protected static Gdk.Point get_border_origin (Gdk.Point object_origin, int border_width) {
-        Gdk.Point origin = Gdk.Point ();
+    protected static Point get_border_origin (Point object_origin, int border_width) {
+        Point origin = Point ();
         origin.x = object_origin.x - border_width;
         origin.y = object_origin.y - border_width;
         return origin;

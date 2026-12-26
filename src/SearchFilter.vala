@@ -242,7 +242,7 @@ public class SearchFilterEntry : Gtk.SearchEntry {
         key_press_event.connect (on_escape_key);
     }
 
-    private bool on_escape_key (Gdk.EventKey e) {
+    private bool on_escape_key (KeyEvent e) {
         if (Gdk.keyval_name (e.keyval) == "Escape") {
             text = "";
         }

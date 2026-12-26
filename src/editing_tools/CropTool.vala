@@ -114,7 +114,7 @@ public class EditingTools.CropTool : EditingTool {
             constraint_combo.set_row_separator_func (constraint_combo_separator_func);
             constraint_combo.set_active (0);
 
-            pivot_reticle_button = new Gtk.Button.from_icon_name ("object-rotate-right-symbolic", Gtk.IconSize.SMALL_TOOLBAR) {
+            pivot_reticle_button = icon_button ("object-rotate-right-symbolic", Gtk.IconSize.NORMAL) {
                 tooltip_text = _("Pivot the crop rectangle between portrait and landscape orientations"),
                 margin_end = 18
             };
@@ -179,7 +179,7 @@ public class EditingTools.CropTool : EditingTool {
     }
 
     private CropToolWindow crop_tool_window = null;
-    private Gdk.CursorType current_cursor_type = Gdk.CursorType.LEFT_PTR;
+    private CursorType current_cursor_type = CursorType.LEFT_PTR;
     private BoxLocation in_manipulation = BoxLocation.OUTSIDE;
     private Cairo.Context wide_black_ctx = null;
     private Cairo.Context wide_white_ctx = null;
@@ -653,7 +653,7 @@ public class EditingTools.CropTool : EditingTool {
 
         // make sure the cursor isn't set to a modify indicator
         if (canvas != null) {
-            canvas.drawing_window.set_cursor (new Gdk.Cursor.for_display (Gdk.Display.get_default (), Gdk.CursorType.LEFT_PTR));
+            canvas.drawing_window.set_cursor (new Gdk.Cursor.for_display (Gdk.Display.get_default (), CursorType.LEFT_PTR));
         }
 
         crop_surface = null;
@@ -813,46 +813,46 @@ public class EditingTools.CropTool : EditingTool {
         Gdk.Rectangle scaled_pos = canvas.scaled_position;
         Box offset_scaled_crop = scaled_crop.get_offset (scaled_pos.x, scaled_pos.y);
 
-        Gdk.CursorType cursor_type = Gdk.CursorType.LEFT_PTR;
+        CursorType cursor_type = CursorType.LEFT_PTR;
         switch (offset_scaled_crop.approx_location (x, y)) {
             case BoxLocation.LEFT_SIDE:
-                cursor_type = Gdk.CursorType.LEFT_SIDE;
+                cursor_type = CursorType.LEFT_SIDE;
                 break;
 
             case BoxLocation.TOP_SIDE:
-                cursor_type = Gdk.CursorType.TOP_SIDE;
+                cursor_type = CursorType.TOP_SIDE;
                 break;
 
             case BoxLocation.RIGHT_SIDE:
-                cursor_type = Gdk.CursorType.RIGHT_SIDE;
+                cursor_type = CursorType.RIGHT_SIDE;
                 break;
 
             case BoxLocation.BOTTOM_SIDE:
-                cursor_type = Gdk.CursorType.BOTTOM_SIDE;
+                cursor_type = CursorType.BOTTOM_SIDE;
                 break;
 
             case BoxLocation.TOP_LEFT:
-                cursor_type = Gdk.CursorType.TOP_LEFT_CORNER;
+                cursor_type = CursorType.TOP_LEFT_CORNER;
                 break;
 
             case BoxLocation.BOTTOM_LEFT:
-                cursor_type = Gdk.CursorType.BOTTOM_LEFT_CORNER;
+                cursor_type = CursorType.BOTTOM_LEFT_CORNER;
                 break;
 
             case BoxLocation.TOP_RIGHT:
-                cursor_type = Gdk.CursorType.TOP_RIGHT_CORNER;
+                cursor_type = CursorType.TOP_RIGHT_CORNER;
                 break;
 
             case BoxLocation.BOTTOM_RIGHT:
-                cursor_type = Gdk.CursorType.BOTTOM_RIGHT_CORNER;
+                cursor_type = CursorType.BOTTOM_RIGHT_CORNER;
                 break;
 
             case BoxLocation.INSIDE:
-                cursor_type = Gdk.CursorType.FLEUR;
+                cursor_type = CursorType.FLEUR;
                 break;
 
             default:
-                // use Gdk.CursorType.LEFT_PTR
+                // use CursorType.LEFT_PTR
                 break;
         }
 

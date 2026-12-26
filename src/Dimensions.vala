@@ -487,10 +487,10 @@ public struct ZoomState {
     public double interpolation_factor;
     public double min_factor;
     public double max_factor;
-    public Gdk.Point viewport_center;
+    public Point viewport_center;
 
     public ZoomState (Dimensions content_dimensions, Dimensions viewport_dimensions,
-                      double slider_val = 0.0, Gdk.Point? viewport_center = null) {
+                      double slider_val = 0.0, Point? viewport_center = null) {
         this.content_dimensions = content_dimensions;
         this.viewport_dimensions = viewport_dimensions;
         this.interpolation_factor = slider_val;
@@ -543,7 +543,7 @@ public struct ZoomState {
         }
     }
 
-    public ZoomState.pan (ZoomState existing, Gdk.Point new_viewport_center) {
+    public ZoomState.pan (ZoomState existing, Point new_viewport_center) {
         this.content_dimensions = existing.content_dimensions;
         this.viewport_dimensions = existing.viewport_dimensions;
         this.interpolation_factor = existing.interpolation_factor;
@@ -684,7 +684,7 @@ public struct ZoomState {
         return (int) (content_dimensions.height * zoom_factor);
     }
 
-    public Gdk.Point get_viewport_center () {
+    public Point get_viewport_center () {
         return viewport_center;
     }
 

@@ -104,7 +104,7 @@ public abstract class Sidebar.SimplePageEntry : Object, Sidebar.Entry, Sidebar.S
         page = null;
     }
 
-    public Gtk.Menu? get_sidebar_context_menu (Gdk.EventButton? event) {
+    public Menu? get_sidebar_context_menu (ButtonEvent? event) {
         return get_page ().get_page_sidebar_menu ();
     }
 }
@@ -122,5 +122,5 @@ public class Sidebar.RootOnlyBranch : Sidebar.Branch {
 
 public interface Sidebar.Contextable : Object {
     // Return null if the context menu should not be invoked for this event
-    public abstract Gtk.Menu? get_sidebar_context_menu (Gdk.EventButton? event);
+    public abstract Menu? get_sidebar_context_menu (ButtonEvent? event);
 }

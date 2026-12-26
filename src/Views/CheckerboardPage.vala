@@ -73,13 +73,13 @@ public abstract class CheckerboardPage : Page {
         page_sidebar_menu_path = path;
     }
 
-    public Gtk.Menu? get_context_menu () {
+    public Menu? get_context_menu () {
         // show page context menu if nothing is selected
         return (get_view ().get_selected_count () != 0) ? get_item_context_menu () :
                get_page_context_menu ();
     }
 
-    public virtual Gtk.Menu? get_item_context_menu () {
+    public virtual Menu? get_item_context_menu () {
         return null;
     }
 
@@ -211,7 +211,7 @@ public abstract class CheckerboardPage : Page {
         }
     }
 
-    protected override bool key_press_event (Gdk.EventKey event) {
+    protected override bool key_press_event (KeyEvent event) {
         bool handled = true;
 
         // mask out the modifiers we're interested in
@@ -290,11 +290,11 @@ public abstract class CheckerboardPage : Page {
             && y <= button_area.y + button_area.height + Y_ERROR_MARGIN;
     }
 
-    protected override bool on_left_click (Gdk.EventButton event) {
+    protected override bool on_left_click (ButtonEvent event) {
         selection_button_clicked = false;
 
         // only interested in single-click and double-clicks for now
-        if ((event.type != Gdk.EventType.BUTTON_PRESS) && (event.type != Gdk.EventType.2BUTTON_PRESS))
+        if ((event.type != ButtonEventType.PRESS) && (event.type != ButtonEventType.DOUBLE_PRESS))
             return false;
 
         // mask out the modifiers we're interested in
@@ -390,7 +390,7 @@ public abstract class CheckerboardPage : Page {
         return get_view ().get_selected_count () == 0;
     }
 
-    protected override bool on_left_released (Gdk.EventButton event) {
+    protected override bool on_left_released (ButtonEvent event) {
         previously_selected = null;
 
         // if drag-selecting, stop here and do nothing else
@@ -440,9 +440,9 @@ public abstract class CheckerboardPage : Page {
         return true;
     }
 
-    protected override bool on_right_click (Gdk.EventButton event) {
+    protected override bool on_right_click (ButtonEvent event) {
         // only interested in single-clicks for now
-        if (event.type != Gdk.EventType.BUTTON_PRESS)
+        if (event.type != ButtonEventType.PRESS)
             return false;
 
         // get what's right-clicked upon
@@ -480,7 +480,7 @@ public abstract class CheckerboardPage : Page {
             get_view ().unselect_all ();
         }
 
-        Gtk.Menu context_menu = get_context_menu ();
+        Menu context_menu = get_context_menu ();
         return popup_context_menu (context_menu, event);
     }
 
@@ -503,14 +503,14 @@ public abstract class CheckerboardPage : Page {
         }
 
         // use "hand" cursor only to indicate that an item is ready for activation
-        Gdk.CursorType cursor_type = item != null && !is_point_on_item_selection_button (x, y, item)
-            ? Gdk.CursorType.HAND1 : Gdk.CursorType.ARROW;
+        CursorType cursor_type = item != null && !is_point_on_item_selection_button (x, y, item)
+            ? CursorType.HAND1 : CursorType.ARROW;
         set_page_cursor (cursor_type);
 
         return true;
     }
 
-    protected override bool on_motion (Gdk.EventMotion event, int x, int y, Gdk.ModifierType mask) {
+    protected override bool on_motion (MotionEvent event, int x, int y, Gdk.ModifierType mask) {
         // report what item the mouse is hovering over
         if (!on_mouse_over (get_item_at_pixel (x, y), x, y, mask))
             return false;

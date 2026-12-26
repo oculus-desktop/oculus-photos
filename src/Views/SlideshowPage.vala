@@ -61,23 +61,22 @@ class SlideshowPage : SinglePhotoPage {
 
         update_transition_effect ();
 
-        var previous_button = new Gtk.Button.from_icon_name ("go-previous-symbolic", Gtk.IconSize.LARGE_TOOLBAR);
+        var previous_button = icon_button ("go-previous-symbolic", Gtk.IconSize.LARGE);
         previous_button.tooltip_text = _("Go to the previous photo");
         previous_button.clicked.connect (on_previous_photo);
 
-        play_pause_button = new Gtk.Button.from_icon_name ("media-playback-pause-symbolic", Gtk.IconSize.LARGE_TOOLBAR);
+        play_pause_button = icon_button ("media-playback-pause-symbolic", Gtk.IconSize.LARGE);
         play_pause_button.tooltip_text = _("Pause the slideshow");
         play_pause_button.clicked.connect (on_play_pause);
 
-        var next_button = new Gtk.Button.from_icon_name ("go-next-symbolic", Gtk.IconSize.LARGE_TOOLBAR);
+        var next_button = icon_button ("go-next-symbolic", Gtk.IconSize.LARGE);
         next_button.tooltip_text = _("Go to the next photo");
         next_button.clicked.connect (on_next_photo);
 
         var effect_selector = new TransitionEffectSelector ();
 
         var titles_toggle = new Gtk.ToggleButton ();
-        titles_toggle.image = new Gtk.Image.from_icon_name ("preferences-desktop-font-symbolic",
-                                                            Gtk.IconSize.LARGE_TOOLBAR);
+        titles_toggle.child = icon_image ("preferences-desktop-font-symbolic", Gtk.IconSize.LARGE);
         titles_toggle.tooltip_text = _("Show Photo Titles");
         titles_toggle.margin_start = 6;
         titles_toggle.active = slideshow_settings.get_boolean ("show-title");
@@ -192,12 +191,10 @@ class SlideshowPage : SinglePhotoPage {
 
     private void on_play_pause () {
         if (playing) {
-            play_pause_button.image = new Gtk.Image.from_icon_name ("media-playback-start-symbolic",
-                                                                    Gtk.IconSize.LARGE_TOOLBAR);
+            play_pause_button.child = icon_image ("media-playback-start-symbolic", Gtk.IconSize.LARGE);
             play_pause_button.tooltip_text = _("Continue the slideshow");
         } else {
-            play_pause_button.image = new Gtk.Image.from_icon_name ("media-playback-pause-symbolic",
-                                                                    Gtk.IconSize.LARGE_TOOLBAR);
+            play_pause_button.child = icon_image ("media-playback-pause-symbolic", Gtk.IconSize.LARGE);
             play_pause_button.tooltip_text = _("Pause the slideshow");
         }
 
@@ -286,8 +283,8 @@ class SlideshowPage : SinglePhotoPage {
         return true;
     }
 
-    public override bool button_press_event (Gdk.EventButton event) {
-        if (event.type == Gdk.EventType.DOUBLE_BUTTON_PRESS && event.button == Gdk.BUTTON_PRIMARY) {
+    public override bool button_press_event (ButtonEvent event) {
+        if (event.type == ButtonEventType.DOUBLE_PRESS && event.button == Gdk.BUTTON_PRIMARY) {
             hide_toolbar ();
             AppWindow.get_instance ().end_fullscreen ();
             switching_from ();
@@ -295,7 +292,7 @@ class SlideshowPage : SinglePhotoPage {
         return false;
     }
 
-    public override bool key_press_event (Gdk.EventKey event) {
+    public override bool key_press_event (KeyEvent event) {
         bool handled = true;
         switch (Gdk.keyval_name (event.keyval)) {
         case "space":

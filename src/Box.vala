@@ -85,12 +85,12 @@ public struct Box {
 
     // This ensures a proper box is built from the points supplied, no matter the relationship
     // between the two points
-    public static Box from_points (Gdk.Point corner1, Gdk.Point corner2) {
+    public static Box from_points (Point corner1, Point corner2) {
         return Box (int.min (corner1.x, corner2.x), int.min (corner1.y, corner2.y),
                     int.max (corner1.x, corner2.x), int.max (corner1.y, corner2.y));
     }
 
-    public static Box from_center (Gdk.Point center, int width, int height) {
+    public static Box from_center (Point center, int width, int height) {
         return Box (center.x - (width / 2), center.y - (height / 2),
                     center.x + (width / 2), center.y + (height / 2));
     }
@@ -173,7 +173,7 @@ public struct Box {
         return Dimensions (get_width (), get_height ());
     }
 
-    public void get_points (out Gdk.Point top_left, out Gdk.Point bottom_right) {
+    public void get_points (out Point top_left, out Point bottom_right) {
         top_left = { left, top };
         bottom_right = { right, bottom };
     }
@@ -188,7 +188,7 @@ public struct Box {
         return rect;
     }
 
-    public Gdk.Point get_center () {
+    public Point get_center () {
         return { (left + right) / 2, (top + bottom) / 2 };
     }
 
@@ -241,7 +241,7 @@ public struct Box {
         return Box (left - amount, top - amount, right + amount, bottom + amount);
     }
 
-    public bool contains (Gdk.Point point) {
+    public bool contains (Point point) {
         return point.x >= left && point.x <= right && point.y >= top && point.y <= bottom;
     }
 
@@ -343,7 +343,7 @@ public struct Box {
         return BoxComplements.derive (horizontal_complement, vertical_complement);
     }
 
-    public Box rubber_band (Gdk.Point point) {
+    public Box rubber_band (Point point) {
         assert (point.x >= 0);
         assert (point.y >= 0);
 

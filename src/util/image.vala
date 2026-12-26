@@ -131,24 +131,24 @@ public Gdk.Rectangle clamp_rectangle (Gdk.Rectangle original, Dimensions max) {
     return rect;
 }
 
-public Gdk.Point scale_point (Gdk.Point p, double factor) {
-    Gdk.Point result = {0};
+public Point scale_point (Point p, double factor) {
+    Point result = {0};
     result.x = (int) (factor * p.x + 0.5);
     result.y = (int) (factor * p.y + 0.5);
 
     return result;
 }
 
-public Gdk.Point add_points (Gdk.Point p1, Gdk.Point p2) {
-    Gdk.Point result = {0};
+public Point add_points (Point p1, Point p2) {
+    Point result = {0};
     result.x = p1.x + p2.x;
     result.y = p1.y + p2.y;
 
     return result;
 }
 
-public Gdk.Point subtract_points (Gdk.Point p1, Gdk.Point p2) {
-    Gdk.Point result = {0};
+public Point subtract_points (Point p1, Point p2) {
+    Point result = {0};
     result.x = p1.x - p2.x;
     result.y = p1.y - p2.y;
 
@@ -262,7 +262,7 @@ Gdk.Pixbuf rotate_arb (Gdk.Pixbuf source_pixbuf, double angle) {
  * @param img_h The height of the source image (unrotated).
  * @param angle The angle the source image is to be rotated by to straighten it.
  */
-Gdk.Point rotate_point_arb (Gdk.Point source_point, int img_w, int img_h, double angle,
+Point rotate_point_arb (Point source_point, int img_w, int img_h, double angle,
                             bool invert = false) {
     // angle of 0 degrees or angle was never set?
     if (angle == 0.0) {
@@ -301,7 +301,7 @@ Gdk.Point rotate_point_arb (Gdk.Point source_point, int img_w, int img_h, double
  * @param img_h The height of the source image (unrotated).
  * @param angle The angle the source image is to be rotated by to straighten it.
  */
-Gdk.Point derotate_point_arb (Gdk.Point source_point, int img_w, int img_h, double angle) {
+Point derotate_point_arb (Point source_point, int img_w, int img_h, double angle) {
     return rotate_point_arb (source_point, img_w, img_h, angle, true);
 }
 
@@ -310,10 +310,10 @@ Gdk.Point derotate_point_arb (Gdk.Point source_point, int img_w, int img_h, doub
 Box clamp_inside_rotated_image (Box src, int img_w, int img_h, double angle_deg,
                                 bool preserve_geom) {
 
-    Gdk.Point top_left = derotate_point_arb ({src.left, src.top}, img_w, img_h, angle_deg);
-    Gdk.Point top_right = derotate_point_arb ({src.right, src.top}, img_w, img_h, angle_deg);
-    Gdk.Point bottom_left = derotate_point_arb ({src.left, src.bottom}, img_w, img_h, angle_deg);
-    Gdk.Point bottom_right = derotate_point_arb ({src.right, src.bottom}, img_w, img_h, angle_deg);
+    Point top_left = derotate_point_arb ({src.left, src.top}, img_w, img_h, angle_deg);
+    Point top_right = derotate_point_arb ({src.right, src.top}, img_w, img_h, angle_deg);
+    Point bottom_left = derotate_point_arb ({src.left, src.bottom}, img_w, img_h, angle_deg);
+    Point bottom_right = derotate_point_arb ({src.right, src.bottom}, img_w, img_h, angle_deg);
 
     double angle = degrees_to_radians (angle_deg);
     int top_offset = 0, bottom_offset = 0, left_offset = 0, right_offset = 0;

@@ -54,11 +54,11 @@ public abstract class EventsDirectoryPage : CheckerboardPage {
     protected ViewManager view_manager;
 
     private EventsDirectorySearchViewFilter search_filter = new EventsDirectorySearchViewFilter ();
-    private Gtk.Menu page_context_menu;
-    private Gtk.Menu item_context_menu;
+    private Menu page_context_menu;
+    private Menu item_context_menu;
 
     construct {
-        var merge_button = new Gtk.Button.from_icon_name (Resources.MERGE, Gtk.IconSize.LARGE_TOOLBAR);
+        var merge_button = icon_button (Resources.MERGE, Gtk.IconSize.LARGE);
         merge_button.related_action = get_action ("Merge");
         merge_button.tooltip_text = _("Merge events");
 
@@ -89,21 +89,21 @@ public abstract class EventsDirectoryPage : CheckerboardPage {
     }
 
     ~EventsDirectoryPage () {
-        Gtk.RadioAction? action = get_action ("CommonSortEventsAscending") as Gtk.RadioAction;
+        RadioAction? action = get_action ("CommonSortEventsAscending") as RadioAction;
         assert (action != null);
         action.changed.disconnect (on_sort_changed);
     }
 
-    public override Gtk.Menu? get_item_context_menu () {
+    public override Menu? get_item_context_menu () {
         if (item_context_menu == null) {
-            item_context_menu = new Gtk.Menu ();
+            item_context_menu = new Menu ();
 
-            var merge_menu_item = new Gtk.MenuItem.with_mnemonic (Resources.MERGE_MENU);
+            var merge_menu_item = new MenuItem.with_mnemonic (Resources.MERGE_MENU);
             var merge_action = get_action ("Merge");
             merge_action.bind_property ("sensitive", merge_menu_item, "sensitive", BindingFlags.SYNC_CREATE);
             merge_menu_item.activate.connect (() => merge_action.activate ());
 
-            var rename_menu_item = new Gtk.MenuItem.with_mnemonic (Resources.RENAME_EVENT_MENU);
+            var rename_menu_item = new MenuItem.with_mnemonic (Resources.RENAME_EVENT_MENU);
             var rename_action = get_action ("Rename");
             rename_action.bind_property ("sensitive", rename_menu_item, "sensitive", BindingFlags.SYNC_CREATE);
             rename_menu_item.activate.connect (() => rename_action.activate ());
@@ -116,13 +116,13 @@ public abstract class EventsDirectoryPage : CheckerboardPage {
         return item_context_menu;
     }
 
-    public override Gtk.Menu? get_page_context_menu () {
+    public override Menu? get_page_context_menu () {
         if (page_context_menu == null) {
-            page_context_menu = new Gtk.Menu ();
+            page_context_menu = new Menu ();
 
-            var sort_menu_item = new Gtk.MenuItem.with_mnemonic (_("Sort _Events"));
+            var sort_menu_item = new MenuItem.with_mnemonic (_("Sort _Events"));
 
-            var ascending_menu_item = new Gtk.RadioMenuItem.with_mnemonic (null, _("_Ascending"));
+            var ascending_menu_item = new RadioMenuItem.with_mnemonic (null, _("_Ascending"));
             var ascending_action = get_common_action ("CommonSortEventsAscending");
             ascending_action.bind_property ("active", ascending_menu_item, "active", BindingFlags.SYNC_CREATE | BindingFlags.BIDIRECTIONAL);
             ascending_menu_item.activate.connect (() => {
@@ -131,7 +131,7 @@ public abstract class EventsDirectoryPage : CheckerboardPage {
                 }
             });
 
-            var descending_menu_item = new Gtk.RadioMenuItem.with_mnemonic_from_widget (ascending_menu_item, _("D_escending"));
+            var descending_menu_item = new RadioMenuItem.with_mnemonic_from_widget (ascending_menu_item, _("D_escending"));
             var descending_action = get_common_action ("CommonSortEventsDescending");
             descending_action.bind_property ("active", descending_menu_item, "active", BindingFlags.SYNC_CREATE | BindingFlags.BIDIRECTIONAL);
             descending_menu_item.activate.connect (() => {
@@ -140,27 +140,27 @@ public abstract class EventsDirectoryPage : CheckerboardPage {
                 }
             });
 
-            var sort_menu = new Gtk.Menu ();
+            var sort_menu = new Menu ();
             sort_menu.add (ascending_menu_item);
             sort_menu.add (descending_menu_item);
             sort_menu_item.set_submenu (sort_menu);
 
-            var fullscreen_menu_item = new Gtk.MenuItem.with_mnemonic (_("Fulls_creen"));
+            var fullscreen_menu_item = new MenuItem.with_mnemonic (_("Fulls_creen"));
 
             var fullscreen_action = AppWindow.get_instance ().lookup_action (AppWindow.ACTION_FULLSCREEN);
             fullscreen_action.bind_property ("enabled", fullscreen_menu_item, "sensitive", BindingFlags.SYNC_CREATE);
             fullscreen_menu_item.activate.connect (() => fullscreen_action.activate (null));
 
-            var select_menu_item = new Gtk.MenuItem.with_mnemonic (Resources.SELECT_ALL_MENU);
+            var select_menu_item = new MenuItem.with_mnemonic (Resources.SELECT_ALL_MENU);
 
             var select_action = AppWindow.get_instance ().lookup_action (AppWindow.ACTION_SELECT_ALL);
             select_action.bind_property ("enabled", select_menu_item, "sensitive", BindingFlags.SYNC_CREATE);
             select_menu_item.activate.connect (() => select_action.activate (null));
 
             page_context_menu.add (sort_menu_item);
-            page_context_menu.add (new Gtk.SeparatorMenuItem ());
+            page_context_menu.add (new SeparatorMenuItem ());
             page_context_menu.add (fullscreen_menu_item);
-            page_context_menu.add (new Gtk.SeparatorMenuItem ());
+            page_context_menu.add (new SeparatorMenuItem ());
             page_context_menu.add (select_menu_item);
             page_context_menu.show_all ();
         }
@@ -190,13 +190,13 @@ public abstract class EventsDirectoryPage : CheckerboardPage {
             return event_descending_comparator;
     }
 
-    protected override Gtk.ActionEntry[] init_collect_action_entries () {
-        Gtk.ActionEntry[] actions = base.init_collect_action_entries ();
+    protected override ActionEntry[] init_collect_action_entries () {
+        ActionEntry[] actions = base.init_collect_action_entries ();
 
-        Gtk.ActionEntry rename = { "Rename", null, Resources.RENAME_EVENT_MENU, "F2", Resources.RENAME_EVENT_MENU, on_rename };
+        ActionEntry rename = { "Rename", null, Resources.RENAME_EVENT_MENU, "F2", Resources.RENAME_EVENT_MENU, on_rename };
         actions += rename;
 
-        Gtk.ActionEntry merge = { "Merge", Resources.MERGE, Resources.MERGE_MENU, null, Resources.MERGE_TOOLTIP,
+        ActionEntry merge = { "Merge", Resources.MERGE, Resources.MERGE_MENU, null, Resources.MERGE_TOOLTIP,
                                   on_merge
                                 };
         actions += merge;
@@ -204,10 +204,10 @@ public abstract class EventsDirectoryPage : CheckerboardPage {
         return actions;
     }
 
-    protected override Gtk.ToggleActionEntry[] init_collect_toggle_action_entries () {
-        Gtk.ToggleActionEntry[] toggle_actions = base.init_collect_toggle_action_entries ();
+    protected override ToggleActionEntry[] init_collect_toggle_action_entries () {
+        ToggleActionEntry[] toggle_actions = base.init_collect_toggle_action_entries ();
 
-        Gtk.ToggleActionEntry comments = { "ViewComment", null, _("_Comments"), "<Ctrl><Shift>C",
+        ToggleActionEntry comments = { "ViewComment", null, _("_Comments"), "<Ctrl><Shift>C",
                                            _("Display the comment of each event"), on_display_comments,
                                            ui_settings.get_boolean ("display-event-comments")
                                          };
@@ -219,7 +219,7 @@ public abstract class EventsDirectoryPage : CheckerboardPage {
     protected override void init_actions (int selected_count, int count) {
         base.init_actions (selected_count, count);
 
-        Gtk.RadioAction? action = get_action ("CommonSortEventsAscending") as Gtk.RadioAction;
+        RadioAction? action = get_action ("CommonSortEventsAscending") as RadioAction;
         assert (action != null);
         action.changed.connect (on_sort_changed);
     }
@@ -244,8 +244,8 @@ public abstract class EventsDirectoryPage : CheckerboardPage {
         LibraryWindow.get_app ().switch_to_event (event.event);
     }
 
-    private void on_sort_changed (Gtk.Action action, Gtk.Action c) {
-        Gtk.RadioAction current = (Gtk.RadioAction) c;
+    private void on_sort_changed (Action action, Action c) {
+        RadioAction current = (RadioAction) c;
 
         get_view ().set_comparator (
             get_event_comparator (current.current_value == LibraryWindow.SORT_EVENTS_ORDER_ASCENDING),
@@ -282,8 +282,8 @@ public abstract class EventsDirectoryPage : CheckerboardPage {
         get_command_manager ().execute (command);
     }
 
-    private void on_display_comments (Gtk.Action action) {
-        bool display = ((Gtk.ToggleAction) action).get_active ();
+    private void on_display_comments (Action action) {
+        bool display = ((ToggleAction) action).get_active ();
 
         set_display_comments (display);
 

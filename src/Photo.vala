@@ -3058,7 +3058,7 @@ public abstract class Photo : PhotoSource, Dateable {
 
         EditingTools.RedeyeInstance[] res = new EditingTools.RedeyeInstance[num_points];
 
-        Gdk.Point default_point = {0};
+        Point default_point = {0};
         default_point.x = -1;
         default_point.y = -1;
 
@@ -4377,7 +4377,7 @@ public abstract class Photo : PhotoSource, Dateable {
         return pixbuf;
     }
 
-    public Gdk.Point unscaled_to_raw_point (Gdk.Point unscaled_point) {
+    public Point unscaled_to_raw_point (Point unscaled_point) {
         Orientation unscaled_orientation = get_orientation ();
 
         Dimensions unscaled_dims =
@@ -4392,7 +4392,7 @@ public abstract class Photo : PhotoSource, Dateable {
             unscaled_y_offset_raw = crop_box.top;
         }
 
-        Gdk.Point derotated_point =
+        Point derotated_point =
             unscaled_orientation.derotate_point (unscaled_dims,
                     unscaled_point);
 
@@ -4403,8 +4403,8 @@ public abstract class Photo : PhotoSource, Dateable {
     }
 
     public Gdk.Rectangle unscaled_to_raw_rect (Gdk.Rectangle unscaled_rect) {
-        Gdk.Point upper_left = {0};
-        Gdk.Point lower_right = {0};
+        Point upper_left = {0};
+        Point lower_right = {0};
         upper_left.x = unscaled_rect.x;
         upper_left.y = unscaled_rect.y;
         lower_right.x = upper_left.x + unscaled_rect.width;

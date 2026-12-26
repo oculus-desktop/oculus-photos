@@ -19,7 +19,7 @@
 
 public class EventPage : CollectionPage {
     private Event page_event;
-    private Gtk.Menu page_sidebar_menu;
+    private Menu page_sidebar_menu;
 
     public EventPage (Event page_event) {
         base (page_event.get_name ());
@@ -34,7 +34,7 @@ public class EventPage : CollectionPage {
         return page_event;
     }
 
-    protected override bool on_app_key_pressed (Gdk.EventKey event) {
+    protected override bool on_app_key_pressed (KeyEvent event) {
         // If and only if one image is selected, propagate F2 to the rest of
         // the window, otherwise, consume it here - if we don't do this, it'll
         // either let us re-title multiple images at the same time or
@@ -53,11 +53,11 @@ public class EventPage : CollectionPage {
         get_view ().halt_mirroring ();
     }
 
-    public override Gtk.Menu? get_page_sidebar_menu () {
+    public override Menu? get_page_sidebar_menu () {
         if (page_sidebar_menu == null) {
-            page_sidebar_menu = new Gtk.Menu ();
+            page_sidebar_menu = new Menu ();
 
-            var rename_menu_item = new Gtk.MenuItem.with_mnemonic (Resources.RENAME_EVENT_MENU);
+            var rename_menu_item = new MenuItem.with_mnemonic (Resources.RENAME_EVENT_MENU);
             var rename_action = get_action ("Rename");
             rename_action.bind_property ("sensitive", rename_menu_item, "sensitive", BindingFlags.SYNC_CREATE);
             rename_menu_item.activate.connect (() => rename_action.activate ());
@@ -69,15 +69,15 @@ public class EventPage : CollectionPage {
         return page_sidebar_menu;
     }
 
-    protected override Gtk.ActionEntry[] init_collect_action_entries () {
-        Gtk.ActionEntry[] new_actions = base.init_collect_action_entries ();
+    protected override ActionEntry[] init_collect_action_entries () {
+        ActionEntry[] new_actions = base.init_collect_action_entries ();
 
-        Gtk.ActionEntry make_primary = { "MakePrimary", null,
+        ActionEntry make_primary = { "MakePrimary", null,
                                          Resources.MAKE_KEY_PHOTO_MENU, null, Resources.MAKE_KEY_PHOTO_MENU, on_make_primary
                                        };
         new_actions += make_primary;
 
-        Gtk.ActionEntry rename = { "Rename", null, Resources.RENAME_EVENT_MENU, null, Resources.RENAME_EVENT_MENU, on_rename };
+        ActionEntry rename = { "Rename", null, Resources.RENAME_EVENT_MENU, null, Resources.RENAME_EVENT_MENU, on_rename };
         new_actions += rename;
 
         return new_actions;

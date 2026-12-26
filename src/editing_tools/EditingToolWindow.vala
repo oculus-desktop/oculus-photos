@@ -48,7 +48,7 @@ public abstract class EditingTools.EditingToolWindow : Hdy.Window {
         Log.set_handler ("Gdk", LogLevelFlags.LEVEL_WARNING, Log.default_handler);
     }
 
-    public override bool key_press_event (Gdk.EventKey event) {
+    public override bool key_press_event (KeyEvent event) {
         if (base.key_press_event (event)) {
             return true;
         }
@@ -56,7 +56,7 @@ public abstract class EditingTools.EditingToolWindow : Hdy.Window {
         return AppWindow.get_instance ().key_press_event (event);
     }
 
-    public override bool button_press_event (Gdk.EventButton event) {
+    public override bool button_press_event (ButtonEvent event) {
         // LMB only
         if (event.button != 1) {
             return (base.button_press_event != null) ? base.button_press_event (event) : true;

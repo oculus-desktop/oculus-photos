@@ -307,14 +307,14 @@ public enum Orientation {
     }
 
     // space is the unrotated dimensions the point is rotating with
-    public Gdk.Point rotate_point (Dimensions space, Gdk.Point point) {
+    public Point rotate_point (Dimensions space, Point point) {
         assert (space.has_area ());
         assert (point.x >= 0);
         assert (point.x < space.width);
         assert (point.y >= 0);
         assert (point.y < space.height);
 
-        Gdk.Point rotated = Gdk.Point ();
+        Point rotated = Point ();
 
         switch (this) {
         case TOP_LEFT:
@@ -372,10 +372,10 @@ public enum Orientation {
     }
 
     // space is the unrotated dimensions the point is return to
-    public Gdk.Point derotate_point (Dimensions space, Gdk.Point point) {
+    public Point derotate_point (Dimensions space, Point point) {
         assert (space.has_area ());
 
-        Gdk.Point derotated = Gdk.Point ();
+        Point derotated = Point ();
 
         switch (this) {
         case TOP_LEFT:
@@ -434,7 +434,7 @@ public enum Orientation {
 
     // space is the unrotated dimensions the point is rotating with
     public Box rotate_box (Dimensions space, Box box) {
-        Gdk.Point top_left, bottom_right;
+        Point top_left, bottom_right;
         box.get_points (out top_left, out bottom_right);
 
         top_left.x = top_left.x.clamp (0, space.width - 1);
@@ -451,7 +451,7 @@ public enum Orientation {
 
     // space is the unrotated dimensions the point is return to
     public Box derotate_box (Dimensions space, Box box) {
-        Gdk.Point top_left, bottom_right;
+        Point top_left, bottom_right;
         box.get_points (out top_left, out bottom_right);
 
         top_left = derotate_point (space, top_left);

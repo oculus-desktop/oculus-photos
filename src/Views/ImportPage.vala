@@ -720,8 +720,8 @@ public class ImportPage : CheckerboardPage {
     private HideImportedViewFilter hide_imported_filter = new HideImportedViewFilter ();
     private CameraViewTracker tracker;
 
-    private Gtk.Menu page_context_menu;
-    private Gtk.Menu import_context_menu;
+    private Menu page_context_menu;
+    private Menu import_context_menu;
 
     public enum RefreshResult {
         OK,
@@ -835,7 +835,7 @@ public class ImportPage : CheckerboardPage {
         base.add_toolbar_widgets (toolbar);
     }
 
-    public override Gtk.Menu? get_item_context_menu () {
+    public override Menu? get_item_context_menu () {
         if (import_context_menu == null) {
             create_import_context_menu ();
         }
@@ -843,17 +843,17 @@ public class ImportPage : CheckerboardPage {
         return import_context_menu;
     }
 
-    public override Gtk.Menu? get_page_context_menu () {
+    public override Menu? get_page_context_menu () {
         if (page_context_menu == null) {
-            page_context_menu = new Gtk.Menu ();
+            page_context_menu = new Menu ();
 
-            var viewtitle_menu_item = new Gtk.CheckMenuItem.with_mnemonic (_("_Titles"));
+            var viewtitle_menu_item = new CheckMenuItem.with_mnemonic (_("_Titles"));
             var viewtitle_action = get_action ("ViewTitle");
             viewtitle_action.bind_property ("active", viewtitle_menu_item, "active", BindingFlags.SYNC_CREATE | BindingFlags.BIDIRECTIONAL);
 
-            var sort_menu_item = new Gtk.MenuItem.with_mnemonic (_("Sort _Events"));
+            var sort_menu_item = new MenuItem.with_mnemonic (_("Sort _Events"));
 
-            var ascending_menu_item = new Gtk.RadioMenuItem.with_mnemonic (null, _("_Ascending"));
+            var ascending_menu_item = new RadioMenuItem.with_mnemonic (null, _("_Ascending"));
             var ascending_action = get_common_action ("CommonSortEventsAscending");
             ascending_action.bind_property ("active", ascending_menu_item, "active", BindingFlags.SYNC_CREATE | BindingFlags.BIDIRECTIONAL);
             ascending_menu_item.activate.connect (() => {
@@ -862,7 +862,7 @@ public class ImportPage : CheckerboardPage {
                 }
             });
 
-            var descending_menu_item = new Gtk.RadioMenuItem.with_mnemonic_from_widget (ascending_menu_item, _("D_escending"));
+            var descending_menu_item = new RadioMenuItem.with_mnemonic_from_widget (ascending_menu_item, _("D_escending"));
             var descending_action = get_common_action ("CommonSortEventsDescending");
             descending_action.bind_property ("active", descending_menu_item, "active", BindingFlags.SYNC_CREATE | BindingFlags.BIDIRECTIONAL);
             descending_menu_item.activate.connect (() => {
@@ -871,21 +871,21 @@ public class ImportPage : CheckerboardPage {
                 }
             });
 
-            var sort_menu = new Gtk.Menu ();
+            var sort_menu = new Menu ();
             sort_menu.add (ascending_menu_item);
             sort_menu.add (descending_menu_item);
             sort_menu_item.set_submenu (sort_menu);
 
-            var select_menu_item = new Gtk.MenuItem.with_mnemonic (Resources.SELECT_ALL_MENU);
+            var select_menu_item = new MenuItem.with_mnemonic (Resources.SELECT_ALL_MENU);
 
             var select_action = AppWindow.get_instance ().lookup_action (AppWindow.ACTION_SELECT_ALL);
             select_action.bind_property ("enabled", select_menu_item, "sensitive", BindingFlags.SYNC_CREATE);
             select_menu_item.activate.connect (() => select_action.activate (null));
 
             page_context_menu.add (viewtitle_menu_item);
-            page_context_menu.add (new Gtk.SeparatorMenuItem ());
+            page_context_menu.add (new SeparatorMenuItem ());
             page_context_menu.add (sort_menu_item);
-            page_context_menu.add (new Gtk.SeparatorMenuItem ());
+            page_context_menu.add (new SeparatorMenuItem ());
             page_context_menu.add (select_menu_item);
             page_context_menu.show_all ();
         }
@@ -893,7 +893,7 @@ public class ImportPage : CheckerboardPage {
         return page_context_menu;
     }
 
-    public override Gtk.Menu? get_page_sidebar_menu () {
+    public override Menu? get_page_sidebar_menu () {
         if (import_context_menu == null) {
             create_import_context_menu ();
         }
@@ -902,14 +902,14 @@ public class ImportPage : CheckerboardPage {
     }
 
     private void create_import_context_menu () {
-        import_context_menu = new Gtk.Menu ();
+        import_context_menu = new Menu ();
 
-        var selected_menu_item = new Gtk.MenuItem.with_mnemonic (_("Import _Selected"));
+        var selected_menu_item = new MenuItem.with_mnemonic (_("Import _Selected"));
         var selected_action = get_common_action ("ImportSelected");
         selected_action.bind_property ("sensitive", selected_menu_item, "sensitive", BindingFlags.SYNC_CREATE);
         selected_menu_item.activate.connect (() => selected_action.activate ());
 
-        var all_menu_item = new Gtk.MenuItem.with_mnemonic (_("Import _All"));
+        var all_menu_item = new MenuItem.with_mnemonic (_("Import _All"));
         var all_action = get_common_action ("ImportAll");
         all_action.bind_property ("sensitive", all_menu_item, "sensitive", BindingFlags.SYNC_CREATE);
         all_menu_item.activate.connect (() => all_action.activate ());
@@ -944,10 +944,10 @@ public class ImportPage : CheckerboardPage {
         return ((CameraImportJob *) a)->get_exposure_time () - ((CameraImportJob *) b)->get_exposure_time ();
     }
 
-    protected override Gtk.ToggleActionEntry[] init_collect_toggle_action_entries () {
-        Gtk.ToggleActionEntry[] toggle_actions = base.init_collect_toggle_action_entries ();
+    protected override ToggleActionEntry[] init_collect_toggle_action_entries () {
+        ToggleActionEntry[] toggle_actions = base.init_collect_toggle_action_entries ();
 
-        Gtk.ToggleActionEntry titles = { "ViewTitle", null, _("_Titles"), "<Ctrl><Shift>T",
+        ToggleActionEntry titles = { "ViewTitle", null, _("_Titles"), "<Ctrl><Shift>T",
                                          _("Display the title of each photo"), on_display_titles,
                                          ui_settings.get_boolean ("display-photo-titles")
                                        };
@@ -956,15 +956,15 @@ public class ImportPage : CheckerboardPage {
         return toggle_actions;
     }
 
-    protected override Gtk.ActionEntry[] init_collect_action_entries () {
-        Gtk.ActionEntry[] actions = base.init_collect_action_entries ();
+    protected override ActionEntry[] init_collect_action_entries () {
+        ActionEntry[] actions = base.init_collect_action_entries ();
 
-        Gtk.ActionEntry import_selected = { "ImportSelected", Resources.IMPORT,
+        ActionEntry import_selected = { "ImportSelected", Resources.IMPORT,
                                             _("Import _Selected"), null, _("Import the selected photos into your library"), on_import_selected
                                           };
         actions += import_selected;
 
-        Gtk.ActionEntry import_all = { "ImportAll", Resources.IMPORT_ALL, _("Import _All"),
+        ActionEntry import_all = { "ImportAll", Resources.IMPORT_ALL, _("Import _All"),
                                        null, _("Import all the photos into your library"), on_import_all
                                      };
         actions += import_all;
@@ -1033,8 +1033,8 @@ public class ImportPage : CheckerboardPage {
         search_filter.refresh ();
     }
 
-    private void on_display_titles (Gtk.Action action) {
-        bool display = ((Gtk.ToggleAction) action).get_active ();
+    private void on_display_titles (Action action) {
+        bool display = ((ToggleAction) action).get_active ();
 
         set_display_titles (display);
         ui_settings.set_boolean ("display-photo-titles", display);
@@ -1854,7 +1854,7 @@ public class ImportPage : CheckerboardPage {
     public override void set_display_titles (bool display) {
         base.set_display_titles (display);
 
-        Gtk.ToggleAction? action = get_action ("ViewTitle") as Gtk.ToggleAction;
+        ToggleAction? action = get_action ("ViewTitle") as ToggleAction;
         if (action != null)
             action.set_active (display);
     }
