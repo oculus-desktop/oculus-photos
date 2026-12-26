@@ -22,9 +22,9 @@ public class CustomPrintTab : Gtk.Fixed {
     private const int INCHES_COMBO_CHOICE = 0;
     private const int CENTIMETERS_COMBO_CHOICE = 1;
 
-    private Gtk.RadioButton standard_size_radio = null;
-    private Gtk.RadioButton custom_size_radio = null;
-    private Gtk.RadioButton image_per_page_radio = null;
+    private Gtk.CheckButton standard_size_radio = null;
+    private Gtk.CheckButton custom_size_radio = null;
+    private Gtk.CheckButton image_per_page_radio = null;
     private Gtk.ComboBox image_per_page_combo = null;
     private Gtk.ComboBox standard_sizes_combo = null;
     private Gtk.ComboBoxText units_combo = null;
@@ -47,15 +47,17 @@ public class CustomPrintTab : Gtk.Fixed {
     construct {
         var printed_size_label = new Gtk.Label (_("Printed Image Size"));
         printed_size_label.xalign = 0;
-        printed_size_label.get_style_context ().add_class (Granite.STYLE_CLASS_H4_LABEL);
+        printed_size_label.add_css_class ("h4");
 
-        standard_size_radio = new Gtk.RadioButton.with_mnemonic (null, _("Use a _standard size:"));
+        standard_size_radio = new Gtk.CheckButton.with_mnemonic (_("Use a _standard size:"));
         standard_size_radio.margin_start = 12;
 
-        custom_size_radio = new Gtk.RadioButton.with_mnemonic_from_widget (standard_size_radio, _("Use a c_ustom size:"));
+        custom_size_radio = new Gtk.CheckButton.with_mnemonic (_("Use a c_ustom size:"));
+        custom_size_radio.group = standard_size_radio;
         custom_size_radio.margin_start = 12;
 
-        image_per_page_radio = new Gtk.RadioButton.with_mnemonic_from_widget (standard_size_radio, _("_Autosize:"));
+        image_per_page_radio = new Gtk.CheckButton.with_mnemonic (_("_Autosize:"));
+        image_per_page_radio.group = standard_size_radio;
         image_per_page_radio.margin_start = 12;
 
         var image_per_page_combo_store = new Gtk.ListStore (2, typeof (string), typeof (string));
@@ -98,16 +100,16 @@ public class CustomPrintTab : Gtk.Fixed {
 
         var custom_grid = new Gtk.Grid ();
         custom_grid.column_spacing = 3;
-        custom_grid.add (custom_width_entry);
-        custom_grid.add (mult_label);
-        custom_grid.add (custom_height_entry);
-        custom_grid.add (units_combo);
+        grid_add (custom_grid, custom_width_entry);
+        grid_add (custom_grid, mult_label);
+        grid_add (custom_grid, custom_height_entry);
+        grid_add (custom_grid, units_combo);
 
         aspect_ratio_check = new Gtk.CheckButton.with_mnemonic (_("_Match photo aspect ratio"));
 
         var titles_label = new Gtk.Label (_("Titles"));
         titles_label.xalign = 0;
-        titles_label.get_style_context ().add_class (Granite.STYLE_CLASS_H4_LABEL);
+        titles_label.add_css_class ("h4");
 
         title_print_check = new Gtk.CheckButton.with_mnemonic (_("Print image _title"));
         title_print_check.margin_start = 12;
@@ -117,7 +119,7 @@ public class CustomPrintTab : Gtk.Fixed {
 
         var resolution_label = new Gtk.Label (_("Pixel Resolution"));
         resolution_label.xalign = 0;
-        resolution_label.get_style_context ().add_class (Granite.STYLE_CLASS_H4_LABEL);
+        resolution_label.add_css_class ("h4");
 
         ppi_entry = new Gtk.SpinButton.with_range (PrintSettings.MIN_CONTENT_PPI, PrintSettings.MAX_CONTENT_PPI, 100);
         ppi_entry.hexpand = true;
@@ -134,7 +136,7 @@ public class CustomPrintTab : Gtk.Fixed {
         var grid = new Gtk.Grid ();
         grid.column_spacing = 12;
         grid.row_spacing = 12;
-        grid.margin = 12;
+        grid.margin_top = grid.margin_bottom = grid.margin_start = grid.margin_end = 12;
         grid.attach (printed_size_label, 0, 0, 3, 1);
         grid.attach (standard_size_radio, 0, 1);
         grid.attach (standard_sizes_combo, 1, 1, 2, 1);
@@ -151,24 +153,27 @@ public class CustomPrintTab : Gtk.Fixed {
         grid.attach (ppi_entry, 1, 8);
         grid.attach (unit_label, 2, 8);
 
-        add (grid);
+        put (grid, 0, 0);
 
-        standard_size_radio.clicked.connect (on_radio_group_click);
-        custom_size_radio.clicked.connect (on_radio_group_click);
-        image_per_page_radio.clicked.connect (on_radio_group_click);
+        standard_size_radio.toggled.connect (on_radio_group_click);
+        custom_size_radio.toggled.connect (on_radio_group_click);
+        image_per_page_radio.toggled.connect (on_radio_group_click);
         custom_width_entry.insert_text.connect (on_entry_insert_text);
-        custom_width_entry.focus_out_event.connect (on_width_entry_focus_out);
+        var width_focus = new Gtk.EventControllerFocus ();
+        width_focus.leave.connect (() => on_width_entry_focus_out ());
+        custom_width_entry.add_controller (width_focus);
         custom_height_entry.insert_text.connect (on_entry_insert_text);
-        custom_height_entry.focus_out_event.connect (on_height_entry_focus_out);
+        var height_focus = new Gtk.EventControllerFocus ();
+        height_focus.leave.connect (() => on_height_entry_focus_out ());
+        custom_height_entry.add_controller (height_focus);
         units_combo.changed.connect (on_units_combo_changed);
         ppi_entry.insert_text.connect (on_ppi_entry_insert_text);
 
         sync_state_from_job (source_job);
 
-        show_all ();
 
         /* connect this signal after state is sync'd */
-        aspect_ratio_check.clicked.connect (on_aspect_ratio_check_clicked);
+        aspect_ratio_check.toggled.connect (on_aspect_ratio_check_clicked);
     }
 
     private void on_aspect_ratio_check_clicked () {
@@ -180,10 +185,10 @@ public class CustomPrintTab : Gtk.Fixed {
         }
     }
 
-    private bool on_width_entry_focus_out (Gdk.EventFocus event) {
+    private void on_width_entry_focus_out () {
         if (custom_width_entry.get_text () == (format_measurement_as (local_content_width,
                                               get_user_unit_choice ())))
-            return false;
+            return;
 
         Measurement new_width = get_width_entry_value ();
         Measurement min_width = source_job.get_local_settings ().get_minimum_content_dimension ();
@@ -191,7 +196,7 @@ public class CustomPrintTab : Gtk.Fixed {
 
         if (new_width.is_less_than (min_width) || new_width.is_greater_than (max_width)) {
             custom_width_entry.set_text (format_measurement (local_content_width));
-            return false;
+            return;
         }
 
         if (is_match_aspect_ratio_enabled ()) {
@@ -204,7 +209,6 @@ public class CustomPrintTab : Gtk.Fixed {
 
         local_content_width = new_width;
         custom_width_entry.set_text (format_measurement (new_width));
-        return false;
     }
 
     private string format_measurement (Measurement measurement) {
@@ -243,10 +247,10 @@ public class CustomPrintTab : Gtk.Fixed {
         is_text_insertion_in_progress = false;
     }
 
-    private bool on_height_entry_focus_out (Gdk.EventFocus event) {
+    private void on_height_entry_focus_out () {
         if (custom_height_entry.get_text () == (format_measurement_as (local_content_height,
                                                get_user_unit_choice ())))
-            return false;
+            return;
 
         Measurement new_height = get_height_entry_value ();
         Measurement min_height = source_job.get_local_settings ().get_minimum_content_dimension ();
@@ -254,7 +258,7 @@ public class CustomPrintTab : Gtk.Fixed {
 
         if (new_height.is_less_than (min_height) || new_height.is_greater_than (max_height)) {
             custom_height_entry.set_text (format_measurement (local_content_height));
-            return false;
+            return;
         }
 
         if (is_match_aspect_ratio_enabled ()) {
@@ -267,7 +271,6 @@ public class CustomPrintTab : Gtk.Fixed {
 
         local_content_height = new_height;
         custom_height_entry.set_text (format_measurement (new_height));
-        return false;
     }
 
     private MeasurementUnit get_user_unit_choice () {
@@ -350,8 +353,11 @@ public class CustomPrintTab : Gtk.Fixed {
         set_print_titles_font (job.get_local_settings ().get_print_titles_font ());
     }
 
-    private void on_radio_group_click (Gtk.Button b) {
-        Gtk.RadioButton sender = (Gtk.RadioButton) b;
+    private void on_radio_group_click (Gtk.CheckButton sender) {
+        // the button being switched off reports too
+        if (!sender.active) {
+            return;
+        }
 
         if (sender == standard_size_radio) {
             set_content_layout_control_state (ContentLayout.STANDARD_SIZE);
@@ -434,11 +440,11 @@ public class CustomPrintTab : Gtk.Fixed {
     }
 
     private ContentLayout get_content_layout () {
-        if (standard_size_radio.get_active ())
+        if (standard_size_radio.active)
             return ContentLayout.STANDARD_SIZE;
-        if (custom_size_radio.get_active ())
+        if (custom_size_radio.active)
             return ContentLayout.CUSTOM_SIZE;
-        if (image_per_page_radio.get_active ())
+        if (image_per_page_radio.active)
             return ContentLayout.IMAGE_PER_PAGE;
 
         error ("inconsistent content layout radio button group state");

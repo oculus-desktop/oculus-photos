@@ -31,9 +31,8 @@ public class SearchRowFlagged : SearchRow {
         flagged_state.set_active (0);
         flagged_state.changed.connect (on_changed);
 
-        add (new Gtk.Label (_("is")));
-        add (flagged_state);
-        show_all ();
+        grid_add (this, new Gtk.Label (_("is")));
+        grid_add (this, flagged_state);
     }
 
     ~SearchRowFlagged () {

@@ -41,9 +41,8 @@ public class SearchRowText : SearchRow {
         entry.set_activates_default (true);
         entry.changed.connect (on_changed);
 
-        add (text_context);
-        add (entry);
-        show_all ();
+        grid_add (this, text_context);
+        grid_add (this, entry);
     }
 
     ~SearchRowText () {

@@ -61,16 +61,15 @@ public class SearchRowContainer : Object {
         remove_button.halign = Gtk.Align.END;
         remove_button.hexpand = true;
         remove_button.tooltip_text = _("Remove rule");
-        remove_button.button_press_event.connect (on_removed);
+        remove_button.clicked.connect (on_removed);
 
         align = new Gtk.Grid ();
 
         grid = new Gtk.Grid ();
         grid.column_spacing = 6;
-        grid.add (type_combo);
-        grid.add (align);
-        grid.add (remove_button);
-        grid.show_all ();
+        grid_add (grid, type_combo);
+        grid_add (grid, align);
+        grid_add (grid, remove_button);
     }
 
     private void on_type_changed () {
@@ -117,16 +116,15 @@ public class SearchRowContainer : Object {
             break;
         }
 
-        align.add (my_row);
+        grid_add (align, my_row);
     }
 
     public SearchCondition.SearchType get_search_type () {
         return search_types[type_combo.get_active ()];
     }
 
-    private bool on_removed (ButtonEvent event) {
+    private void on_removed () {
         remove (this);
-        return false;
     }
 
     public void allow_removal (bool allow) {

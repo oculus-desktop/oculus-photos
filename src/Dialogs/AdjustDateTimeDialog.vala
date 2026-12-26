@@ -33,8 +33,8 @@ public class AdjustDateTimeDialog : Granite.Dialog {
     private Gtk.SpinButton minute;
     private Gtk.SpinButton second;
     private Gtk.ComboBoxText system;
-    private Gtk.RadioButton relativity_radio_button;
-    private Gtk.RadioButton batch_radio_button;
+    private Gtk.CheckButton relativity_radio_button;
+    private Gtk.CheckButton batch_radio_button;
     private Gtk.CheckButton modify_originals_check_button;
     private Gtk.Label notification;
     private GLib.Settings ui_settings;
@@ -71,7 +71,8 @@ public class AdjustDateTimeDialog : Granite.Dialog {
 
         calendar = new Gtk.Calendar ();
         calendar.day_selected.connect (on_time_changed);
-        calendar.month_changed.connect (on_time_changed);
+        calendar.next_month.connect (on_time_changed);
+        calendar.prev_month.connect (on_time_changed);
         calendar.next_year.connect (on_time_changed);
         calendar.prev_year.connect (on_time_changed);
 
@@ -97,13 +98,13 @@ public class AdjustDateTimeDialog : Granite.Dialog {
         system.append_text (_ ("24 Hr"));
         system.changed.connect (on_time_system_changed);
 
-        relativity_radio_button = new Gtk.RadioButton.with_mnemonic (null,
+        relativity_radio_button = new Gtk.CheckButton.with_mnemonic (
                 _ ("_Shift photos/videos by the same amount"));
         relativity_radio_button.set_active (ui_settings.get_boolean ("keep-relativity"));
         relativity_radio_button.sensitive = display_options && photo_count > 1;
 
-        batch_radio_button = new Gtk.RadioButton.with_mnemonic (relativity_radio_button.get_group (),
-                _ ("Set _all photos/videos to this time"));
+        batch_radio_button = new Gtk.CheckButton.with_mnemonic (_ ("Set _all photos/videos to this time"));
+        batch_radio_button.group = relativity_radio_button;
         batch_radio_button.set_active (!ui_settings.get_boolean ("keep-relativity"));
         batch_radio_button.sensitive = display_options && photo_count > 1;
         batch_radio_button.toggled.connect (on_time_changed);
@@ -133,24 +134,25 @@ public class AdjustDateTimeDialog : Granite.Dialog {
         original_time_label = new Gtk.Label (null);
 
         notification = new Gtk.Label ("");
-        notification.set_line_wrap (true);
+        notification.wrap = true;
         notification.set_justify (Gtk.Justification.CENTER);
         notification.set_size_request (-1, -1);
-        notification.set_padding (12, 6);
+        notification.margin_start = notification.margin_end = 12;
+        notification.margin_top = notification.margin_bottom = 6;
 
         var clock_grid = new Gtk.Grid ();
         clock_grid.column_spacing = 3;
-        clock_grid.add (hour);
-        clock_grid.add (new Gtk.Label (":")); // internationalize?
-        clock_grid.add (minute);
-        clock_grid.add (new Gtk.Label (":"));
-        clock_grid.add (second);
-        clock_grid.add (system);
+        grid_add (clock_grid, hour);
+        grid_add (clock_grid, new Gtk.Label (":")); // internationalize?
+        grid_add (clock_grid, minute);
+        grid_add (clock_grid, new Gtk.Label (":"));
+        grid_add (clock_grid, second);
+        grid_add (clock_grid, system);
 
         var grid = new Gtk.Grid ();
         grid.column_spacing = 12;
         grid.row_spacing = 12;
-        grid.margin = 6;
+        grid.margin_top = grid.margin_bottom = grid.margin_start = grid.margin_end = 6;
         grid.attach (image, 0, 0);
         grid.attach (original_time_label, 0, 1);
         grid.attach (calendar, 1, 0);
@@ -163,7 +165,7 @@ public class AdjustDateTimeDialog : Granite.Dialog {
             grid.attach (modify_originals_check_button, 1, 4);
         }
 
-        get_content_area ().add (grid);
+        get_content_area ().append (grid);
 
         original_time = source.get_exposure_time ();
 
@@ -177,8 +179,7 @@ public class AdjustDateTimeDialog : Granite.Dialog {
     }
 
     private void set_time (DateTime time) {
-        calendar.select_month (time.get_month (), time.get_year ());
-        calendar.select_day (time.get_day_of_month ());
+        calendar.select_day (time);
 
         if (ui_settings.get_boolean ("use-24-hour-time")) {
             hour.set_value (time.get_hour ());
@@ -214,28 +215,26 @@ public class AdjustDateTimeDialog : Granite.Dialog {
         hour = (hour == 12 && system.get_active () != TimeSystem.24HR) ? 0 : hour;
         hour += ((system.get_active () == TimeSystem.PM) ? 12 : 0);
 
-        uint year, month, day;
-        calendar.get_date (out year, out month, out day);
+        var day = calendar.get_date ();
         var date_time = new DateTime.local (
-            (int) year, (int) month, (int) day, hour, (int) minute.get_value (), second.get_value ()
+            day.get_year (), day.get_month (), day.get_day_of_month (), hour, (int) minute.get_value (), second.get_value ()
         );
         return date_time.to_unix ();
     }
 
     public bool execute (out int64 time_shift, out bool keep_relativity,
                          out bool modify_originals) {
-        show_all ();
 
         bool response = false;
 
-        if (run () == Gtk.ResponseType.OK) {
+        if (run_dialog (this) == Gtk.ResponseType.OK) {
             if (no_original_time) {
                 time_shift = get_time ();
             } else {
                 time_shift = get_time () - original_time;
             }
 
-            keep_relativity = relativity_radio_button.get_active ();
+            keep_relativity = relativity_radio_button.active;
 
             if (relativity_radio_button.sensitive)
                 ui_settings.set_boolean ("keep-relativity", keep_relativity);
@@ -270,7 +269,7 @@ public class AdjustDateTimeDialog : Granite.Dialog {
 
         previous_time_system = (TimeSystem) system.get_active ();
 
-        if (time_shift == 0 || no_original_time || (batch_radio_button.get_active () &&
+        if (time_shift == 0 || no_original_time || (batch_radio_button.active &&
                 batch_radio_button.sensitive)) {
             notification.hide ();
         } else {

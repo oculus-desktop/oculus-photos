@@ -75,9 +75,10 @@ public interface Sidebar.DestroyableEntry : Sidebar.Entry {
 public interface Sidebar.InternalDropTargetEntry : Sidebar.Entry {
     // Returns true if drop was successful
     public abstract bool internal_drop_received (Gee.List<MediaSource> sources);
-    public abstract bool internal_drop_received_arbitrary (Gtk.SelectionData data);
+    public abstract bool internal_drop_received_arbitrary (Sidebar.TagDrag data);
 }
 
 public interface Sidebar.InternalDragSourceEntry : Sidebar.Entry {
-    public abstract void prepare_selection_data (Gtk.SelectionData data);
+    // Null if the entry cannot be dragged
+    public abstract Gdk.ContentProvider? prepare_drag_content ();
 }

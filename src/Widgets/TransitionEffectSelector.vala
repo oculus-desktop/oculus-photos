@@ -18,7 +18,7 @@
  * Authored by: David Hewitt <davidmhewitt@gmail.com>
  */
 
-public class TransitionEffectSelector : Gtk.ToolItem {
+public class TransitionEffectSelector : Gtk.Box {
     private Gtk.ListBox effect_list_box;
     private GLib.Settings slideshow_settings;
     private TransitionEffectsManager effect_manager;
@@ -54,18 +54,18 @@ public class TransitionEffectSelector : Gtk.ToolItem {
         effect_label.hexpand = true;
         effect_label.xalign = 0;
 
-        var button_grid = new Gtk.Grid ();
-        button_grid.column_spacing = 6;
+        var button_grid = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 6);
         button_grid.valign = Gtk.Align.CENTER;
-        button_grid.add (effect_label);
-        button_grid.add (icon_image ("pan-down-symbolic", Gtk.IconSize.NORMAL));
+        button_grid.append (effect_label);
+        button_grid.append (icon_image ("pan-down-symbolic", Gtk.IconSize.NORMAL));
 
         var button = new Gtk.ToggleButton ();
         button.width_request = 175;
         button.tooltip_text = _("Transition Effect");
-        button.add (button_grid);
+        button.child = button_grid;
 
-        var popover = new Gtk.Popover (button);
+        var popover = new Gtk.Popover ();
+        popover.set_parent (button);
 
         effect_list_box = new Gtk.ListBox ();
         effect_list_box.bind_model (effect_list_store, (item) => {
@@ -79,14 +79,15 @@ public class TransitionEffectSelector : Gtk.ToolItem {
                 slideshow_settings.set_string ("transition-effect-id", item.id);
             }
 
-            popover.hide ();
+            popover.popdown ();
         });
 
-        var layout_scrolled = new Gtk.ScrolledWindow (null, null);
+        var layout_scrolled = new Gtk.ScrolledWindow ();
         layout_scrolled.hscrollbar_policy = Gtk.PolicyType.NEVER;
-        layout_scrolled.expand = true;
+        layout_scrolled.hexpand = true;
+        layout_scrolled.vexpand = true;
         layout_scrolled.margin_top = layout_scrolled.margin_bottom = 3;
-        layout_scrolled.add (effect_list_box);
+        layout_scrolled.child = effect_list_box;
 
         popover.height_request = 300;
         popover.width_request = 200;
@@ -96,19 +97,18 @@ public class TransitionEffectSelector : Gtk.ToolItem {
         });
 
         popover.position = Gtk.PositionType.TOP;
-        popover.add (layout_scrolled);
+        popover.child = layout_scrolled;
 
         button.toggled.connect (() => {
             if (button.active) {
-                popover.relative_to = button;
-                popover.show_all ();
+                popover.popup ();
                 AppWindow.get_fullscreen ().auto_dismiss_toolbar = false;
             } else {
-                popover.hide ();
+                popover.popdown ();
             }
         });
 
-        add (button);
+        append (button);
     }
 
     private class ListStoreItem : Object {
@@ -125,8 +125,8 @@ public class TransitionEffectSelector : Gtk.ToolItem {
         public LayoutRow (string name) {
             var label = new Gtk.Label (name);
             label.xalign = 0;
-            add (label);
-            get_style_context ().add_class (Gtk.STYLE_CLASS_MENUITEM);
+            child = label;
+            add_css_class ("menuitem");
         }
     }
 }

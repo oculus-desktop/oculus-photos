@@ -64,7 +64,7 @@ public class Library.TrashSidebarEntry : Sidebar.SimplePageEntry, Sidebar.Intern
         return true;
     }
 
-    public bool internal_drop_received_arbitrary (Gtk.SelectionData data) {
+    public bool internal_drop_received_arbitrary (Sidebar.TagDrag data) {
         return false;
     }
 

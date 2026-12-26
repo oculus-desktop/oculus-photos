@@ -65,7 +65,6 @@ public class SavedSearchPage : CollectionPage {
             page_sidebar_menu.add (rename_menu_item);
             page_sidebar_menu.add (edit_menu_item);
             page_sidebar_menu.add (delete_menu_item);
-            page_sidebar_menu.show_all ();
         }
 
         return page_sidebar_menu;

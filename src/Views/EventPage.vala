@@ -63,7 +63,6 @@ public class EventPage : CollectionPage {
             rename_menu_item.activate.connect (() => rename_action.activate ());
 
             page_sidebar_menu.add (rename_menu_item);
-            page_sidebar_menu.show_all ();
         }
 
         return page_sidebar_menu;
@@ -128,13 +127,13 @@ public class EventPage : CollectionPage {
         // Back Button
         var back_button = new Gtk.Button ();
         back_button.clicked.connect (back_to_master_clicked);
-        back_button.get_style_context ().add_class ("back-button");
+        back_button.add_css_class ("back-button");
         back_button.can_focus = false;
         back_button.valign = Gtk.Align.CENTER;
         back_button.vexpand = false;
         back_button.visible = false;
         back_button.label = _("All Events");
-        header_box.pack_start (back_button);
+        header_box.append (back_button);
 
         return header_box;
     }

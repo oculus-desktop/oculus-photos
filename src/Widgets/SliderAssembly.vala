@@ -20,9 +20,8 @@
 
 public class SliderAssembly : Gtk.Grid {
     private Gtk.Scale slider;
-    private Gtk.EventBox decrease_box;
-    private Gtk.EventBox increase_box;
-    private Gtk.EventBox active_box;
+    private Gtk.Widget increase_box;
+    private Gtk.Widget active_box;
     private uint click_id = 0;
     private uint initial_wait_id = 0;
 
@@ -51,27 +50,15 @@ public class SliderAssembly : Gtk.Grid {
         margin_top = 5;
         margin_bottom = 5;
 
-        var decrease = icon_image (Resources.ICON_ZOOM_OUT, Gtk.IconSize.NORMAL) {
-            tooltip_markup = Granite.markup_accel_tooltip ({"<Control>minus"}, _("Zoom Out"))
-        };
-        decrease_box = new Gtk.EventBox ();
-        decrease_box.above_child = true;
-        decrease_box.visible_window = false;
-        decrease_box.add (decrease);
-        decrease_box.button_press_event.connect (on_button_pressed);
-        decrease_box.button_release_event.connect (on_button_released);
-        decrease_box.leave_notify_event.connect (() => {
-            clear_timeouts ();
-
-            return false;
-        });
-
-        add (decrease_box);
+        var decrease = icon_image (Resources.ICON_ZOOM_OUT, Gtk.IconSize.NORMAL);
+        decrease.tooltip_markup = Granite.markup_accel_tooltip ({"<Control>minus"}, _("Zoom Out"));
+        repeat_while_pressed (decrease);
+        attach (decrease, 0, 0);
 
         // Cannot use Granite.markup_accel_tooltip here since "<Control>Scroll" is not parsable by Gtk.accelerator_parse ()
         var primary_tooltip_text = _("Adjust Zoom");
         var secondary_tooltip_text = _("%s + Scroll").printf (Granite.accel_to_string ("<Control>"));
-        slider = new Gtk.Scale (Gtk.Orientation.HORIZONTAL, null) {
+        slider = new Gtk.Scale (Gtk.Orientation.HORIZONTAL, new Gtk.Adjustment (0, 0, 1, 0.1, 0.1, 0)) {
             draw_value = false,
             tooltip_markup = "%s\n%s".printf (
                 primary_tooltip_text,
@@ -81,24 +68,37 @@ public class SliderAssembly : Gtk.Grid {
         slider.value_changed.connect (on_slider_value_changed);
         slider.set_size_request (150, -1);
 
-        add (slider);
+        attach (slider, 1, 0);
 
-        var increase = icon_image (Resources.ICON_ZOOM_IN, Gtk.IconSize.NORMAL) {
-            tooltip_markup = Granite.markup_accel_tooltip ({"<Control>plus"}, _("Zoom In"))
-        };
-        increase_box = new Gtk.EventBox ();
-        increase_box.above_child = true;
-        increase_box.visible_window = false;
-        increase_box.add (increase);
-        increase_box.button_press_event.connect (on_button_pressed);
-        increase_box.button_release_event.connect (on_button_released);
-        increase_box.leave_notify_event.connect (() => {
+        var increase = icon_image (Resources.ICON_ZOOM_IN, Gtk.IconSize.NORMAL);
+        increase.tooltip_markup = Granite.markup_accel_tooltip ({"<Control>plus"}, _("Zoom In"));
+        increase_box = increase;
+        repeat_while_pressed (increase);
+        attach (increase, 2, 0);
+    }
+
+    // Steps at once, and again and again while the button is held
+    private void repeat_while_pressed (Gtk.Widget widget) {
+        var click = new Gtk.GestureClick ();
+        click.pressed.connect (() => {
+            click.set_state (Gtk.EventSequenceState.CLAIMED);
             clear_timeouts ();
 
-            return false;
-        });
+            active_box = widget;
+            initial_wait_id = Timeout.add (200, () => {
+                click_id = Timeout.add (20, step_callback);
+                initial_wait_id = 0;
+                return false;
+            });
 
-        add (increase_box);
+            step_callback ();
+        });
+        click.released.connect (() => clear_timeouts ());
+        widget.add_controller (click);
+
+        var motion = new Gtk.EventControllerMotion ();
+        motion.leave.connect (() => clear_timeouts ());
+        widget.add_controller (motion);
     }
 
     public SliderAssembly (double min, double max, double step, double initial_val) {
@@ -141,27 +141,6 @@ public class SliderAssembly : Gtk.Grid {
         }
 
         slider.set_value (new_value);
-    }
-
-    private bool on_button_pressed (Gtk.Widget sender, ButtonEvent event) {
-        clear_timeouts ();
-
-        active_box = (Gtk.EventBox)sender;
-        initial_wait_id = Timeout.add (200, () => {
-            click_id = Timeout.add (20, step_callback);
-            initial_wait_id = 0;
-            return false;
-        });
-
-        step_callback ();
-
-        return true;
-    }
-
-    private bool on_button_released (Gtk.Widget sender, ButtonEvent event) {
-        clear_timeouts ();
-
-        return true;
     }
 
     private void clear_timeouts () {

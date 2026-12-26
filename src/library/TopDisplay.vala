@@ -17,7 +17,10 @@
 * Boston, MA 02110-1301 USA
 */
 
-public class TopDisplay : Gtk.Stack {
+public class TopDisplay : Gtk.Box {
+    private Gtk.Stack stack = new Gtk.Stack () {
+        transition_type = Gtk.StackTransitionType.CROSSFADE
+    };
     private Gtk.Label title_label;
     private Gtk.Label background_progress_label;
     private Gtk.ProgressBar background_progress_bar;
@@ -29,9 +32,9 @@ public class TopDisplay : Gtk.Stack {
     private bool show_progress {
         set {
             if (value) {
-                visible_child_name = "progress";
+                stack.visible_child_name = "progress";
             } else {
-                visible_child = title_label;
+                stack.visible_child = title_label;
             }
         }
     }
@@ -42,16 +45,13 @@ public class TopDisplay : Gtk.Stack {
         }
     }
 
-    public TopDisplay () {
-        Object (transition_type: Gtk.StackTransitionType.CROSSFADE);
-    }
 
     construct {
         hexpand = false;
 
         title_label = new Gtk.Label (_("Photos"));
         title_label.set_ellipsize (Pango.EllipsizeMode.MIDDLE);
-        title_label.get_style_context ().add_class (Gtk.STYLE_CLASS_TITLE);
+        title_label.add_css_class ("title");
 
         background_progress_label = new Gtk.Label (null);
         background_progress_label.hexpand = true;
@@ -59,15 +59,14 @@ public class TopDisplay : Gtk.Stack {
         background_progress_bar = new Gtk.ProgressBar ();
         background_progress_bar.hexpand = true;
 
-        var progress_grid = new Gtk.Grid ();
-        progress_grid.orientation = Gtk.Orientation.VERTICAL;
-        progress_grid.row_spacing = 6;
+        var progress_grid = new Gtk.Box (Gtk.Orientation.VERTICAL, 6);
         progress_grid.width_request = 200;
-        progress_grid.add (background_progress_label);
-        progress_grid.add (background_progress_bar);
+        progress_grid.append (background_progress_label);
+        progress_grid.append (background_progress_bar);
 
-        add (title_label);
-        add_named (progress_grid, "progress");
+        stack.add_child (title_label);
+        stack.add_named (progress_grid, "progress");
+        append (stack);
     }
 
     public void start_pulse_background_progress_bar (string label, int priority) {

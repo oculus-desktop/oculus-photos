@@ -84,6 +84,8 @@ public class CheckerboardLayout : Gtk.DrawingArea {
 
         // CheckerboardItems offer tooltips
         has_tooltip = true;
+
+        notify["has-focus"].connect (on_focus_changed);
     }
 
     ~CheckerboardLayout () {
@@ -106,9 +108,6 @@ public class CheckerboardLayout : Gtk.DrawingArea {
 
         if (vadjustment != null)
             vadjustment.value_changed.disconnect (on_viewport_shifted);
-
-        if (parent != null)
-            parent.size_allocate.disconnect (on_viewport_resized);
     }
 
     public void set_adjustments (Gtk.Adjustment hadjustment, Gtk.Adjustment vadjustment) {
@@ -119,8 +118,9 @@ public class CheckerboardLayout : Gtk.DrawingArea {
         hadjustment.value_changed.connect (on_viewport_shifted);
         vadjustment.value_changed.connect (on_viewport_shifted);
 
-        // monitor parent's size changes for a similar reason
-        parent.size_allocate.connect (on_viewport_resized);
+        // monitor the viewport's size changes for a similar reason
+        hadjustment.changed.connect (on_viewport_changed);
+        vadjustment.changed.connect (on_viewport_changed);
     }
 
     // This method allows for some optimizations to occur in reflow () by using the known max.
@@ -135,6 +135,25 @@ public class CheckerboardLayout : Gtk.DrawingArea {
 
     public void set_name (string name) {
         page_name = name;
+    }
+
+    private bool resize_pending = false;
+
+    // The viewport reports its size while it is being allocated, when nothing may ask for another size
+    private void on_viewport_changed () {
+        if (resize_pending) {
+            return;
+        }
+
+        resize_pending = true;
+        Idle.add (() => {
+            resize_pending = false;
+            if (parent != null) {
+                on_viewport_resized ();
+            }
+
+            return Source.REMOVE;
+        }, Priority.HIGH_IDLE);
     }
 
     private void on_viewport_resized () {
@@ -170,6 +189,7 @@ public class CheckerboardLayout : Gtk.DrawingArea {
     private void on_viewport_shifted () {
         update_visible_page ();
         need_exposure ("on_viewport_shift");
+        queue_draw ();
 
         clear_anchor ();
     }
@@ -547,12 +567,9 @@ public class CheckerboardLayout : Gtk.DrawingArea {
         Gdk.Rectangle old_selection_band = selection_band;
         selection_band = Box.from_points (drag_origin, drag_endpoint).get_rectangle ();
 
-        // force repaint of the union of the old and new, which covers the band reducing in size
-        if (get_window () != null) {
-            Gdk.Rectangle union;
-            selection_band.union (old_selection_band, out union);
-
-            get_window ().invalidate_rect (union, false);
+        if (selection_band.x != old_selection_band.x || selection_band.y != old_selection_band.y
+            || selection_band.width != old_selection_band.width || selection_band.height != old_selection_band.height) {
+            queue_draw ();
         }
     }
 
@@ -997,17 +1014,29 @@ public class CheckerboardLayout : Gtk.DrawingArea {
             debug ("items_dirty %s (%s): Queuing draw of dirty area %s on visible_page %s",
                    page_name, reason, rectangle_to_string (dirty), rectangle_to_string (visible_page));
 #endif
-            queue_draw_area (dirty.x, dirty.y, dirty.width, dirty.height);
+            queue_draw ();
         }
     }
 
-    public override void size_allocate (Gtk.Allocation allocation) {
-        base.size_allocate (allocation);
+    public override void size_allocate (int width, int height, int baseline) {
+        base.size_allocate (width, height, baseline);
 
         viewport_resized ();
     }
 
-    public override bool draw (Cairo.Context ctx) {
+    // Draws only what the viewport shows, however tall the layout is
+    public override void snapshot (Gtk.Snapshot snapshot) {
+        Gdk.Rectangle area = { 0, 0, get_width (), get_height () };
+        if (vadjustment != null && visible_page.width > 0 && visible_page.height > 0) {
+            area = visible_page;
+        }
+
+        Graphene.Rect bounds = {};
+        bounds.init (area.x, area.y, area.width, area.height);
+        draw_contents (snapshot.append_cairo (bounds));
+    }
+
+    private void draw_contents (Cairo.Context ctx) {
         // Note: It's possible for draw to be called when in_view is false; this happens
         // when pages are switched prior to switched_to () being called, and some of the other
         // controls allow for events to be processed while they are orienting themselves.  Since
@@ -1030,8 +1059,8 @@ public class CheckerboardLayout : Gtk.DrawingArea {
             style_context.render_background (ctx, visible_page.x, visible_page.y, visible_page.width, visible_page.height);
 
             style_context.save ();
-            style_context.add_class (Granite.STYLE_CLASS_CARD);
-            style_context.add_class (Granite.STYLE_CLASS_CHECKERBOARD);
+            style_context.add_class ("card");
+            style_context.add_class ("checkerboard");
             foreach (CheckerboardItem item in intersection (visible_page)) {
                 item.paint (ctx, style_context);
             }
@@ -1052,16 +1081,13 @@ public class CheckerboardLayout : Gtk.DrawingArea {
             int y = allocation.height - text_height;
             y = (y > 0) ? y / 2 : 0;
 
+            Gdk.cairo_set_source_rgba (ctx, get_color ());
             ctx.move_to (x, y);
             Pango.cairo_show_layout (ctx, pango_layout);
         }
 
-        bool result = (base.draw != null) ? base.draw (ctx) : true;
-
         // draw the selection band last, so it appears floating over everything else
         draw_selection_band (ctx);
-
-        return result;
     }
 
     private void draw_selection_band (Cairo.Context ctx) {
@@ -1080,15 +1106,12 @@ public class CheckerboardLayout : Gtk.DrawingArea {
 
         visible_page.intersect (selection_band, out visible_band);
 
-        // Construct a stylecontext that matches Gtk.IconView rubberband
-        var label_widget_path = new Gtk.WidgetPath ();
-        label_widget_path.append_type (typeof (Gtk.IconView));
-        label_widget_path.iter_set_object_name (-1, "rubberband");
-        var rubberband_context = new Gtk.StyleContext ();
-        rubberband_context.set_path (label_widget_path);
-
-        rubberband_context.render_background (ctx, visible_band.x, visible_band.y, visible_band.width, visible_band.height);
-        rubberband_context.render_frame (ctx, visible_band.x, visible_band.y, visible_band.width, visible_band.height);
+        unowned Gtk.StyleContext band = get_style_context ();
+        band.save ();
+        band.add_class ("checkerboard-band");
+        band.render_background (ctx, visible_band.x, visible_band.y, visible_band.width, visible_band.height);
+        band.render_frame (ctx, visible_band.x, visible_band.y, visible_band.width, visible_band.height);
+        band.restore ();
         ctx.restore ();
     }
 
@@ -1098,15 +1121,7 @@ public class CheckerboardLayout : Gtk.DrawingArea {
         return (item != null) ? item.query_tooltip (x, y, tooltip) : false;
     }
 
-    public override bool focus_in_event (Gdk.EventFocus event) {
-        items_dirty ("focus_in_event", view.get_selected ());
-
-        return base.focus_in_event (event);
-    }
-
-    public override bool focus_out_event (Gdk.EventFocus event) {
-        items_dirty ("focus_out_event", view.get_selected ());
-
-        return base.focus_out_event (event);
+    private void on_focus_changed () {
+        items_dirty ("focus_changed", view.get_selected ());
     }
 }

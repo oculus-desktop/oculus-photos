@@ -125,7 +125,7 @@ public abstract class MediaPage : CheckerboardPage {
             sort_photos_menu.add (new SeparatorMenuItem ());
             sort_photos_menu.add (ascending_photos_menu_item);
             sort_photos_menu.add (descending_photos_menu_item);
-            sort_photos_menu_item.set_submenu (sort_photos_menu);
+            sort_photos_menu_item.submenu = sort_photos_menu;
 
             var sort_menu_item = new MenuItem.with_mnemonic (_("Sort _Events"));
 
@@ -150,7 +150,7 @@ public abstract class MediaPage : CheckerboardPage {
             var sort_menu = new Menu ();
             sort_menu.add (ascending_menu_item);
             sort_menu.add (descending_menu_item);
-            sort_menu_item.set_submenu (sort_menu);
+            sort_menu_item.submenu = sort_menu;
 
             var fullscreen_menu_item = new MenuItem.with_mnemonic (_("Fulls_creen"));
 
@@ -175,7 +175,6 @@ public abstract class MediaPage : CheckerboardPage {
             page_context_menu.add (fullscreen_menu_item);
             page_context_menu.add (new SeparatorMenuItem ());
             page_context_menu.add (select_menu_item);
-            page_context_menu.show_all ();
         }
 
         return page_context_menu;
@@ -518,7 +517,7 @@ public abstract class MediaPage : CheckerboardPage {
 
         ToggleAction? action = get_action ("ViewTags") as ToggleAction;
         if (action != null)
-            action.set_active (display);
+            action.active = display;
     }
 
     private void on_new_event () {
@@ -569,7 +568,7 @@ public abstract class MediaPage : CheckerboardPage {
     }
 
     protected virtual void on_display_titles (Action action) {
-        bool display = ((ToggleAction) action).get_active ();
+        bool display = ((ToggleAction) action).active;
 
         set_display_titles (display);
 
@@ -577,7 +576,7 @@ public abstract class MediaPage : CheckerboardPage {
     }
 
     protected virtual void on_display_comments (Action action) {
-        bool display = ((ToggleAction) action).get_active ();
+        bool display = ((ToggleAction) action).active;
 
         set_display_comments (display);
 
@@ -585,7 +584,7 @@ public abstract class MediaPage : CheckerboardPage {
     }
 
     protected virtual void on_display_tags (Action action) {
-        bool display = ((ToggleAction) action).get_active ();
+        bool display = ((ToggleAction) action).active;
 
         set_display_tags (display);
 
@@ -653,7 +652,7 @@ public abstract class MediaPage : CheckerboardPage {
 
         ToggleAction? action = get_action ("ViewTitle") as ToggleAction;
         if (action != null)
-            action.set_active (display);
+            action.active = display;
     }
 
     protected override void set_display_comments (bool display) {
@@ -661,7 +660,7 @@ public abstract class MediaPage : CheckerboardPage {
 
         ToggleAction? action = get_action ("ViewComment") as ToggleAction;
         if (action != null)
-            action.set_active (display);
+            action.active = display;
     }
 
     private RadioAction sort_by_title_action () {
@@ -678,7 +677,7 @@ public abstract class MediaPage : CheckerboardPage {
 
     protected int get_menu_sort_by () {
         // any member of the group knows the current value
-        return sort_by_title_action ().get_current_value ();
+        return sort_by_title_action ().current_value;
     }
 
     protected void set_menu_sort_by (int val) {
@@ -687,7 +686,7 @@ public abstract class MediaPage : CheckerboardPage {
 
     protected bool get_menu_sort_order () {
         // any member of the group knows the current value
-        return sort_ascending_action ().get_current_value () == SORT_ORDER_ASCENDING;
+        return sort_ascending_action ().current_value == SORT_ORDER_ASCENDING;
     }
 
     protected void set_menu_sort_order (bool ascending) {

@@ -64,7 +64,7 @@ public abstract class EditingTools.EditingTool : Object {
 
         tool_window = get_tool_window ();
         if (tool_window != null) {
-            tool_window.key_press_event.connect (on_keypress);
+            tool_window.key_pressed.connect (on_tool_key_pressed);
         }
 
         activated ();
@@ -80,7 +80,7 @@ public abstract class EditingTools.EditingTool : Object {
         canvas = null;
 
         if (tool_window != null) {
-            tool_window.key_press_event.disconnect (on_keypress);
+            tool_window.key_pressed.disconnect (on_tool_key_pressed);
             tool_window = null;
         }
 
@@ -89,6 +89,10 @@ public abstract class EditingTools.EditingTool : Object {
 
     public bool is_activated () {
         return canvas != null;
+    }
+
+    private void on_tool_key_pressed (KeyEvent event) {
+        on_keypress (event);
     }
 
     public virtual EditingToolWindow? get_tool_window () {

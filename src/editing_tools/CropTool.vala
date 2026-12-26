@@ -102,9 +102,7 @@ public class EditingTools.CropTool : EditingTool {
         construct {
             cancel_button = new Gtk.Button.with_mnemonic (_("_Cancel"));
 
-            crop_button = new Gtk.Button.with_label (Resources.CROP_LABEL) {
-                can_default = true
-            };
+            crop_button = new Gtk.Button.with_label (Resources.CROP_LABEL);
 
             var combo_text_renderer = new Gtk.CellRendererText ();
 
@@ -114,10 +112,9 @@ public class EditingTools.CropTool : EditingTool {
             constraint_combo.set_row_separator_func (constraint_combo_separator_func);
             constraint_combo.set_active (0);
 
-            pivot_reticle_button = icon_button ("object-rotate-right-symbolic", Gtk.IconSize.NORMAL) {
-                tooltip_text = _("Pivot the crop rectangle between portrait and landscape orientations"),
-                margin_end = 18
-            };
+            pivot_reticle_button = icon_button ("object-rotate-right-symbolic", Gtk.IconSize.NORMAL);
+            pivot_reticle_button.tooltip_text = _("Pivot the crop rectangle between portrait and landscape orientations");
+            pivot_reticle_button.margin_end = 18;
 
             custom_width_entry = new Gtk.Entry () {
                 activates_default = true,
@@ -135,14 +132,14 @@ public class EditingTools.CropTool : EditingTool {
             var custom_aspect_grid = new Gtk.Grid () {
                 column_spacing = 3
             };
-            custom_aspect_grid.add (custom_width_entry);
-            custom_aspect_grid.add (new Gtk.Label (":"));
-            custom_aspect_grid.add (custom_height_entry);
+            grid_add (custom_aspect_grid, custom_width_entry);
+            grid_add (custom_aspect_grid, new Gtk.Label (":"));
+            grid_add (custom_aspect_grid, custom_height_entry);
 
             custom_aspect_revealer = new Gtk.Revealer () {
                 transition_type = Gtk.RevealerTransitionType.SLIDE_RIGHT
             };
-            custom_aspect_revealer.add (custom_aspect_grid);
+            custom_aspect_revealer.child = custom_aspect_grid;
 
             var response_sizegroup = new Gtk.SizeGroup (Gtk.SizeGroupMode.HORIZONTAL);
             response_sizegroup.add_widget (cancel_button);
@@ -150,24 +147,27 @@ public class EditingTools.CropTool : EditingTool {
 
             var layout = new Gtk.Grid ();
             layout.column_spacing = 6;
-            layout.add (constraint_combo);
-            layout.add (custom_aspect_revealer);
-            layout.add (pivot_reticle_button);
-            layout.add (cancel_button);
-            layout.add (crop_button);
+            grid_add (layout, constraint_combo);
+            grid_add (layout, custom_aspect_revealer);
+            grid_add (layout, pivot_reticle_button);
+            grid_add (layout, cancel_button);
+            grid_add (layout, crop_button);
 
-            content_area.add (layout);
+            grid_add (content_area, layout);
 
             // Has to be set after activates_default
-            crop_button.has_default = true;
 
-            custom_width_entry.focus_out_event.connect (() => {
+            var width_focus = new Gtk.EventControllerFocus ();
+            width_focus.leave.connect (() => {
                 most_recently_edited = custom_width_entry;
             });
+            custom_width_entry.add_controller (width_focus);
 
-            custom_height_entry.focus_out_event.connect (() => {
+            var height_focus = new Gtk.EventControllerFocus ();
+            height_focus.leave.connect (() => {
                 most_recently_edited = custom_height_entry;
             });
+            custom_height_entry.add_controller (height_focus);
         }
 
         private static bool constraint_combo_separator_func (Gtk.TreeModel model, Gtk.TreeIter iter) {
@@ -207,6 +207,8 @@ public class EditingTools.CropTool : EditingTool {
     private int scale_factor = 1;
     private float pre_aspect_ratio = ANY_ASPECT_RATIO;
     private GLib.Settings crop_settings;
+
+    private Gtk.EventControllerFocus[] custom_focus = {};
 
     private CropTool () {
         Object (name: "CropTool");
@@ -293,7 +295,7 @@ public class EditingTools.CropTool : EditingTool {
         return result;
     }
 
-    private bool on_custom_entry_focus_out (Gdk.EventFocus event) {
+    private void on_custom_entry_focus_out () {
         int width = int.parse (crop_tool_window.custom_width_entry.text);
         int height = int.parse (crop_tool_window.custom_height_entry.text);
 
@@ -308,7 +310,7 @@ public class EditingTools.CropTool : EditingTool {
         }
 
         if ((width == custom_width) && (height == custom_height)) {
-            return false;
+            return;
         }
 
         custom_aspect_ratio = ((float) width) / ((float) height);
@@ -343,7 +345,7 @@ public class EditingTools.CropTool : EditingTool {
         custom_width = width;
         custom_height = height;
 
-        return false;
+        return;
     }
 
     private void on_width_insert_text (string text, int length, ref int position) {
@@ -563,7 +565,6 @@ public class EditingTools.CropTool : EditingTool {
         // make sure the window has its regular size before going into
         // custom mode, which will resize it and needs to save the old
         // size first.
-        crop_tool_window.show_all ();
         crop_tool_window.hide ();
 
         // was 'custom' the most-recently-chosen menu item?
@@ -605,8 +606,11 @@ public class EditingTools.CropTool : EditingTool {
         crop_tool_window.pivot_reticle_button.clicked.connect (on_pivot_button_clicked);
 
         // set up the custom width and height entry boxes
-        crop_tool_window.custom_width_entry.focus_out_event.connect (on_custom_entry_focus_out);
-        crop_tool_window.custom_height_entry.focus_out_event.connect (on_custom_entry_focus_out);
+        custom_focus = { new Gtk.EventControllerFocus (), new Gtk.EventControllerFocus () };
+        custom_focus[0].leave.connect (on_custom_entry_focus_out);
+        custom_focus[1].leave.connect (on_custom_entry_focus_out);
+        crop_tool_window.custom_width_entry.add_controller (custom_focus[0]);
+        crop_tool_window.custom_height_entry.add_controller (custom_focus[1]);
         crop_tool_window.custom_width_entry.insert_text.connect (on_width_insert_text);
         crop_tool_window.custom_height_entry.insert_text.connect (on_height_insert_text);
     }
@@ -618,8 +622,9 @@ public class EditingTools.CropTool : EditingTool {
         crop_tool_window.pivot_reticle_button.clicked.disconnect (on_pivot_button_clicked);
 
         // set up the custom width and height entry boxes
-        crop_tool_window.custom_width_entry.focus_out_event.disconnect (on_custom_entry_focus_out);
-        crop_tool_window.custom_height_entry.focus_out_event.disconnect (on_custom_entry_focus_out);
+        crop_tool_window.custom_width_entry.remove_controller (custom_focus[0]);
+        crop_tool_window.custom_height_entry.remove_controller (custom_focus[1]);
+        custom_focus = {};
         crop_tool_window.custom_width_entry.insert_text.disconnect (on_width_insert_text);
     }
 
@@ -653,7 +658,7 @@ public class EditingTools.CropTool : EditingTool {
 
         // make sure the cursor isn't set to a modify indicator
         if (canvas != null) {
-            canvas.drawing_window.set_cursor (new Gdk.Cursor.for_display (Gdk.Display.get_default (), CursorType.LEFT_PTR));
+            canvas.drawing_widget.set_cursor_from_name (CursorType.LEFT_PTR.to_name ());
         }
 
         crop_surface = null;
@@ -764,8 +769,8 @@ public class EditingTools.CropTool : EditingTool {
 
     public override void paint (Cairo.Context default_ctx) {
         // fill region behind the crop surface with neutral color
-        int w = canvas.drawing_window.get_width () * scale_factor;
-        int h = canvas.drawing_window.get_height () * scale_factor;
+        int w = canvas.drawing_widget.get_width () * scale_factor;
+        int h = canvas.drawing_widget.get_height () * scale_factor;
 
         canvas.get_style_context ().render_background (default_ctx, 0, 0, w, h);
 
@@ -857,8 +862,7 @@ public class EditingTools.CropTool : EditingTool {
         }
 
         if (cursor_type != current_cursor_type) {
-            Gdk.Cursor cursor = new Gdk.Cursor.for_display (Gdk.Display.get_default (), cursor_type);
-            canvas.drawing_window.set_cursor (cursor);
+            canvas.drawing_widget.set_cursor_from_name (cursor_type.to_name ());
             current_cursor_type = cursor_type;
         }
     }

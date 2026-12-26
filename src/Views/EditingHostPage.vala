@@ -35,22 +35,14 @@ public abstract class EditingHostPage : SinglePhotoPage {
         TEXT
     }
 
-    private const Gtk.TargetEntry [] COPY_TARGETS = {
-        {"image/png", Gtk.TargetFlags.OTHER_APP, TargetType.IMAGE}, // First parameter name is critical
-        {"x-special/gnome-copied-files", Gtk.TargetFlags.OTHER_APP, TargetType.GNOME_COPIED_FILES},
-        {"text/uri-list", Gtk.TargetFlags.OTHER_APP, TargetType.TEXT_URI_LIST},
-        {"UTF8_STRING", Gtk.TargetFlags.OTHER_APP, TargetType.TEXT} // First parameter name is critical
-    };
-
     private static Photo? copied_photo = null;
     private static Scaling? copied_scaling = null;
-    private static Gtk.Clipboard? clipboard = null;
 
     private class EditingHostCanvas : EditingTools.PhotoCanvas {
         private EditingHostPage host_page;
 
         public EditingHostCanvas (EditingHostPage host_page) {
-            base (host_page.get_container (), host_page.canvas.get_window (), host_page.get_photo (),
+            base (host_page.get_container (), host_page.canvas, host_page.get_photo (),
                   host_page.get_cairo_context (), host_page.get_surface_dim (), host_page.get_scaled_pixbuf (),
                   host_page.get_scaled_pixbuf_position ());
 
@@ -102,10 +94,6 @@ public abstract class EditingHostPage : SinglePhotoPage {
         );
     }
 
-    static construct {
-        clipboard = Gtk.Clipboard.get_for_display (Gdk.Display.get_default (), Gdk.SELECTION_CLIPBOARD);
-    }
-
     construct {
         // when photo is altered need to update it here
         sources.items_altered.connect (on_photos_altered);
@@ -116,7 +104,7 @@ public abstract class EditingHostPage : SinglePhotoPage {
 
         // the viewport can change size independent of the window being resized (when the searchbar
         // disappears, for example)
-        viewport.size_allocate.connect (on_viewport_resized);
+        canvas.resize.connect (() => on_viewport_resized ());
 
         toolbar = get_toolbar ();
     }
@@ -158,7 +146,7 @@ public abstract class EditingHostPage : SinglePhotoPage {
         var zoom_fit = icon_button ("zoom-fit-best-symbolic", Gtk.IconSize.NORMAL);
         zoom_fit.tooltip_text = _("Zoom to fit page");
         zoom_fit.valign = Gtk.Align.CENTER;
-        zoom_fit.get_style_context ().add_class (Gtk.STYLE_CLASS_FLAT);
+        zoom_fit.add_css_class ("flat");
 
         var zoom_fit_action = get_action ("ZoomFit");
         zoom_fit_action.bind_property ("sensitive", zoom_fit, "sensitive", BindingFlags.SYNC_CREATE);
@@ -167,7 +155,7 @@ public abstract class EditingHostPage : SinglePhotoPage {
         var zoom_original = icon_button ("zoom-original-symbolic", Gtk.IconSize.NORMAL);
         zoom_original.tooltip_text = _("Zoom 1:1");
         zoom_original.valign = Gtk.Align.CENTER;
-        zoom_original.get_style_context ().add_class (Gtk.STYLE_CLASS_FLAT);
+        zoom_original.add_css_class ("flat");
         zoom_original.clicked.connect (() => {
             snap_zoom_to_isomorphic ();
         });
@@ -177,12 +165,10 @@ public abstract class EditingHostPage : SinglePhotoPage {
 
         var zoom_group = new Gtk.Grid ();
         zoom_group.column_spacing = 6;
-        zoom_group.add (zoom_fit);
-        zoom_group.add (zoom_original);
-        zoom_group.add (zoom_assembly);
+        grid_add (zoom_group, zoom_fit);
+        grid_add (zoom_group, zoom_original);
+        grid_add (zoom_group, zoom_assembly);
 
-        var group_wrapper = new Gtk.ToolItem ();
-        group_wrapper.add (zoom_group);
 
         prev_button = icon_button ("go-previous-symbolic", Gtk.IconSize.LARGE);
         prev_button.tooltip_text = _("Previous photo");
@@ -218,7 +204,7 @@ public abstract class EditingHostPage : SinglePhotoPage {
             update_sidebar_action (!app.is_metadata_sidebar_visible ());
         }
 
-        toolbar.pack_end (group_wrapper);
+        toolbar.pack_end (zoom_group);
         base.add_toolbar_widgets (toolbar);
     }
 
@@ -245,8 +231,8 @@ public abstract class EditingHostPage : SinglePhotoPage {
 
     private Point get_cursor_wrt_viewport (ScrollEvent event) {
         Point cursor_wrt_canvas = {0};
-        cursor_wrt_canvas.x = (int) event.x;
-        cursor_wrt_canvas.y = (int) event.y;
+        Gdk.ModifierType mask;
+        get_event_source_pointer (out cursor_wrt_canvas.x, out cursor_wrt_canvas.y, out mask);
 
         Gdk.Rectangle viewport_wrt_canvas = get_zoom_state ().get_viewing_rectangle_wrt_screen ();
         Point result = {0};
@@ -840,13 +826,10 @@ public abstract class EditingHostPage : SinglePhotoPage {
             }
         }
         if (pixbuf == null) {
-            weak Gtk.IconTheme icon_theme = Gtk.IconTheme.get_for_screen (get_window ().get_screen ());
             // Create empty pixbuf.
-            try {
-                pixbuf = icon_theme.load_icon ("image-missing", Gtk.IconSize.LARGE, Gtk.IconLookupFlags.GENERIC_FALLBACK);
+            pixbuf = load_icon_pixbuf ("image-missing", 24, 1);
+            if (pixbuf != null) {
                 get_canvas_scaling ().perform_on_pixbuf (pixbuf, Gdk.InterpType.NEAREST, true);
-            } catch (Error e) {
-                critical (e.message);
             }
 
         }
@@ -913,7 +896,7 @@ public abstract class EditingHostPage : SinglePhotoPage {
         // a left pointer in case it had been a hand-grip cursor indicating that panning
         // was possible; the null guards are required because zoom can be cancelled at
         // any time
-        if (canvas != null && canvas.get_window () != null)
+        if (canvas != null && canvas.get_realized ())
             set_page_cursor (CursorType.LEFT_PTR);
 
         repaint ();
@@ -1162,6 +1145,9 @@ public abstract class EditingHostPage : SinglePhotoPage {
         if (tool_window != null) {
             int last_location_x, last_location_y;
             tool_window.get_position (out last_location_x, out last_location_y);
+            if (tool_window.get_parent () != null) {
+                overlay.remove_overlay (tool_window);
+            }
             last_locations[tool.name + "_x"] = last_location_x;
             last_locations[tool.name + "_y"] = last_location_y;
         }
@@ -1332,9 +1318,6 @@ public abstract class EditingHostPage : SinglePhotoPage {
         if (current_tool != null) {
             current_tool.on_motion (x, y, mask);
 
-            // this requests more events after "hints"
-            Gdk.Event.request_motions (event);
-
             return true;
         }
 
@@ -1410,7 +1393,7 @@ public abstract class EditingHostPage : SinglePhotoPage {
         return true;
     }
 
-    public override bool key_press_event (KeyEvent event) {
+    protected override bool on_app_key_pressed (KeyEvent event) {
         // editing tool gets first crack at the keypress
         if (current_tool != null) {
             if (current_tool.on_keypress (event))
@@ -1459,7 +1442,7 @@ public abstract class EditingHostPage : SinglePhotoPage {
         if (handled)
             return true;
 
-        return (base.key_press_event != null) ? base.key_press_event (event) : true;
+        return base.on_app_key_pressed (event);
     }
 
     protected override void new_surface (Cairo.Context default_ctx, Dimensions dim) {
@@ -1629,147 +1612,89 @@ public abstract class EditingHostPage : SinglePhotoPage {
         }
     }
 
-    // Default behaviour for "Copy" action.
-    public static void get_image_data_for_clipboard (Gtk.Clipboard cb,
-                                                     Gtk.SelectionData sd,
-                                                     uint info,
-                                                     void* parent) {
-
-        if (copied_photo == null || copied_scaling == null) { // Should not happen
-            critical ("Attempt to copy image but data for clipboard is null");
-            return;
-        }
-
-        switch (info) {
-            case TargetType.GNOME_COPIED_FILES: /* Pasting into a file handler */
-                var sb = new StringBuilder ("copy\n"); // Only support copying for now
-                // Note the original file will be copied (may not include transformations);
-                sb.append (Uri.escape_string (copied_photo.get_file ().get_uri (), Uri.RESERVED_CHARS_ALLOWED_IN_PATH));
-                sb.append ("\r\n"); // "\r" needed for pasting into Filezilla and maybe other programs
-                sd.@set (sd.get_target (), 8, sb.data);
-                break;
-            case TargetType.IMAGE:
-                // The actual pixbuf displayed will be copied
-                try {
-                    Gdk.Pixbuf? pixbuf = copied_photo.get_pixbuf_with_options (copied_scaling);
-                    if (pixbuf != null) {
-                        sd.set_pixbuf (pixbuf); // NB Use pixbuf for PNG image type
-                    }
-                } catch (Error e) {
-                    warning ("Unable to get pixbuf when copying image");
-                    return;
-                }
-
-                break;
-            case TargetType.TEXT_URI_LIST:
-                sd.set_uris ({copied_photo.get_file ().get_uri ()});
-                break;
-            case TargetType.TEXT:
-                sd.set_text (copied_photo.get_file ().get_uri (), -1);
-                break;
-            default:
-                break;
-        }
-    }
-
-    public static void get_metadata_for_clipboard (Gtk.Clipboard cb,
-                                                     Gtk.SelectionData sd,
-                                                     uint info,
-                                                     void* parent) {
-        if (copied_photo == null || copied_scaling == null) { // Should not happen
-            critical ("Attempt to copy image but data for clipboard is null");
-            return;
-        }
-
-        switch (info) {
-            case TargetType.TEXT:
-                var sb = new StringBuilder (copied_photo.get_basename ());
-                var title = copied_photo.get_title ();
-                if (title != null) {
-                    sb.append (copied_photo.get_title () + "\n");
-                }
-
-                var comment = copied_photo.get_comment ();
-                if (comment != null) {
-                    sb.append (comment + "\n");
-                }
-
-                var dim = copied_photo.get_raw_dimensions ();
-                sb.append (_("Raw dimensions: %i x %i px").printf (dim.width, dim.height) + "\n");
-                try {
-                    Gdk.Pixbuf? pixbuf = copied_photo.get_pixbuf_with_options (copied_scaling);
-                    sb.append (_("Copied dimensions: %i x %i px").printf (pixbuf.get_width (), pixbuf.get_height ()) + "\n\n");
-                } catch (Error e) {
-                    warning ("Unable to get pixbuf dimensions when copying image metadata");
-                }
-
-                var metadata = copied_photo.get_metadata ();
-                var tags = metadata.get_all_tags ();
-                if (tags != null) {
-                    var ts = new Gee.TreeSet<string> ();
-                    foreach (var s in tags) {
-                        string tag_label;
-
-                        try {
-                            tag_label = metadata.try_get_tag_label (s);
-                        } catch (Error err) {
-                            warning ("Failed to get tag label: tag=%s", s);
-                            continue;
-                        }
-
-                        ts.add ("%s: %s".printf (tag_label, metadata.get_string_interpreted (s)));
-                    }
-
-                    foreach (var s in ts) {
-                        sb.append (s + "\n");
-                    }
-                } else {
-                    sb.append (_("No metadata found"));
-                }
-
-                sd.set_text (sb.str, (int)sb.len - 1); // Do not want trailing new line when pasting text
-                break;
-            default:
-                break;
-        }
-    }
-
-    public static void clear_data_for_clipboard (Gtk.Clipboard cb, void* parent) {
-        copied_photo = null;
-        copied_scaling = null;
-    }
-
     public void on_copy_image () {
-        clipboard.clear ();
-
         copied_photo = get_photo ();
         if (copied_photo == null) {
             return;
         }
 
         copied_scaling = get_canvas_scaling ();
-        clipboard.set_with_owner (COPY_TARGETS, get_image_data_for_clipboard, clear_data_for_clipboard, this);
+
+        Gdk.ContentProvider[] offers = {};
+        // The actual pixbuf displayed is what is copied
+        try {
+            Gdk.Pixbuf? pixbuf = copied_photo.get_pixbuf_with_options (copied_scaling);
+            if (pixbuf != null) {
+                offers += new Gdk.ContentProvider.for_value (Gdk.Texture.for_pixbuf (pixbuf));
+            }
+        } catch (Error e) {
+            warning ("Unable to get pixbuf when copying image");
+        }
+
+        offers += files_for_clipboard ({ copied_photo.get_file () });
+        offers += new Gdk.ContentProvider.for_value (copied_photo.get_file ().get_uri ());
+        get_clipboard ().set_content (new Gdk.ContentProvider.union (offers));
     }
 
     public void on_copy_metadata () {
-        clipboard.clear ();
-
         copied_photo = get_photo ();
         if (copied_photo == null) {
             return;
         }
 
         copied_scaling = get_canvas_scaling ();
-        // Only offer plain text for metadata
-        clipboard.set_with_owner ({{"UTF8_STRING", Gtk.TargetFlags.OTHER_APP, TargetType.TEXT}},
-                                  get_metadata_for_clipboard, clear_data_for_clipboard, this
-        );
+
+        var sb = new StringBuilder (copied_photo.get_basename ());
+        var title = copied_photo.get_title ();
+        if (title != null) {
+            sb.append (copied_photo.get_title () + "\n");
+        }
+
+        var comment = copied_photo.get_comment ();
+        if (comment != null) {
+            sb.append (comment + "\n");
+        }
+
+        var dim = copied_photo.get_raw_dimensions ();
+        sb.append (_("Raw dimensions: %i x %i px").printf (dim.width, dim.height) + "\n");
+        try {
+            Gdk.Pixbuf? pixbuf = copied_photo.get_pixbuf_with_options (copied_scaling);
+            sb.append (_("Copied dimensions: %i x %i px").printf (pixbuf.get_width (), pixbuf.get_height ()) + "\n\n");
+        } catch (Error e) {
+            warning ("Unable to get pixbuf dimensions when copying image metadata");
+        }
+
+        var metadata = copied_photo.get_metadata ();
+        var tags = metadata.get_all_tags ();
+        if (tags != null) {
+            var ts = new Gee.TreeSet<string> ();
+            foreach (var s in tags) {
+                string tag_label;
+
+                try {
+                    tag_label = metadata.try_get_tag_label (s);
+                } catch (Error err) {
+                    warning ("Failed to get tag label: tag=%s", s);
+                    continue;
+                }
+
+                ts.add ("%s: %s".printf (tag_label, metadata.get_string_interpreted (s)));
+            }
+
+            foreach (var s in ts) {
+                sb.append (s + "\n");
+            }
+        } else {
+            sb.append (_("No metadata found"));
+        }
+
+        // Without the trailing new line
+        get_clipboard ().set_text (sb.str.substring (0, sb.len - 1));
     }
 
     protected override bool on_ctrl_pressed (KeyEvent? event) {
         rotate_button.child = icon_image ("object-rotate-left", Gtk.IconSize.LARGE);
         rotate_button.set_tooltip_text (Resources.ROTATE_CCW_TOOLTIP);
-        rotate_button.show_all ();
         rotate_button.clicked.disconnect (on_rotate_clockwise);
         rotate_button.clicked.connect (on_rotate_counterclockwise);
 
@@ -1787,7 +1712,6 @@ public abstract class EditingHostPage : SinglePhotoPage {
     protected override bool on_ctrl_released (KeyEvent? event) {
         rotate_button.child = icon_image ("object-rotate-right", Gtk.IconSize.LARGE);
         rotate_button.set_tooltip_text (Resources.ROTATE_CW_TOOLTIP);
-        rotate_button.show_all ();
         rotate_button.clicked.disconnect (on_rotate_counterclockwise);
         rotate_button.clicked.connect (on_rotate_clockwise);
 
@@ -1974,12 +1898,13 @@ public abstract class EditingHostPage : SinglePhotoPage {
         if (tool_window == null)
             return;
 
-        // do this so window size is properly allocated, but window not shown
-        tool_window.show_all ();
-        tool_window.hide ();
+        if (tool_window.get_parent () == null) {
+            overlay.add_overlay (tool_window);
+        }
 
-        Gtk.Allocation tool_alloc;
-        tool_window.get_allocation (out tool_alloc);
+        int width, height;
+        tool_window.measure (Gtk.Orientation.HORIZONTAL, -1, null, out width, null, null);
+        tool_window.measure (Gtk.Orientation.VERTICAL, -1, null, out height, null, null);
         int x, y;
 
         // Check if the last location of the adjust tool is stored.
@@ -1987,56 +1912,13 @@ public abstract class EditingHostPage : SinglePhotoPage {
             x = last_locations[current_tool.name + "_x"];
             y = last_locations[current_tool.name + "_y"];
         } else {
-            // No stored position
-            if (get_container () == AppWindow.get_instance ()) {
-
-                // Normal: position crop tool window centered on viewport/canvas at the bottom,
-                // straddling the canvas and the toolbar
-                int rx, ry;
-                get_container ().get_window ().get_root_origin (out rx, out ry);
-
-                Gtk.Allocation viewport_allocation;
-                viewport.get_allocation (out viewport_allocation);
-
-                int cx, cy, cwidth, cheight;
-                cx = viewport_allocation.x;
-                cy = viewport_allocation.y;
-                cwidth = viewport_allocation.width;
-                cheight = viewport_allocation.height;
-
-                // it isn't clear why, but direct mode seems to want to position tool windows
-                // differently than library mode...
-                x = (this is DirectPhotoPage) ? (rx + cx + (cwidth / 2) - (tool_alloc.width / 2)) :
-                    (rx + cx + (cwidth / 2));
-                y = ry + cy + cheight - ((tool_alloc.height / 4) * 3);
-            } else {
-                assert (get_container () is FullscreenWindow);
-
-                // Fullscreen: position crop tool window centered on screen at the bottom, just above the
-                // toolbar
-                Gtk.Allocation toolbar_alloc;
-                get_toolbar ().get_allocation (out toolbar_alloc);
-
-                var dimensions = Scaling.get_screen_dimensions (get_container ());
-                x = dimensions.width;
-                y = dimensions.height - toolbar_alloc.height - tool_alloc.height - TOOL_WINDOW_SEPARATOR;
-
-                // put larger adjust tool off to the side
-                if (current_tool is EditingTools.AdjustTool) {
-                    x = x * 3 / 4;
-                } else {
-                    x = (x - tool_alloc.width) / 2;
-                }
-            }
+            // No stored position: centered at the bottom of the photo
+            x = (overlay.get_width () - width) / 2;
+            y = overlay.get_height () - height - 12;
         }
 
-        // however, clamp the window so it's never off-screen initially
-        var dimensions = Scaling.get_screen_dimensions (get_container ());
-        x = x.clamp (0, dimensions.width - tool_alloc.width);
-        y = y.clamp (0, dimensions.height - tool_alloc.height);
-
-        tool_window.move (x, y);
-        tool_window.show ();
+        tool_window.margin_start = int.max (0, x);
+        tool_window.margin_top = int.max (0, y);
         tool_window.present ();
     }
 

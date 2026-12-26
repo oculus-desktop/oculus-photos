@@ -23,7 +23,7 @@ public class DirectWindow : AppWindow {
 
     public DirectWindow (File file) {
         direct_photo_page = new DirectPhotoPage (file);
-        direct_photo_page.expand = true;
+        direct_photo_page.hexpand = direct_photo_page.vexpand = true;
         direct_photo_page.get_view ().items_altered.connect (on_photo_changed);
         direct_photo_page.get_view ().items_state_changed.connect (on_photo_changed);
 
@@ -35,30 +35,28 @@ public class DirectWindow : AppWindow {
 
         var layout = new Gtk.Grid ();
         layout.orientation = Gtk.Orientation.VERTICAL;
-        layout.add (header);
-        layout.add (direct_photo_page);
-        layout.add (direct_photo_page.get_toolbar ());
+        grid_add (layout, direct_photo_page);
+        grid_add (layout, direct_photo_page.get_toolbar ());
 
-        add (layout);
+        child = layout;
 
         var save_btn = new Gtk.Button ();
-        save_btn.related_action = get_direct_page ().get_action ("Save");
+        bind_button (save_btn, get_direct_page ().get_action ("Save"));
         save_btn.child = icon_image ("document-save", Gtk.IconSize.LARGE);
         save_btn.tooltip_text = _("Save photo");
 
         var save_as_btn = new Gtk.Button ();
-        save_as_btn.related_action = get_direct_page ().get_action ("SaveAs");
+        bind_button (save_as_btn, get_direct_page ().get_action ("SaveAs"));
         save_as_btn.child = icon_image ("document-save-as", Gtk.IconSize.LARGE);
         save_as_btn.tooltip_text = _("Save photo with a different name");
 
-        header.has_subtitle = false;
         header.pack_start (save_btn);
         header.pack_start (save_as_btn);
         header.pack_end (redo_btn);
         header.pack_end (undo_btn);
 
         // Set initial focus on photo
-        direct_photo_page.focus (Gtk.DirectionType.DOWN);
+        direct_photo_page.child_focus (Gtk.DirectionType.DOWN);
     }
 
     construct {
@@ -83,7 +81,6 @@ public class DirectWindow : AppWindow {
     public void update_title (File file, bool modified) {
         title = "%s%s (%s) - %s".printf ((modified) ? "*" : "", file.get_basename (),
                                          get_display_pathname (file.get_parent ()), _ (Resources.APP_TITLE));
-        header.title = title;
     }
 
     protected override void on_fullscreen () {
@@ -106,21 +103,21 @@ public class DirectWindow : AppWindow {
         if (!get_direct_page ().check_quit ())
             return;
 
-        window_settings.set_boolean ("direct-maximize", is_maximized);
+        window_settings.set_boolean ("direct-maximize", is_maximized ());
         window_settings.set_int ("direct-width", dimensions.width);
         window_settings.set_int ("direct-height", dimensions.height);
 
         base.on_quit ();
     }
 
-    public override bool delete_event (Gdk.EventAny event) {
+    public override bool close_request () {
         if (!get_direct_page ().check_quit ())
             return true;
 
-        return (base.delete_event != null) ? base.delete_event (event) : false;
+        return base.close_request ();
     }
 
-    public override bool key_press_event (KeyEvent event) {
+    protected override bool on_window_key_pressed (KeyEvent event) {
         // check for an escape
         if (Gdk.keyval_name (event.keyval) == "Escape") {
             on_quit ();
@@ -129,6 +126,6 @@ public class DirectWindow : AppWindow {
         }
 
         // ...then let the base class take over
-        return (base.key_press_event != null) ? base.key_press_event (event) : false;
+        return base.on_window_key_pressed (event);
     }
 }

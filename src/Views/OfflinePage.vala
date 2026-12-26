@@ -62,9 +62,7 @@ public class OfflinePage : CheckerboardPage {
         var remove_button = new Gtk.Button.with_mnemonic (Resources.REMOVE_FROM_LIBRARY_MENU);
         remove_button.margin_start = remove_button.margin_end = 3;
         remove_button.tooltip_text = Resources.DELETE_FROM_LIBRARY_TOOLTIP;
-        var remove_tool = new Gtk.ToolItem ();
-        remove_tool.add (remove_button);
-        toolbar.pack_start (remove_tool);
+        toolbar.pack_start (remove_button);
         var remove_action = get_action ("RemoveFromLibrary");
         remove_action.bind_property ("sensitive", remove_button, "sensitive", BindingFlags.SYNC_CREATE);
         remove_button.clicked.connect (() => remove_action.activate ());
@@ -81,7 +79,6 @@ public class OfflinePage : CheckerboardPage {
             remove_menu_item.activate.connect (() => remove_action.activate ());
 
             page_sidebar_menu.add (remove_menu_item);
-            page_sidebar_menu.show_all ();
         }
 
         return page_sidebar_menu;
@@ -114,7 +111,7 @@ public class OfflinePage : CheckerboardPage {
             var sort_menu = new Menu ();
             sort_menu.add (ascending_menu_item);
             sort_menu.add (descending_menu_item);
-            sort_menu_item.set_submenu (sort_menu);
+            sort_menu_item.submenu = sort_menu;
 
             var select_menu_item = new MenuItem.with_mnemonic (Resources.SELECT_ALL_MENU);
 
@@ -125,7 +122,6 @@ public class OfflinePage : CheckerboardPage {
             page_context_menu.add (sort_menu_item);
             page_context_menu.add (new SeparatorMenuItem ());
             page_context_menu.add (select_menu_item);
-            page_context_menu.show_all ();
         }
 
         return page_context_menu;

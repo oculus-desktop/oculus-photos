@@ -27,6 +27,7 @@ public abstract class SinglePhotoPage : Page {
 
     protected Gtk.DrawingArea canvas = new Gtk.DrawingArea ();
     protected Gtk.Viewport viewport = new Gtk.Viewport (null, null);
+    private int64 last_nav_us = 0;
 
     private TransitionClock transition_clock;
     private int transition_duration_msec = 0;
@@ -43,7 +44,6 @@ public abstract class SinglePhotoPage : Page {
     private bool zoom_high_quality = true;
     private ZoomState saved_zoom_state;
     private bool has_saved_zoom_state = false;
-    private uint32 last_nav_key = 0;
 
     public bool scale_up_to_viewport { get; construct; }
 
@@ -59,25 +59,19 @@ public abstract class SinglePhotoPage : Page {
 
         // With the current code automatically resizing the image to the viewport, scrollbars
         // should never be shown, but this may change if/when zooming is supported
-        set_policy (Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC);
+        scrolled.set_policy (Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC);
 
-        canvas.get_style_context ().add_class (Granite.STYLE_CLASS_CHECKERBOARD);
+        canvas.add_css_class ("checkerboard");
 
-        viewport.add (canvas);
+        canvas.hexpand = true;
+        canvas.vexpand = true;
+        viewport.child = canvas;
 
-        add (viewport);
+        scrolled.child = viewport;
 
-        // We used to disable GTK double buffering here.  We've had to reenable it
-        // due to this bug: http://redmine.yorba.org/issues/4775 .
-        //
-        // all painting happens in pixmap, and is sent to the window wholesale in on_canvas_expose
-        // canvas.set_double_buffered(false);
-
-        canvas.add_events (Gdk.EventMask.EXPOSURE_MASK | Gdk.EventMask.STRUCTURE_MASK
-                           | Gdk.EventMask.SUBSTRUCTURE_MASK);
-
-        viewport.size_allocate.connect (on_viewport_resize);
-        canvas.draw.connect (on_canvas_exposed);
+        // all painting happens in pixmap, and is sent to the window wholesale in on_canvas_exposed
+        canvas.resize.connect (on_viewport_resize);
+        canvas.set_draw_func (on_canvas_exposed);
 
         set_event_source (canvas);
     }
@@ -137,8 +131,6 @@ public abstract class SinglePhotoPage : Page {
 
     protected void on_interactive_pan (ZoomState interactive_zoom_state) {
         assert (is_zoom_supported ());
-        Cairo.Context canvas_ctx = Gdk.cairo_create (canvas.get_window ());
-
         canvas.get_style_context ().render_background (pixmap_ctx, 0, 0, pixmap_dim.width, pixmap_dim.height);
 
         bool old_quality_setting = zoom_high_quality;
@@ -146,12 +138,7 @@ public abstract class SinglePhotoPage : Page {
         render_zoomed_to_pixmap (interactive_zoom_state);
         zoom_high_quality = old_quality_setting;
 
-        canvas_ctx.save ();
-        canvas_ctx.scale (1.0f / scale_factor, 1.0f / scale_factor);
-        canvas_ctx.set_source_surface (pixmap, 0, 0);
-        canvas_ctx.paint ();
-        canvas_ctx.restore ();
-        queue_draw ();
+        invalidate_all ();
     }
 
     protected virtual bool is_zoom_supported () {
@@ -211,7 +198,7 @@ public abstract class SinglePhotoPage : Page {
         // scrollbar policy in fullscreen mode needs to be auto/auto, else the pixbuf will shift
         // off the screen
         if (container is FullscreenWindow)
-            set_policy (Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC);
+            scrolled.set_policy (Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC);
     }
 
     // max_dim represents the maximum size of the original pixbuf (i.e. pixbuf may be scaled and
@@ -231,7 +218,7 @@ public abstract class SinglePhotoPage : Page {
         scaled = null;
 
         // need to make sure this has happened
-        canvas.realize ();
+        
 
         repaint (direction);
     }
@@ -243,7 +230,7 @@ public abstract class SinglePhotoPage : Page {
         pixmap = null;
 
         // this has to have happened
-        canvas.realize ();
+        
 
         // force a redraw
         invalidate_all ();
@@ -285,8 +272,7 @@ public abstract class SinglePhotoPage : Page {
     }
 
     private void invalidate_all () {
-        if (canvas.get_window () != null)
-            canvas.get_window ().invalidate_rect (null, false);
+        canvas.queue_draw ();
     }
 
     private void on_viewport_resize () {
@@ -301,22 +287,18 @@ public abstract class SinglePhotoPage : Page {
         repaint ();
     }
 
-    private bool on_canvas_exposed (Cairo.Context exposed_ctx) {
+    private void on_canvas_exposed (Gtk.DrawingArea area, Cairo.Context exposed_ctx, int width, int height) {
         // draw pixmap onto canvas unless it's not been instantiated, in which case draw background
         // (so either old image or contents of another page is not left on screen)
         if (pixmap != null) {
             exposed_ctx.save ();
             exposed_ctx.scale (1.0f / scale_factor, 1.0f / scale_factor);
             exposed_ctx.set_source_surface (pixmap, 0, 0);
+            exposed_ctx.paint ();
+            exposed_ctx.restore ();
         } else {
-            canvas.get_style_context ().render_background (exposed_ctx, 0, 0, get_allocated_width (), get_allocated_height ());
+            canvas.get_style_context ().render_background (exposed_ctx, 0, 0, width, height);
         }
-
-        exposed_ctx.rectangle (0, 0, get_allocated_width () * scale_factor, get_allocated_height () * scale_factor);
-        exposed_ctx.paint ();
-        exposed_ctx.restore ();
-
-        return true;
     }
 
     protected virtual void new_surface (Cairo.Context ctx, Dimensions ctx_dim) {
@@ -359,14 +341,11 @@ public abstract class SinglePhotoPage : Page {
         }
 
         // no image or window, no painting
-        if (unscaled == null || canvas.get_window () == null)
+        if (unscaled == null || !canvas.get_realized ())
             return;
 
-        Gtk.Allocation allocation;
-        viewport.get_allocation (out allocation);
-
-        int width = allocation.width * scale_factor;
-        int height = allocation.height * scale_factor;
+        int width = viewport.get_width () * scale_factor;
+        int height = viewport.get_height () * scale_factor;
 
         if (width <= 0 || height <= 0)
             return;
@@ -445,7 +424,6 @@ public abstract class SinglePhotoPage : Page {
 
     private void init_pixmap (int width, int height) {
         assert (unscaled != null);
-        assert (canvas.get_window () != null);
 
         // Cairo backing surface (manual double-buffering)
         pixmap = new Cairo.ImageSurface (Cairo.Format.ARGB32, width, height);
@@ -477,11 +455,11 @@ public abstract class SinglePhotoPage : Page {
     protected virtual void on_next_photo () {
     }
 
-    public override bool key_press_event (KeyEvent event) {
+    protected override bool on_app_key_pressed (KeyEvent event) {
         // if the user holds the arrow keys down, we will receive a steady stream of key press
         // events for an operation that isn't designed for a rapid succession of output ...
         // we staunch the supply of new photos to under a quarter second (#533)
-        bool nav_ok = (event.time - last_nav_key) > 200;
+        bool nav_ok = (get_monotonic_time () - last_nav_us) > 200000;
 
         bool handled = true;
         switch (Gdk.keyval_name (event.keyval)) {
@@ -489,7 +467,7 @@ public abstract class SinglePhotoPage : Page {
         case "KP_Left":
             if (nav_ok) {
                 on_previous_photo ();
-                last_nav_key = event.time;
+                last_nav_us = get_monotonic_time ();
             }
             break;
 
@@ -498,7 +476,7 @@ public abstract class SinglePhotoPage : Page {
         case "space":
             if (nav_ok) {
                 on_next_photo ();
-                last_nav_key = event.time;
+                last_nav_us = get_monotonic_time ();
             }
             break;
 
@@ -510,6 +488,6 @@ public abstract class SinglePhotoPage : Page {
         if (handled)
             return true;
 
-        return (base.key_press_event != null) ? base.key_press_event (event) : true;
+        return base.on_app_key_pressed (event);
     }
 }

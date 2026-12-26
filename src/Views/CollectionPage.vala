@@ -20,19 +20,6 @@
 public abstract class CollectionPage : MediaPage {
     private const double DESKTOP_SLIDESHOW_TRANSITION_SEC = 2.0;
 
-    private enum TargetType {
-        GNOME_COPIED_FILES,
-        TEXT_URI_LIST
-    }
-
-    private const Gtk.TargetEntry [] COPY_TARGETS = {
-        {"x-special/gnome-copied-files", Gtk.TargetFlags.OTHER_APP, TargetType.GNOME_COPIED_FILES},
-        {"text/uri-list", Gtk.TargetFlags.OTHER_APP, TargetType.TEXT_URI_LIST}
-    };
-
-    private static List<Photo> copied_photos = null;
-    private static Gtk.Clipboard? clipboard = null;
-
     protected class CollectionSearchViewFilter : DefaultSearchViewFilter {
         public override uint get_criteria () {
             return SearchFilterCriteria.TEXT | SearchFilterCriteria.FLAG |
@@ -52,14 +39,9 @@ public abstract class CollectionPage : MediaPage {
         Object (page_name: page_name);
     }
 
-    static construct {
-        clipboard = Gtk.Clipboard.get_for_display (Gdk.Display.get_default (), Gdk.SELECTION_CLIPBOARD);
-    }
-
     construct {
         get_view ().items_altered.connect (on_photos_altered);
 
-        show_all ();
     }
 
     public override void add_toolbar_widgets (Gtk.ActionBar toolbar) {
@@ -110,9 +92,7 @@ public abstract class CollectionPage : MediaPage {
 
     public override Menu? get_item_context_menu () {
         if (item_context_menu == null) {
-            item_context_menu = new Menu () {
-                attach_widget = this
-            };
+            item_context_menu = new Menu ();
 
             var copy_images_menu_item = new MenuItem.with_mnemonic (Resources.COPY_IMAGE_LABEL);
             var copy_images_action = get_action ("CopyImages");
@@ -164,7 +144,7 @@ public abstract class CollectionPage : MediaPage {
             var raw_developer_menu = new Menu ();
             raw_developer_menu.add (raw_developer_app_menu_item);
             raw_developer_menu.add (raw_developer_camera_menu_item);
-            raw_developer_menu_item.set_submenu (raw_developer_menu);
+            raw_developer_menu_item.submenu = raw_developer_menu;
 
             var adjust_datetime_menu_item = new MenuItem.with_mnemonic (Resources.ADJUST_DATE_TIME_MENU);
             var adjust_datetime_action = get_action ("AdjustDateTime");
@@ -207,7 +187,7 @@ public abstract class CollectionPage : MediaPage {
 
             var contractor_menu_item = new MenuItem.with_mnemonic (_("Other Actions"));
             contractor_submenu = new Menu ();
-            contractor_menu_item.set_submenu (contractor_submenu);
+            contractor_menu_item.submenu = contractor_submenu;
             contractor_submenu.add (print_menu_item);
             contractor_submenu.add (export_menu_item);
             contractor_submenu.add (wallpaper_menuitem);
@@ -234,7 +214,6 @@ public abstract class CollectionPage : MediaPage {
             item_context_menu.add (new SeparatorMenuItem ());
             item_context_menu.add (remove_menu_item);
             item_context_menu.add (trash_menu_item);
-            item_context_menu.show_all ();
         }
 
         populate_contractor_menu (contractor_submenu);
@@ -293,61 +272,19 @@ public abstract class CollectionPage : MediaPage {
         action.sensitive = sensitive;
     }
 
-    // Default behaviour for "Copy" action from Collection (thumbnail) view.
-    public static void get_image_data_for_clipboard (Gtk.Clipboard cb,
-                                                     Gtk.SelectionData sd,
-                                                     uint info,
-                                                     void* parent) {
-        if (copied_photos == null) { // Should not happen
-            critical ("Attempt to copy image but data for clipboard is null");
-            return;
-        }
-
-        switch (info) {
-            case TargetType.GNOME_COPIED_FILES: /* Pasting into a file handler */
-                var sb = new StringBuilder ("copy "); // Only support copying for now
-                // Note the original file will be copied (may not include transformations);
-                foreach (var photo in copied_photos) {
-                    sb.append ("\r\n");
-                    sb.append (photo.get_file ().get_uri ());
-                }
-                sd.@set (sd.get_target (), 8, sb.data);
-                break;
-
-            case TargetType.TEXT_URI_LIST:
-                string[] uris = {};
-                foreach (var photo in copied_photos) {
-                    uris += photo.get_file ().get_uri ();
-                }
-
-                sd.set_uris (uris); // GitHub requests this but only uses the first uri for some reason.
-                break;
-
-            default:
-                warning ("Unknown target type");
-                break;
-        }
-    }
-
-    public static void clear_data_for_clipboard (Gtk.Clipboard cb, void* parent) {
-        copied_photos = null;
-    }
-
     private void on_copy_images () {
-        clipboard.clear ();
-
+        File[] files = {};
         foreach (DataSource source in get_view ().get_selected_sources ()) {
             Photo? photo = source as Photo;
             if (photo != null) {
-                copied_photos.append (photo);
+                // Note the original file is copied (may not include transformations)
+                files += photo.get_file ();
             }
         }
 
-        if (copied_photos == null) {
-            return;
+        if (files.length > 0) {
+            get_clipboard ().set_content (files_for_clipboard (files));
         }
-
-        clipboard.set_with_owner (COPY_TARGETS, get_image_data_for_clipboard, clear_data_for_clipboard, this);
     }
 
     private bool selection_has_video () {
@@ -509,7 +446,7 @@ public abstract class CollectionPage : MediaPage {
         case "KP_Home":
         case "End":
         case "KP_End":
-            key_press_event (event);
+            base.on_app_key_pressed (event);
             break;
         case "bracketright":
             activate_action ("RotateClockwise");

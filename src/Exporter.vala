@@ -340,9 +340,9 @@ public class ExporterUI {
             _("_Cancel"), Gtk.ResponseType.CANCEL
         );
         var replace_button = (Gtk.Button) dialog.add_button (_("_Replace"), Gtk.ResponseType.YES);
-        replace_button.get_style_context ().add_class (Gtk.STYLE_CLASS_DESTRUCTIVE_ACTION);
+        replace_button.add_css_class ("destructive-action");
 
-        int response = dialog.run ();
+        int response = run_dialog (dialog);
         dialog.destroy ();
 
         progress_dialog.set_modal (true);

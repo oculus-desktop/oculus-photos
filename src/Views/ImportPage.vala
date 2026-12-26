@@ -307,10 +307,8 @@ class ImportPreview : CheckerboardItem {
     private Gdk.Pixbuf get_placeholder_pixbuf () {
         Gdk.Pixbuf? pixbuf = null;
 
-        try {
-            var icon_theme = Gtk.IconTheme.get_default ();
-            pixbuf = icon_theme.load_icon ("image-missing", 48, 0);
-        } catch (Error e) {
+        pixbuf = load_icon_pixbuf ("image-missing", 48, 1);
+        if (pixbuf == null) {
             // Create an empty black pixbuf as a fallback
             pixbuf = new Gdk.Pixbuf (Gdk.Colorspace.RGB, false, 8, 48, 48);
             pixbuf.fill (0);
@@ -793,42 +791,32 @@ public class ImportPage : CheckerboardPage {
         hide_imported.active = ui_settings.get_boolean ("hide-photos-already-imported");
         hide_imported.sensitive = false;
         hide_imported.tooltip_text = _("Only display photos that have not been imported");
-        hide_imported.clicked.connect (on_hide_imported);
+        hide_imported.toggled.connect (on_hide_imported);
 
-        var hide_item = new Gtk.ToolItem ();
-        hide_item.add (hide_imported);
-
-        var separator = new Gtk.SeparatorToolItem ();
-        separator.set_draw (false);
+        // A gap after the check box
+        var separator = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0) {
+            width_request = 12
+        };
 
         progress_bar.orientation = Gtk.Orientation.HORIZONTAL;
         progress_bar.visible = false;
         progress_bar.show_text = true;
-        progress_bar.no_show_all = true;
-
-        var progress_item = new Gtk.ToolItem ();
-        progress_item.set_expand (true);
-        progress_item.add (progress_bar);
+        progress_bar.hexpand = true;
 
         var import_selected_button = new Gtk.Button.with_label ("Import Selected");
-        import_selected_button.set_related_action (get_action ("ImportSelected"));
-
-        var import_sel_ti = new Gtk.ToolItem ();
-        import_sel_ti.add (import_selected_button);
+        bind_button (import_selected_button, get_action ("ImportSelected"));
 
         var import_all_button = new Gtk.Button.with_label ("Import All");
-        import_all_button.set_related_action (get_action ("ImportAll"));
+        bind_button (import_all_button, get_action ("ImportAll"));
 
-        var import_all_ti = new Gtk.ToolItem ();
-        import_all_ti.margin_start = 6;
-        import_all_ti.add (import_all_button);
+        import_all_button.margin_start = 6;
 
-        toolbar.pack_start (hide_item);
+        toolbar.pack_start (hide_imported);
         toolbar.pack_start (separator);
-        toolbar.pack_start (progress_item);
+        toolbar.pack_start (progress_bar);
         toolbar.pack_start (new Gtk.Separator (Gtk.Orientation.VERTICAL));
-        toolbar.pack_start (import_sel_ti);
-        toolbar.pack_start (import_all_ti);
+        toolbar.pack_start (import_selected_button);
+        toolbar.pack_start (import_all_button);
 
         update_toolbar_state ();
 
@@ -874,7 +862,7 @@ public class ImportPage : CheckerboardPage {
             var sort_menu = new Menu ();
             sort_menu.add (ascending_menu_item);
             sort_menu.add (descending_menu_item);
-            sort_menu_item.set_submenu (sort_menu);
+            sort_menu_item.submenu = sort_menu;
 
             var select_menu_item = new MenuItem.with_mnemonic (Resources.SELECT_ALL_MENU);
 
@@ -887,7 +875,6 @@ public class ImportPage : CheckerboardPage {
             page_context_menu.add (sort_menu_item);
             page_context_menu.add (new SeparatorMenuItem ());
             page_context_menu.add (select_menu_item);
-            page_context_menu.show_all ();
         }
 
         return page_context_menu;
@@ -916,7 +903,6 @@ public class ImportPage : CheckerboardPage {
 
         import_context_menu.add (selected_menu_item);
         import_context_menu.add (all_menu_item);
-        import_context_menu.show_all ();
     }
 
     public override Core.ViewTracker? get_view_tracker () {
@@ -1034,7 +1020,7 @@ public class ImportPage : CheckerboardPage {
     }
 
     private void on_display_titles (Action action) {
-        bool display = ((ToggleAction) action).get_active ();
+        bool display = ((ToggleAction) action).active;
 
         set_display_titles (display);
         ui_settings.set_boolean ("display-photo-titles", display);
@@ -1094,7 +1080,7 @@ public class ImportPage : CheckerboardPage {
 
                 dialog.add_button (_("_Unmount"), Gtk.ResponseType.YES);
 
-                int dialog_res = dialog.run ();
+                int dialog_res = run_dialog (dialog);
                 dialog.destroy ();
 
                 if (dialog_res != Gtk.ResponseType.YES) {
@@ -1110,7 +1096,7 @@ public class ImportPage : CheckerboardPage {
                     "dialog-warning"
                 );
                 dialog.transient_for = AppWindow.get_instance ();
-                dialog.run ();
+                run_dialog (dialog);
                 dialog.destroy ();
 
                 set_page_message (_("Please close any other application using the camera."));
@@ -1856,7 +1842,7 @@ public class ImportPage : CheckerboardPage {
 
         ToggleAction? action = get_action ("ViewTitle") as ToggleAction;
         if (action != null)
-            action.set_active (display);
+            action.active = display;
     }
 
     // Gets the search view filter for this page.

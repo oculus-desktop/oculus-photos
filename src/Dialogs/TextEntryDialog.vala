@@ -19,6 +19,7 @@
 */
 
 public class TextEntryDialog : Granite.Dialog {
+    private EntryMultiCompletion? multi_completion = null;
     public string initial_text { get; construct; }
     public string label { get; construct; }
     public Gee.Collection<string>? completion_list { get; construct; }
@@ -51,7 +52,7 @@ public class TextEntryDialog : Granite.Dialog {
     construct {
         var name_label = new Gtk.Label (label);
         name_label.halign = Gtk.Align.START;
-        name_label.get_style_context ().add_class (Granite.STYLE_CLASS_H4_LABEL);
+        name_label.add_css_class ("h4");
 
         entry = new Gtk.Entry ();
         entry.hexpand = true;
@@ -59,17 +60,18 @@ public class TextEntryDialog : Granite.Dialog {
         entry.grab_focus ();
 
         if (completion_list != null) { // Textfield with autocompletion
-            entry.completion = new EntryMultiCompletion (completion_list, completion_delimiter);
+            multi_completion = new EntryMultiCompletion (completion_list, completion_delimiter);
+            entry.completion = multi_completion.completion;
         }
 
         var grid = new Gtk.Grid ();
         grid.margin_start = grid.margin_end = 6;
         grid.margin_bottom = 18;
         grid.orientation = Gtk.Orientation.VERTICAL;
-        grid.add (name_label);
-        grid.add (entry);
+        grid_add (grid, name_label);
+        grid_add (grid, entry);
 
-        get_content_area ().add (grid);
+        get_content_area ().append (grid);
 
         add_button (_("_Cancel"), Gtk.ResponseType.CANCEL);
         add_button (_("_Save"), Gtk.ResponseType.OK);
@@ -89,9 +91,8 @@ public class TextEntryDialog : Granite.Dialog {
         // validate entry to start with
         set_response_sensitive (Gtk.ResponseType.OK, on_modify_validate (entry.get_text ()));
 
-        show_all ();
 
-        if (run () == Gtk.ResponseType.OK)
+        if (run_dialog (this) == Gtk.ResponseType.OK)
             text = entry.get_text ();
 
         entry.changed.disconnect (on_entry_changed);

@@ -38,9 +38,8 @@ public class SearchRowModified : SearchRow {
         modified_state.set_active (0);
         modified_state.changed.connect (on_changed);
 
-        add (modified_context);
-        add (modified_state);
-        show_all ();
+        grid_add (this, modified_context);
+        grid_add (this, modified_state);
     }
 
     ~SearchRowModified () {

@@ -99,9 +99,10 @@ public class ExportDialog : Granite.Dialog {
 
         pixels_spinbutton = new Gtk.SpinButton.with_range (1, 999999, 1) {
             digits = 0,
-            max_length = 6,
             value = current_scale
         };
+
+        ((Gtk.Text) pixels_spinbutton.get_delegate ()).max_length = 6;
 
         var size_label = new Gtk.Label.with_mnemonic (_("_Size in pixels:")) {
             halign = Gtk.Align.END,
@@ -116,8 +117,9 @@ public class ExportDialog : Granite.Dialog {
         var grid = new Gtk.Grid () {
             column_spacing = 12,
             row_spacing = 6,
-            margin = 12,
-            margin_top = 0
+            margin_start = 12,
+            margin_end = 12,
+            margin_bottom = 12
         };
         grid.attach (format_label, 0, 0);
         grid.attach (format_combo, 1, 0);
@@ -129,14 +131,13 @@ public class ExportDialog : Granite.Dialog {
         grid.attach (pixels_spinbutton, 1, 3);
         grid.attach (export_metadata, 1, 4);
 
-        get_content_area ().add (grid);
+        get_content_area ().append (grid);
 
         add_button (_("_Cancel"), Gtk.ResponseType.CANCEL);
 
         export_button = add_button (_("_Export"), Gtk.ResponseType.OK);
-        export_button.can_default = true;
-        export_button.has_default = true;
-        export_button.get_style_context ().add_class (Gtk.STYLE_CLASS_SUGGESTED_ACTION);
+        set_default_response (Gtk.ResponseType.OK);
+        export_button.add_css_class ("suggested-action");
         export_button.grab_focus ();
 
         if (current_constraint == ScaleConstraint.ORIGINAL) {
@@ -148,7 +149,7 @@ public class ExportDialog : Granite.Dialog {
         format_combo.changed.connect (on_format_changed);
         pixels_spinbutton.changed.connect (on_pixels_changed);
         pixels_spinbutton.activate.connect (() => {
-            if ((pixels_spinbutton.get_text_length () > 0) && (int.parse (pixels_spinbutton.get_text ()) > 0)) {
+            if ((pixels_spinbutton.get_text ().length > 0) && (int.parse (pixels_spinbutton.get_text ()) > 0)) {
                 response (Gtk.ResponseType.OK);
             } else {
                 pixels_spinbutton.set_value (current_scale);
@@ -206,7 +207,6 @@ public class ExportDialog : Granite.Dialog {
     // it's passed qualified as ref and not as out
     public bool execute (out int scale, out ScaleConstraint constraint,
                          ref ExportFormatParameters parameters) {
-        show_all ();
 
         // if the export format mode isn't set to last (i.e., don't use the persisted settings),
         // reset the scale constraint to original size
@@ -223,7 +223,7 @@ public class ExportDialog : Granite.Dialog {
         format_set_active_text (get_label_for_parameters (parameters));
         on_format_changed ();
 
-        bool ok = (run () == Gtk.ResponseType.OK);
+        bool ok = (run_dialog (this) == Gtk.ResponseType.OK);
         if (ok) {
             int index = constraint_combo.get_active ();
             assert (index >= 0);
@@ -306,7 +306,7 @@ public class ExportDialog : Granite.Dialog {
     }
 
     private void on_pixels_changed () {
-        if ((pixels_spinbutton.get_text_length () > 0) && (pixels_spinbutton.get_value () > 0)) {
+        if ((pixels_spinbutton.get_text ().length > 0) && (pixels_spinbutton.get_value () > 0)) {
             export_button.sensitive = true;
         } else {
             export_button.sensitive = false;

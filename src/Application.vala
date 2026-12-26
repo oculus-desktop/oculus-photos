@@ -45,7 +45,7 @@ public class Photos.Application : Gtk.Application {
     private bool exiting_fired = false;
 
     construct {
-        weak Gtk.IconTheme default_theme = Gtk.IconTheme.get_default ();
+        weak Gtk.IconTheme default_theme = Gtk.IconTheme.get_for_display (Gdk.Display.get_default ());
         default_theme.add_resource_path ("/com/oculusdesktop/photos/icons");
     }
 
@@ -84,11 +84,8 @@ public class Photos.Application : Gtk.Application {
 
         gtk_settings.gtk_icon_theme_name = "elementary";
 
-        if (!gtk_settings.gtk_theme_name.has_prefix ("io.elementary")) {
-            gtk_settings.gtk_theme_name = "io.elementary.stylesheet.blueberry";
-        }
-
-        gtk_settings.gtk_application_prefer_dark_theme = true;
+        // Granite draws the app in the elementary style; photos are always shown on dark
+        Granite.StyleManager.get_default ().color_scheme = Gtk.InterfaceColorScheme.DARK;
 
         activate.connect (on_activated);
         startup.connect (on_activated);

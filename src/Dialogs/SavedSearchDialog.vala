@@ -40,11 +40,9 @@ public class SavedSearchDialog : Object {
         row_list.get (0).allow_removal (false);
 
         var ok_button = new Gtk.Button.with_label (_("Add"));
-        ok_button.can_default = true;
 
         dialog.add_action_widget (ok_button, Gtk.ResponseType.OK);
 
-        dialog.show_all ();
         set_valid (false);
     }
 
@@ -54,11 +52,9 @@ public class SavedSearchDialog : Object {
 
         // Add close button.
         var close_button = new Gtk.Button.with_label (_("Save"));
-        close_button.can_default = true;
 
         dialog.add_action_widget (close_button, Gtk.ResponseType.OK);
 
-        dialog.show_all ();
 
         // Load existing search into dialog.
         operator.set_active ((SearchOperator) saved_search.get_operator ());
@@ -99,14 +95,14 @@ public class SavedSearchDialog : Object {
 
         add_criteria = icon_button ("list-add-symbolic", Gtk.IconSize.NORMAL);
         add_criteria.tooltip_text = _("Add rule");
-        add_criteria.button_press_event.connect (on_add_criteria);
+        add_criteria.clicked.connect (on_add_criteria);
 
         row_box = new Gtk.Grid ();
         row_box.orientation = Gtk.Orientation.VERTICAL;
         row_box.row_spacing = 12;
 
         var search_grid = new Gtk.Grid ();
-        search_grid.margin = 12;
+        search_grid.margin_top = search_grid.margin_bottom = search_grid.margin_start = search_grid.margin_end = 12;
         search_grid.column_spacing = 6;
         search_grid.row_spacing = 12;
         search_grid.attach (search_label, 0, 0, 1, 1);
@@ -125,7 +121,7 @@ public class SavedSearchDialog : Object {
         dialog.transient_for = AppWindow.get_instance ();
         dialog.response.connect (on_response);
         dialog.deletable = false;
-        dialog.get_content_area ().add (search_grid);
+        dialog.get_content_area ().append (search_grid);
         dialog.set_default_response (Gtk.ResponseType.OK);
 
         dialog.add_action_widget (new Gtk.Button.with_label (_("Cancel")), Gtk.ResponseType.CANCEL);
@@ -133,14 +129,13 @@ public class SavedSearchDialog : Object {
 
     // Displays the dialog.
     public void show () {
-        dialog.run ();
+        run_dialog (dialog);
         dialog.destroy ();
     }
 
     // Adds a row of search criteria.
-    private bool on_add_criteria (ButtonEvent event) {
+    private void on_add_criteria () {
         add_text_search ();
-        return false;
     }
 
     private void add_text_search () {
@@ -152,7 +147,7 @@ public class SavedSearchDialog : Object {
     private void add_row (SearchRowContainer row) {
         if (row_list.size == 1)
             row_list.get (0).allow_removal (true);
-        row_box.add (row.get_widget ());
+        grid_add (row_box, row.get_widget ());
         row_list.add (row);
         row.remove.connect (on_remove_row);
         row.changed.connect (on_row_changed);

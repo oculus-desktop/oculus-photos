@@ -59,7 +59,7 @@ public abstract class EventsDirectoryPage : CheckerboardPage {
 
     construct {
         var merge_button = icon_button (Resources.MERGE, Gtk.IconSize.LARGE);
-        merge_button.related_action = get_action ("Merge");
+        bind_button (merge_button, get_action ("Merge"));
         merge_button.tooltip_text = _("Merge events");
 
         show_sidebar_button = MediaPage.create_sidebar_button ();
@@ -110,7 +110,6 @@ public abstract class EventsDirectoryPage : CheckerboardPage {
 
             item_context_menu.add (merge_menu_item);
             item_context_menu.add (rename_menu_item);
-            item_context_menu.show_all ();
         }
 
         return item_context_menu;
@@ -143,7 +142,7 @@ public abstract class EventsDirectoryPage : CheckerboardPage {
             var sort_menu = new Menu ();
             sort_menu.add (ascending_menu_item);
             sort_menu.add (descending_menu_item);
-            sort_menu_item.set_submenu (sort_menu);
+            sort_menu_item.submenu = sort_menu;
 
             var fullscreen_menu_item = new MenuItem.with_mnemonic (_("Fulls_creen"));
 
@@ -162,7 +161,6 @@ public abstract class EventsDirectoryPage : CheckerboardPage {
             page_context_menu.add (fullscreen_menu_item);
             page_context_menu.add (new SeparatorMenuItem ());
             page_context_menu.add (select_menu_item);
-            page_context_menu.show_all ();
         }
 
         return page_context_menu;
@@ -283,7 +281,7 @@ public abstract class EventsDirectoryPage : CheckerboardPage {
     }
 
     private void on_display_comments (Action action) {
-        bool display = ((ToggleAction) action).get_active ();
+        bool display = ((ToggleAction) action).active;
 
         set_display_comments (display);
 

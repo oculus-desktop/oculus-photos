@@ -143,26 +143,22 @@ public class Tags.Grouping : Sidebar.Grouping, Sidebar.InternalDropTargetEntry,
         return true;
     }
 
-    public bool internal_drop_received_arbitrary (Gtk.SelectionData data) {
-        if (data.get_data_type ().name () == LibraryWindow.TAG_PATH_MIME_TYPE) {
-            string old_tag_path = (string) data.get_data ();
-            assert (Tag.global.exists (old_tag_path));
+    public bool internal_drop_received_arbitrary (Sidebar.TagDrag data) {
+        string old_tag_path = data.path;
+        assert (Tag.global.exists (old_tag_path));
 
-            // if this is already a top-level tag, do a short-circuit return
-            if (HierarchicalTagUtilities.enumerate_path_components (old_tag_path).size < 2)
-                return true;
-
-            AppWindow.get_command_manager ().execute (
-                new ReparentTagCommand (Tag.for_path (old_tag_path), "/"));
-
+        // if this is already a top-level tag, do a short-circuit return
+        if (HierarchicalTagUtilities.enumerate_path_components (old_tag_path).size < 2)
             return true;
-        }
 
-        return false;
+        AppWindow.get_command_manager ().execute (
+            new ReparentTagCommand (Tag.for_path (old_tag_path), "/"));
+
+        return true;
     }
 
-    public void prepare_selection_data (Gtk.SelectionData data) {
-        ;
+    public Gdk.ContentProvider? prepare_drag_content () {
+        return null;
     }
 
     public Menu? get_sidebar_context_menu (ButtonEvent? event) {
@@ -170,9 +166,8 @@ public class Tags.Grouping : Sidebar.Grouping, Sidebar.InternalDropTargetEntry,
             context_menu = new Menu ();
 
             var new_tag_menu_item = new MenuItem.with_mnemonic (Resources.NEW_CHILD_TAG_SIDEBAR_MENU);
-            new_tag_menu_item.activate.connect (() => on_new_tag);
+            new_tag_menu_item.activate.connect (() => on_new_tag ());
             context_menu.add (new_tag_menu_item);
-            context_menu.show_all ();
         }
 
         return context_menu;
@@ -244,35 +239,31 @@ public class Tags.SidebarEntry : Sidebar.SimplePageEntry, Sidebar.RenameableEntr
         return true;
     }
 
-    public bool internal_drop_received_arbitrary (Gtk.SelectionData data) {
-        if (data.get_data_type ().name () == LibraryWindow.TAG_PATH_MIME_TYPE) {
-            string old_tag_path = (string) data.get_data ();
+    public bool internal_drop_received_arbitrary (Sidebar.TagDrag data) {
+        string old_tag_path = data.path;
 
-            // if we're dragging onto ourself, it's a no-op
-            if (old_tag_path == tag.get_path ())
-                return true;
-
-            // if we're dragging onto one of our children, it's a no-op
-            foreach (string parent_path in HierarchicalTagUtilities.enumerate_parent_paths (tag.get_path ())) {
-                if (parent_path == old_tag_path)
-                    return true;
-            }
-
-            assert (Tag.global.exists (old_tag_path));
-
-            // if we're dragging onto our parent, it's a no-op
-            Tag old_tag = Tag.for_path (old_tag_path);
-            Tag old_tag_parent = old_tag.get_hierarchical_parent ();
-            if (old_tag_parent != null && old_tag_parent.get_path () == tag.get_path ())
-                return true;
-
-            AppWindow.get_command_manager ().execute (
-                new ReparentTagCommand (old_tag, tag.get_path ()));
-
+        // if we're dragging onto ourself, it's a no-op
+        if (old_tag_path == tag.get_path ())
             return true;
+
+        // if we're dragging onto one of our children, it's a no-op
+        foreach (string parent_path in HierarchicalTagUtilities.enumerate_parent_paths (tag.get_path ())) {
+            if (parent_path == old_tag_path)
+                return true;
         }
 
-        return false;
+        assert (Tag.global.exists (old_tag_path));
+
+        // if we're dragging onto our parent, it's a no-op
+        Tag old_tag = Tag.for_path (old_tag_path);
+        Tag old_tag_parent = old_tag.get_hierarchical_parent ();
+        if (old_tag_parent != null && old_tag_parent.get_path () == tag.get_path ())
+            return true;
+
+        AppWindow.get_command_manager ().execute (
+            new ReparentTagCommand (old_tag, tag.get_path ()));
+
+        return true;
     }
 
     public Icon? get_sidebar_open_icon () {
@@ -287,8 +278,7 @@ public class Tags.SidebarEntry : Sidebar.SimplePageEntry, Sidebar.RenameableEntr
         return false;
     }
 
-    public void prepare_selection_data (Gtk.SelectionData data) {
-        data.set (Gdk.Atom.intern_static_string (LibraryWindow.TAG_PATH_MIME_TYPE), 0,
-                  tag.get_path ().data);
+    public Gdk.ContentProvider? prepare_drag_content () {
+        return new Gdk.ContentProvider.for_value (new Sidebar.TagDrag (tag.get_path ()));
     }
 }

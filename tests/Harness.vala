@@ -35,8 +35,8 @@ namespace Harness {
             return;
         }
 
-        unowned string[]? args = null;
-        Gtk.init (ref args);
+        Gtk.init ();
+        Granite.init ();
 
         // A bus of its own: the app claims a name there, and suites run side by side. After GTK has connected to the
         // display, which starting the bus would hide
@@ -90,7 +90,7 @@ namespace Harness {
             var progress = new ProgressDialog (null, "Loading");
             library_window = new LibraryWindow (progress.monitor);
             progress.destroy ();
-            library_window.show_all ();
+            library_window.present ();
         }
 
         spin ();

@@ -31,7 +31,8 @@ public class PreferencesDialog {
     private static PreferencesDialog preferences_dialog;
 
     private Granite.Dialog dialog;
-    private Gtk.FileChooserButton library_dir_button;
+    private Gtk.Button library_dir_button;
+    private Gtk.Label library_dir_name;
     private string? lib_dir = null;
     private Gtk.ComboBoxText default_raw_developer_combo;
     private GLib.Settings file_settings;
@@ -43,13 +44,26 @@ public class PreferencesDialog {
         dialog.width_request = 450;
         dialog.resizable = false;
         dialog.deletable = false;
-        dialog.delete_event.connect (on_delete);
-        dialog.map_event.connect (map_event_handler);
-        dialog.set_parent_window (AppWindow.get_instance ().get_parent_window ());
+        dialog.hide_on_close = true; // prevent widgets from getting destroyed
+        dialog.close_request.connect (on_delete);
+        dialog.transient_for = AppWindow.get_instance ();
 
         var library_header = new Granite.HeaderLabel (_("Library"));
 
-        library_dir_button = new Gtk.FileChooserButton ("", Gtk.FileChooserAction.SELECT_FOLDER);
+        // The folder and its name, as a button that opens the folder chooser
+        var button_content = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 6);
+        library_dir_name = new Gtk.Label ("") {
+            hexpand = true,
+            xalign = 0,
+            ellipsize = Pango.EllipsizeMode.END
+        };
+        button_content.append (new Gtk.Image.from_icon_name ("folder"));
+        button_content.append (library_dir_name);
+        button_content.append (new Gtk.Image.from_icon_name ("document-open-symbolic"));
+        library_dir_button = new Gtk.Button () {
+            child = button_content
+        };
+        library_dir_button.clicked.connect (choose_library_dir);
 
         var library_dir_label = new Gtk.Label.with_mnemonic (_("_Import photos to:"));
         library_dir_label.halign = Gtk.Align.END;
@@ -103,13 +117,13 @@ public class PreferencesDialog {
         library_grid.attach (default_raw_developer_label, 0, 6, 1, 1);
         library_grid.attach (default_raw_developer_combo, 1, 6, 1, 1);
 
-        library_grid.expand = true;
-        library_grid.margin = 6;
+        library_grid.hexpand = library_grid.vexpand = true;
+        library_grid.margin_top = library_grid.margin_bottom = library_grid.margin_start = library_grid.margin_end = 6;
 
         var content = dialog.get_content_area () as Gtk.Box;
-        content.margin = 6;
+        content.margin_top = content.margin_bottom = content.margin_start = content.margin_end = 6;
         content.margin_top = 0;
-        content.add (library_grid);
+        content.append (library_grid);
 
         var close_button = dialog.add_button (_("_Close"), Gtk.ResponseType.CLOSE);
         ((Gtk.Button) close_button).clicked.connect (on_close);
@@ -125,8 +139,7 @@ public class PreferencesDialog {
             preferences_dialog = new PreferencesDialog ();
         }
 
-        preferences_dialog.dialog.show_all ();
-        preferences_dialog.library_dir_button.set_current_folder (AppDirs.get_import_dir ().get_path ());
+        preferences_dialog.library_dir_name.label = AppDirs.get_import_dir ().get_basename ();
 
         // Ticket #3001: Cause the dialog to become active if the user chooses 'Preferences'
         // from the menus a second time.
@@ -141,7 +154,7 @@ public class PreferencesDialog {
 
     private bool on_delete () {
         commit_on_close ();
-        return dialog.hide_on_delete (); //prevent widgets from getting destroyed
+        return false;
     }
 
     private void on_close () {
@@ -166,16 +179,19 @@ public class PreferencesDialog {
         file_settings.set_string ("raw-developer-default", raw_developer_from_combo ().to_string ());
     }
 
-    private void on_current_folder_changed () {
-        lib_dir = library_dir_button.get_filename ();
-    }
-
-    private bool map_event_handler () {
-        // Set the signal for the lib dir button after the dialog is displayed,
-        // because the FileChooserButton has a nasty habbit of selecting a
-        // different folder when displayed if the provided path doesn't exist.
-        // See ticket #3000 for more info.
-        library_dir_button.current_folder_changed.connect (on_current_folder_changed);
-        return true;
+    private void choose_library_dir () {
+        var chooser = new Gtk.FileDialog () {
+            modal = true,
+            initial_folder = File.new_for_path (lib_dir ?? AppDirs.get_import_dir ().get_path ())
+        };
+        chooser.select_folder.begin (dialog, null, (obj, res) => {
+            try {
+                var folder = chooser.select_folder.end (res);
+                lib_dir = folder.get_path ();
+                library_dir_name.label = folder.get_basename ();
+            } catch (Error e) {
+                debug ("No folder chosen: %s", e.message);
+            }
+        });
     }
 }

@@ -59,6 +59,7 @@ public abstract class Page : Gtk.Box {
     protected MenuItem email_menuitem;
 
     protected Gtk.ScrolledWindow scrolled = new Gtk.ScrolledWindow ();
+    protected Gtk.Overlay overlay = new Gtk.Overlay ();
 
     public bool in_view { get; private set; default = false; }
     public string page_name { get; construct set; }
@@ -81,7 +82,9 @@ public abstract class Page : Gtk.Box {
         focusable = true;
         scrolled.hexpand = true;
         scrolled.vexpand = true;
-        append (scrolled);
+        // Tool windows are drawn over the view
+        overlay.child = scrolled;
+        append (overlay);
 
         // The keys that open a context menu
         var menu_keys = new Gtk.ShortcutController ();
@@ -247,6 +250,23 @@ public abstract class Page : Gtk.Box {
         destroyed ();
 
         debug ("Page %s Destroyed", page_name);
+    }
+
+    public Gtk.Adjustment get_hadjustment () {
+        return scrolled.hadjustment;
+    }
+
+    public Gtk.Adjustment get_vadjustment () {
+        return scrolled.vadjustment;
+    }
+
+    public void set_policy (Gtk.PolicyType horizontal, Gtk.PolicyType vertical) {
+        scrolled.set_policy (horizontal, vertical);
+    }
+
+    // Whether the pointer is drawing a selection, so nothing should be dragged
+    public virtual bool is_drag_selecting () {
+        return false;
     }
 
     public ActionGroup get_action_group () {

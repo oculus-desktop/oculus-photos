@@ -113,7 +113,12 @@ public abstract class PageWindow : Gtk.ApplicationWindow {
             return false;
         }
 
-        return current_page != null && current_page.notify_app_key_pressed (new KeyEvent (keyval, keycode, state));
+        return on_window_key_pressed (new KeyEvent (keyval, keycode, state));
+    }
+
+    // Keys reach the window before the widget that has the focus
+    protected virtual bool on_window_key_pressed (KeyEvent event) {
+        return current_page != null && current_page.notify_app_key_pressed (event);
     }
 
     private void on_key_released (uint keyval, uint keycode, Gdk.ModifierType state) {

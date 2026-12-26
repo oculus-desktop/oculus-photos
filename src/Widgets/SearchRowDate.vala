@@ -21,8 +21,8 @@
 public class SearchRowDate : SearchRow {
     private const string DATE_FORMAT = "%x";
     private Gtk.ComboBoxText context;
-    private Granite.Widgets.DatePicker datepicker_one;
-    private Granite.Widgets.DatePicker datepicker_two;
+    private Granite.DatePicker datepicker_one;
+    private Granite.DatePicker datepicker_two;
     private Gtk.Label and;
 
     public SearchRowDate (SearchRowContainer parent) {
@@ -38,16 +38,15 @@ public class SearchRowDate : SearchRow {
         context.set_active (0);
         context.changed.connect (on_changed);
 
-        datepicker_one = new Granite.Widgets.DatePicker ();
-        datepicker_two = new Granite.Widgets.DatePicker ();
+        datepicker_one = new Granite.DatePicker ();
+        datepicker_two = new Granite.DatePicker ();
 
         and = new Gtk.Label (_("and"));
 
-        add (context);
-        add (datepicker_one);
-        add (and);
-        add (datepicker_two);
-        show_all ();
+        grid_add (this, context);
+        grid_add (this, datepicker_one);
+        grid_add (this, and);
+        grid_add (this, datepicker_two);
 
         update_datepickers ();
     }

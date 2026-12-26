@@ -70,13 +70,13 @@ public class LibraryPhotoPage : EditingHostPage {
             // Back Button
             var back_button = new Gtk.Button ();
             back_button.clicked.connect (return_to_collection);
-            back_button.get_style_context ().add_class ("back-button");
+            back_button.add_css_class ("back-button");
             back_button.can_focus = false;
             back_button.valign = Gtk.Align.CENTER;
             back_button.vexpand = false;
             back_button.visible = false;
             back_button.label = last_name;
-            header_box.pack_start (back_button);
+            header_box.append (back_button);
         }
 
         return header_box;
@@ -241,7 +241,7 @@ public class LibraryPhotoPage : EditingHostPage {
     }
 
     private void on_raw_developer_changed (Action action, Action current) {
-        developer_changed ((RawDeveloper) ((RadioAction) current).get_current_value ());
+        developer_changed ((RawDeveloper) ((RadioAction) current).current_value);
     }
 
     protected virtual void developer_changed (RawDeveloper rd) {
@@ -284,7 +284,7 @@ public class LibraryPhotoPage : EditingHostPage {
     public void display_for_collection (CollectionPage return_page, Photo photo,
                                         ViewCollection? view = null) {
         this.return_page = return_page;
-        return_page.destroy.connect (on_page_destroyed);
+        return_page.destroyed.connect (on_page_destroyed);
 
         display_copy_of (view != null ? view : return_page.get_view (), photo);
     }
@@ -403,8 +403,8 @@ public class LibraryPhotoPage : EditingHostPage {
         base.notify_photo_backing_missing (photo, missing);
     }
 
-    public override bool key_press_event (KeyEvent event) {
-        if (base.key_press_event != null && base.key_press_event (event) == true)
+    protected override bool on_app_key_pressed (KeyEvent event) {
+        if (base.on_app_key_pressed (event))
             return true;
 
         bool handled = true;
@@ -482,9 +482,7 @@ public class LibraryPhotoPage : EditingHostPage {
 
     private Menu get_context_menu () {
         if (item_context_menu == null) {
-            item_context_menu = new Menu () {
-                attach_widget = this
-            };
+            item_context_menu = new Menu ();
 
             var metadata_menu_item = new CheckMenuItem.with_mnemonic (_("Edit Photo In_fo"));
             var metadata_action = get_common_action ("CommonDisplayMetadataSidebar");
@@ -527,7 +525,7 @@ public class LibraryPhotoPage : EditingHostPage {
             var raw_developer_menu = new Menu ();
             raw_developer_menu.add (raw_developer_app_menu_item);
             raw_developer_menu.add (raw_developer_camera_menu_item);
-            raw_developer_menu_item.set_submenu (raw_developer_menu);
+            raw_developer_menu_item.submenu = raw_developer_menu;
 
             var adjust_datetime_menu_item = new MenuItem.with_mnemonic (Resources.ADJUST_DATE_TIME_MENU);
             var adjust_datetime_action = get_action ("AdjustDateTime");
@@ -563,7 +561,7 @@ public class LibraryPhotoPage : EditingHostPage {
 
             var contractor_menu_item = new MenuItem.with_mnemonic (_("Other Actions"));
             contractor_submenu = new Menu ();
-            contractor_menu_item.set_submenu (contractor_submenu);
+            contractor_menu_item.submenu = contractor_submenu;
             contractor_submenu.add (print_menu_item);
             contractor_submenu.add (export_menu_item);
             contractor_submenu.add (wallpaper_menuitem);
@@ -600,7 +598,6 @@ public class LibraryPhotoPage : EditingHostPage {
             item_context_menu.add (new SeparatorMenuItem ());
             item_context_menu.add (remove_menu_item);
             item_context_menu.add (trash_menu_item);
-            item_context_menu.show_all ();
         }
 
         populate_contractor_menu (contractor_submenu);

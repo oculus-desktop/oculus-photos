@@ -132,32 +132,33 @@ public class StraightenTool : EditingTool {
             angle_slider.set_value (0.0);
             angle_slider.set_draw_value (false);
 
-            description_label.set_padding (CONTROL_SPACING, 0);
-            angle_label.set_padding (0, 0);
+            description_label.margin_start = description_label.margin_end = CONTROL_SPACING;
+            description_label.margin_top = description_label.margin_bottom = 0;
+            angle_label.margin_start = angle_label.margin_end = 0;
+            angle_label.margin_top = angle_label.margin_bottom = 0;
             angle_label.set_size_request (MIN_LABEL_SIZE, -1);
 
             Gtk.Box slider_layout = new Gtk.Box (Gtk.Orientation.HORIZONTAL, CONTROL_SPACING);
-            slider_layout.pack_start (angle_slider, true, true, 0);
+            slider_layout.append (angle_slider);
 
             Gtk.Box button_layout = new Gtk.Box (Gtk.Orientation.HORIZONTAL, CONTROL_SPACING);
             cancel_button.set_size_request (MIN_BUTTON_SIZE, -1);
             reset_button.set_size_request (MIN_BUTTON_SIZE, -1);
             ok_button.set_size_request (MIN_BUTTON_SIZE, -1);
-            button_layout.pack_start (cancel_button, true, true, 0);
-            button_layout.pack_start (reset_button, true, true, 0);
-            button_layout.pack_start (ok_button, true, true, 0);
+            button_layout.append (cancel_button);
+            button_layout.append (reset_button);
+            button_layout.append (ok_button);
 
             Gtk.Box main_layout = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0);
-            main_layout.pack_start (description_label, true, true, 0);
-            main_layout.pack_start (slider_layout, true, true, 0);
-            main_layout.pack_start (angle_label, true, true, 0);
-            main_layout.pack_start (button_layout, true, true, 0);
+            main_layout.append (description_label);
+            main_layout.append (slider_layout);
+            main_layout.append (angle_label);
+            main_layout.append (button_layout);
 
-            content_area.add (main_layout);
+            grid_add (content_area, main_layout);
 
             reset_button.clicked.connect (on_reset_clicked);
 
-            set_position (Gtk.WindowPosition.CENTER_ON_PARENT);
         }
 
         private void on_reset_clicked () {
@@ -388,7 +389,7 @@ public class StraightenTool : EditingTool {
         prepare_image ();
 
         // set crosshair cursor
-        canvas.drawing_window.set_cursor (new Gdk.Cursor.for_display (Gdk.Display.get_default (), CursorType.CROSSHAIR));
+        canvas.drawing_widget.set_cursor_from_name (CursorType.CROSSHAIR.to_name ());
 
         window = new StraightenToolWindow (canvas.container);
         bind_window_handlers ();
@@ -401,7 +402,6 @@ public class StraightenTool : EditingTool {
         window.angle_label.set_text (tmp);
 
         high_qual_repaint ();
-        window.show_all ();
     }
 
     /**
@@ -418,7 +418,7 @@ public class StraightenTool : EditingTool {
 
         if (canvas != null) {
             unbind_canvas_handlers (canvas);
-            canvas.drawing_window.set_cursor (null);
+            canvas.drawing_widget.set_cursor_from_name (null);
         }
 
         base.deactivate ();
@@ -432,15 +432,19 @@ public class StraightenTool : EditingTool {
         canvas.resized_scaled_pixbuf.disconnect (on_resized_pixbuf);
     }
 
+    private void on_window_key_pressed (KeyEvent event) {
+        on_keypress (event);
+    }
+
     private void bind_window_handlers () {
-        window.key_press_event.connect (on_keypress);
+        window.key_pressed.connect (on_window_key_pressed);
         window.ok_button.clicked.connect (on_ok_clicked);
         window.cancel_button.clicked.connect (notify_cancel);
         window.angle_slider.value_changed.connect (on_angle_changed);
     }
 
     private void unbind_window_handlers () {
-        window.key_press_event.disconnect (on_keypress);
+        window.key_pressed.disconnect (on_window_key_pressed);
         window.ok_button.clicked.disconnect (on_ok_clicked);
         window.cancel_button.clicked.disconnect (notify_cancel);
         window.angle_slider.value_changed.disconnect (on_angle_changed);
@@ -496,8 +500,8 @@ public class StraightenTool : EditingTool {
      *      it's not used.
      */
     public override void paint (Cairo.Context ctx) {
-        int w = canvas.drawing_window.get_width () * scale_factor;
-        int h = canvas.drawing_window.get_height () * scale_factor;
+        int w = canvas.drawing_widget.get_width () * scale_factor;
+        int h = canvas.drawing_widget.get_height () * scale_factor;
 
         // fill region behind the rotation surface with neutral color
         canvas.default_ctx.identity_matrix ();

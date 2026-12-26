@@ -52,7 +52,7 @@ public abstract class AppWindow : PageWindow {
     public const string ACTION_SET_WALLPAPER = "set-wallpaper";
     public const string ACTION_SEND_EMAIL = "send-email";
 
-    private const ActionEntry[] ACTION_ENTRIES = {
+    private const GLib.ActionEntry[] ACTION_ENTRIES = {
         { ACTION_FULLSCREEN, on_fullscreen },
         { ACTION_JUMP_TO_FILE, on_jump_to_file },
         { ACTION_QUIT, on_quit },

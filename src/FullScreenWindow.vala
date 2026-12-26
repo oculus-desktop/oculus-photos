@@ -27,25 +27,12 @@ public class FullscreenWindow : PageWindow {
     private Gtk.ToggleButton pin_button;
     private int64 left_toolbar_time = 0;
     private bool switched_to = false;
+    private double pointer_y = 0;
 
     public bool auto_dismiss_toolbar { get; set; default = true; }
 
     public FullscreenWindow (Page page) {
         set_current_page (page);
-
-        ui.ensure_update ();
-
-        Gtk.AccelGroup accel_group = ui.get_accel_group ();
-        if (accel_group != null)
-            add_accel_group (accel_group);
-
-        set_screen (AppWindow.get_instance ().get_screen ());
-
-        // Needed so fullscreen will occur on correct monitor in multi-monitor setups
-        Gdk.Rectangle monitor = get_monitor_geometry ();
-        move (monitor.x, monitor.y);
-
-        set_border_width (0);
 
         pin_button = new Gtk.ToggleButton ();
         pin_button.child = icon_image ("view-pin-symbolic", Gtk.IconSize.LARGE);
@@ -58,8 +45,9 @@ public class FullscreenWindow : PageWindow {
 
         toolbar = page.get_toolbar ();
         toolbar.halign = Gtk.Align.CENTER;
-        toolbar.margin = 6;
-        toolbar.get_style_context ().add_class ("overlay-toolbar");
+        toolbar.margin_top = toolbar.margin_bottom = 6;
+        toolbar.margin_start = toolbar.margin_end = 6;
+        toolbar.add_css_class ("overlay-toolbar");
 
         if (page is SlideshowPage) {
             // slideshow page doesn't own toolbar to hide it, subscribe to signal instead
@@ -78,58 +66,62 @@ public class FullscreenWindow : PageWindow {
         revealer.halign = Gtk.Align.CENTER;
         revealer.valign = Gtk.Align.END;
         revealer.transition_type = Gtk.RevealerTransitionType.CROSSFADE;
-        revealer.add (toolbar);
+        revealer.child = toolbar;
 
         var overlay = new Gtk.Overlay ();
-        overlay.add (page);
+        overlay.child = page;
         overlay.add_overlay (revealer);
 
-        add (overlay);
+        child = overlay;
 
-        // call to set_default_size () saves one repaint caused by changing
-        // size from default to full screen. In slideshow mode, this change
-        // also causes pixbuf cache updates, so it really saves some work.
-        set_default_size (monitor.width, monitor.height);
+        var motion = new Gtk.EventControllerMotion ();
+        motion.motion.connect ((x, y) => {
+            pointer_y = y;
+            if (!revealer.reveal_child) {
+                invoke_toolbar ();
+            }
+        });
+        motion.leave.connect (() => {
+            pointer_y = 0;
+        });
+        ((Gtk.Widget) this).add_controller (motion);
 
-        // need to create a Gdk.Window to set masks
-        fullscreen ();
-        show_all ();
+        var keys = new Gtk.EventControllerKey ();
+        keys.propagation_phase = Gtk.PropagationPhase.CAPTURE;
+        keys.key_pressed.connect ((keyval) => {
+            // check for an escape/abort
+            if (keyval == Gdk.Key.F11 || keyval == Gdk.Key.Escape) {
+                on_close ();
+                return true;
+            }
 
-        // capture motion events to show the toolbar
-        add_events (Gdk.EventMask.POINTER_MOTION_MASK);
+            return false;
+        });
+        ((Gtk.Widget) this).add_controller (keys);
+
+        close_request.connect (() => {
+            on_close ();
+            AppWindow.get_instance ().close ();
+            return true;
+        });
+
+        // on the monitor the app's window is on
+        var monitor = AppWindow.get_instance ().get_display ().get_monitor_at_surface (
+            AppWindow.get_instance ().get_surface ());
+        set_default_size (monitor.get_geometry ().width, monitor.get_geometry ().height);
+        fullscreen_on_monitor (monitor);
+
+        map.connect (() => {
+            if (!switched_to) {
+                get_current_page ().switched_to ();
+                switched_to = true;
+            }
+        });
 
         // start off with toolbar invoked, as a clue for the user
         invoke_toolbar ();
 
         page.grab_focus ();
-    }
-
-    private Gdk.Rectangle get_monitor_geometry () {
-        var monitor = get_display ().get_monitor_at_window (AppWindow.get_instance ().get_window ());
-        return monitor.get_geometry ();
-    }
-
-    public override bool configure_event (Gdk.EventConfigure event) {
-        bool result = base.configure_event (event);
-
-        if (!switched_to) {
-            get_current_page ().switched_to ();
-            switched_to = true;
-        }
-
-        return result;
-    }
-
-    public override bool key_press_event (KeyEvent event) {
-        // check for an escape/abort
-        switch (Gdk.keyval_name (event.keyval)) {
-            case "F11":
-            case "Escape":
-                on_close ();
-                return true;
-        }
-
-        return (base.key_press_event != null) ? base.key_press_event (event) : false;
     }
 
     private void on_close () {
@@ -142,7 +134,7 @@ public class FullscreenWindow : PageWindow {
         on_close ();
     }
 
-    public override void destroy () {
+    public override void dispose () {
         Page? page = get_current_page ();
         clear_current_page ();
 
@@ -151,46 +143,16 @@ public class FullscreenWindow : PageWindow {
             page.switching_from ();
         }
 
-        base.destroy ();
-    }
-
-    public override bool delete_event (Gdk.EventAny event) {
-        on_close ();
-        AppWindow.get_instance ().destroy ();
-
-        return true;
-    }
-
-    public override bool motion_notify_event (MotionEvent event) {
-        if (!revealer.reveal_child) {
-            invoke_toolbar ();
-        }
-
-        return (base.motion_notify_event != null) ? base.motion_notify_event (event) : false;
+        base.dispose ();
     }
 
     private bool is_pointer_in_toolbar () {
-        var seat = get_display ().get_default_seat ();
-        if (seat == null) {
-            debug ("No seat for display");
-
-            return false;
-        }
-
-        int py;
-        seat.get_pointer ().get_position (null, null, out py);
-
-        Gtk.Allocation toolbar_alloc;
-        toolbar.get_allocation (out toolbar_alloc);
-
-        var screen_rect = get_monitor_geometry ();
-
-        int threshold = screen_rect.height;
+        int threshold = get_height ();
         if (revealer.reveal_child) {
-            threshold -= toolbar_alloc.height;
+            threshold -= toolbar.get_height ();
         }
 
-        return py >= threshold;
+        return pointer_y >= threshold;
     }
 
     private void invoke_toolbar () {

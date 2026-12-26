@@ -233,25 +233,29 @@ public class TextAction {
     }
 }
 
-public class SearchFilterEntry : Gtk.SearchEntry {
+public class SearchFilterEntry : Gtk.Box {
+    private Gtk.SearchEntry entry = new Gtk.SearchEntry ();
     private SearchViewFilter? search_filter = null;
 
+    public signal void activate ();
+
     public SearchFilterEntry () {
-        placeholder_text = _("Search Photos");
-        search_changed.connect ( () => on_search_text_changed ());
-        key_press_event.connect (on_escape_key);
+        entry.placeholder_text = _("Search Photos");
+        entry.hexpand = true;
+        entry.search_changed.connect (() => update ());
+        entry.stop_search.connect (() => entry.text = "");
+        entry.activate.connect (() => activate ());
+        append (entry);
     }
 
-    private bool on_escape_key (KeyEvent e) {
-        if (Gdk.keyval_name (e.keyval) == "Escape") {
-            text = "";
-        }
-
-        return false;
+    public override bool grab_focus () {
+        return entry.grab_focus ();
     }
 
-    private void on_search_text_changed () {
-        update ();
+    // Whether the text is being typed into
+    public bool is_typing () {
+        var focused = root != null ? root.get_focus () : null;
+        return focused != null && focused.is_ancestor (entry);
     }
 
     public void set_view_filter (SearchViewFilter search_filter) {
@@ -276,7 +280,7 @@ public class SearchFilterEntry : Gtk.SearchEntry {
         }
 
         assert (null != search_filter);
-        search_filter.set_search_filter (text);
+        search_filter.set_search_filter (entry.text);
 
         // Send update to view collection.
         search_filter.refresh ();

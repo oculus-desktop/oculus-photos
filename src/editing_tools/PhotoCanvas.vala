@@ -37,17 +37,17 @@ public abstract class EditingTools.PhotoCanvas : Object {
     public Dimensions surface_dim { get; set construct; }
     public Gdk.Pixbuf scaled_pixbuf { get; set construct; }
     public Gdk.Rectangle scaled_position { get; set construct; }
-    public Gdk.Window drawing_window { get; construct; }
+    public Gtk.Widget drawing_widget { get; construct; }
     public Gtk.Window container { get; construct; }
     public Photo photo { get; construct; }
 
     private Cairo.Surface scaled;
 
-    protected PhotoCanvas (Gtk.Window container, Gdk.Window drawing_window, Photo photo,
+    protected PhotoCanvas (Gtk.Window container, Gtk.Widget drawing_widget, Photo photo,
                            Cairo.Context default_ctx, Dimensions surface_dim, Gdk.Pixbuf scaled_pixbuf, Gdk.Rectangle scaled_position) {
         Object (
             container: container,
-            drawing_window: drawing_window,
+            drawing_widget: drawing_widget,
             photo: photo,
             default_ctx: default_ctx,
             surface_dim: surface_dim,
@@ -293,11 +293,7 @@ public abstract class EditingTools.PhotoCanvas : Object {
     }
 
     public void invalidate_area (Box area) {
-        Gdk.Rectangle rect = area.get_rectangle ();
-        rect.x += scaled_position.x;
-        rect.y += scaled_position.y;
-
-        drawing_window.invalidate_rect (rect, false);
+        drawing_widget.queue_draw ();
     }
 
     private Cairo.Surface pixbuf_to_surface (Cairo.Context default_ctx, Gdk.Pixbuf pixbuf,

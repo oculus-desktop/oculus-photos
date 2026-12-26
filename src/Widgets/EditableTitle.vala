@@ -19,12 +19,12 @@
 * Authored by: Corentin Noël <corentin@elementary.io>
 */
 
-public class EditableTitle : Gtk.EventBox {
+public class EditableTitle : Gtk.Box {
     public signal void changed (string new_title);
     private Gtk.Label title;
     private Gtk.Entry entry;
     private Gtk.Stack stack;
-    private Gtk.Grid grid;
+    private Gtk.Box grid;
 
     public string text {
         get {
@@ -55,59 +55,46 @@ public class EditableTitle : Gtk.EventBox {
 
     public EditableTitle (string? title_name) {
         valign = Gtk.Align.CENTER;
-        events |= Gdk.EventMask.ENTER_NOTIFY_MASK;
-        events |= Gdk.EventMask.LEAVE_NOTIFY_MASK;
-        events |= Gdk.EventMask.BUTTON_PRESS_MASK;
 
         title = new Gtk.Label (title_name);
         title.ellipsize = Pango.EllipsizeMode.END;
-        title.get_style_context ().add_class ("h3");
+        title.add_css_class ("h3");
         title.hexpand = true;
-        ((Gtk.Misc) title).xalign = 0;
+        title.xalign = 0;
 
         var edit_button = new Gtk.Button ();
         edit_button.child = icon_image ("document-edit-symbolic", Gtk.IconSize.NORMAL);
-        edit_button.get_style_context ().add_class (Gtk.STYLE_CLASS_FLAT);
+        edit_button.add_css_class ("flat");
         var button_revealer = new Gtk.Revealer ();
         button_revealer.valign = Gtk.Align.CENTER;
         button_revealer.transition_type = Gtk.RevealerTransitionType.CROSSFADE;
-        button_revealer.add (edit_button);
+        button_revealer.child = edit_button;
 
-        grid = new Gtk.Grid ();
+        grid = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 12);
         grid.valign = Gtk.Align.CENTER;
-        grid.column_spacing = 12;
-        grid.add (title);
-        grid.add (button_revealer);
+        grid.append (title);
+        grid.append (button_revealer);
 
         entry = new Gtk.Entry ();
         entry.secondary_icon_name = "go-jump-symbolic";
 
         stack = new Gtk.Stack ();
         stack.transition_type = Gtk.StackTransitionType.CROSSFADE;
-        stack.add (grid);
-        stack.add (entry);
-        add (stack);
+        stack.add_child (grid);
+        stack.add_child (entry);
+        stack.hexpand = true;
+        append (stack);
 
-        enter_notify_event.connect ((event) => {
-            if (event.detail != Gdk.NotifyType.INFERIOR) {
-                button_revealer.set_reveal_child (true);
-            }
+        var motion = new Gtk.EventControllerMotion ();
+        motion.enter.connect (() => button_revealer.set_reveal_child (true));
+        motion.leave.connect (() => button_revealer.set_reveal_child (false));
+        add_controller (motion);
 
-            return false;
-        });
-
-        leave_notify_event.connect ((event) => {
-            if (event.detail != Gdk.NotifyType.INFERIOR) {
-                button_revealer.set_reveal_child (false);
-            }
-
-            return false;
-        });
-
-        button_press_event.connect ((event) => {
+        var click = new Gtk.GestureClick ();
+        click.pressed.connect (() => {
             editing = true;
-            return false;
         });
+        title.add_controller (click);
 
         edit_button.clicked.connect (() => {
             editing = true;
@@ -117,12 +104,13 @@ public class EditableTitle : Gtk.EventBox {
             editing = false;
         });
 
-        entry.focus_out_event.connect ((event) => {
+        var focus = new Gtk.EventControllerFocus ();
+        focus.leave.connect (() => {
             editing = false;
-            return false;
         });
+        entry.add_controller (focus);
 
-        entry.icon_release.connect ((p0, p1) => {
+        entry.icon_release.connect ((p0) => {
             if (p0 == Gtk.EntryIconPosition.SECONDARY) {
                 editing = false;
             }

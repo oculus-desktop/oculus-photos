@@ -62,6 +62,23 @@ public class CheckMenuItem : MenuItem {
 }
 
 public class RadioMenuItem : CheckMenuItem {
+    // Choosing one never clears it; its action's group clears the others
+    public RadioMenuItem.with_mnemonic (RadioMenuItem? group, string label) {
+        this.label = label;
+        activate.connect (() => {
+            active = true;
+            toggled ();
+        });
+    }
+
+    public RadioMenuItem.with_mnemonic_from_widget (RadioMenuItem group, string label) {
+        this.label = label;
+        activate.connect (() => {
+            active = true;
+            toggled ();
+        });
+    }
+
     public RadioMenuItem.for_radio_action (RadioAction action, string? label = null) {
         this.label = label ?? action.label ?? "";
         accelerator = action.accelerator;

@@ -40,9 +40,8 @@ public class SearchRowMediaType : SearchRow {
         media_type.set_active (0);
         media_type.changed.connect (on_changed);
 
-        add (media_context);
-        add (media_type);
-        show_all ();
+        grid_add (this, media_context);
+        grid_add (this, media_type);
     }
 
     ~SearchRowMediaType () {

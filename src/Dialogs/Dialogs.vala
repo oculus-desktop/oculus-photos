@@ -29,13 +29,12 @@ private static bool negate_affirm_question (string message, string title) {
         Gtk.ButtonsType.NONE
     );
     dialog.transient_for = AppWindow.get_instance ();
-    dialog.set_urgency_hint (true);
     dialog.add_button (_("_Cancel"), Gtk.ResponseType.NO);
 
     var delete_button = (Gtk.Button) dialog.add_button (_("_Delete"), Gtk.ResponseType.YES);
-    delete_button.get_style_context ().add_class (Gtk.STYLE_CLASS_DESTRUCTIVE_ACTION);
+    delete_button.add_css_class ("destructive-action");
 
-    bool response = (dialog.run () == Gtk.ResponseType.YES);
+    bool response = (run_dialog (dialog) == Gtk.ResponseType.YES);
 
     dialog.destroy ();
 
@@ -77,9 +76,9 @@ public bool confirm_warn_developer_changed (int number) {
     dialog.transient_for = AppWindow.get_instance ();
 
     var switch_button = (Gtk.Button) dialog.add_button (_("_Switch Developer"), Gtk.ResponseType.YES);
-    switch_button.get_style_context ().add_class (Gtk.STYLE_CLASS_DESTRUCTIVE_ACTION);
+    switch_button.add_css_class ("destructive-action");
 
-    int response = dialog.run ();
+    int response = run_dialog (dialog);
     dialog.destroy ();
 
     return response == Gtk.ResponseType.YES;
@@ -101,14 +100,16 @@ public File? choose_file (string current_file_basename) {
         _("_Save"),
         _("_Cancel")
     );
-    chooser.set_do_overwrite_confirmation (true);
-    chooser.set_current_folder (current_export_dir.get_path ());
+    try {
+        chooser.set_current_folder (File.new_for_path (current_export_dir.get_path ()));
+    } catch (Error e) {
+        debug ("Unable to open the folder: %s", e.message);
+    }
     chooser.set_current_name (current_file_basename);
-    chooser.set_local_only (false);
 
     File file = null;
-    if (chooser.run () == Gtk.ResponseType.ACCEPT) {
-        file = File.new_for_path (chooser.get_filename ());
+    if (run_native_dialog (chooser) == Gtk.ResponseType.ACCEPT) {
+        file = File.new_for_path (chooser.get_file ().get_path ());
         current_export_dir = file.get_parent ();
     }
 
@@ -131,12 +132,15 @@ public File? choose_dir (string? user_title = null) {
         _("_Select"),
         _("_Cancel")
     );
-    chooser.set_current_folder (current_export_dir.get_path ());
-    chooser.set_local_only (false);
+    try {
+        chooser.set_current_folder (File.new_for_path (current_export_dir.get_path ()));
+    } catch (Error e) {
+        debug ("Unable to open the folder: %s", e.message);
+    }
 
     File dir = null;
-    if (chooser.run () == Gtk.ResponseType.ACCEPT) {
-        dir = File.new_for_path (chooser.get_filename ());
+    if (run_native_dialog (chooser) == Gtk.ResponseType.ACCEPT) {
+        dir = File.new_for_path (chooser.get_file ().get_path ());
         current_export_dir = dir;
     }
 
@@ -589,13 +593,13 @@ public bool report_manifest (ImportManifest manifest, bool show_dest_id,
         save_results_button.set_visible (manifest.success.size < manifest.all.size);
         add_codecs_button (dialog, manifest);
 
-        var ok_button = dialog.add_button (_("_Done"), Gtk.ResponseType.OK);
+        dialog.add_button (_("_Done"), Gtk.ResponseType.OK);
 
-        dialog.set_default (ok_button);
+        dialog.set_default_response (Gtk.ResponseType.OK);
         dialog_response = run_import_report (dialog);
         dialog.destroy ();
 
-        var dialog_parent = (Gtk.Window) dialog.get_parent ();
+        var dialog_parent = dialog.transient_for;
 
         if (dialog_response == ImportUI.SAVE_RESULTS_RESPONSE_ID) {
             save_import_results (dialog_parent, create_result_report_from_manifest (manifest));
@@ -617,10 +621,10 @@ public bool report_manifest (ImportManifest manifest, bool show_dest_id,
 
         add_codecs_button (dialog, manifest);
 
-        var no_button = dialog.add_button (question.no_button, Gtk.ResponseType.NO);
+        dialog.add_button (question.no_button, Gtk.ResponseType.NO);
 
         dialog.add_button (question.yes_button, Gtk.ResponseType.YES);
-        dialog.set_default (no_button);
+        dialog.set_default_response (Gtk.ResponseType.NO);
 
         dialog_response = run_import_report (dialog);
         while (dialog_response == ImportUI.SAVE_RESULTS_RESPONSE_ID) {
@@ -646,15 +650,11 @@ private void add_codecs_button (Gtk.Dialog dialog, ImportManifest manifest) {
 
 // Runs the report, opening Software as often as its button asks, until another button closes it
 private int run_import_report (Gtk.Dialog dialog) {
-    var response = dialog.run ();
+    var response = run_dialog (dialog);
     while (response == ImportUI.GET_CODECS_RESPONSE_ID) {
-        try {
-            Gtk.show_uri_on_window (dialog, EXTRA_CODECS_URI, Gdk.CURRENT_TIME);
-        } catch (Error e) {
-            warning ("Unable to open Software: %s", e.message);
-        }
+        new Gtk.UriLauncher (EXTRA_CODECS_URI).launch.begin (dialog, null);
 
-        response = dialog.run ();
+        response = run_dialog (dialog);
     }
 
     return response;
@@ -668,14 +668,15 @@ internal void save_import_results (Gtk.Window? chooser_dialog_parent, string res
         _("_Save"),
         _("_Cancel")
     );
-    chooser_dialog.set_do_overwrite_confirmation (true);
-    chooser_dialog.set_current_folder (Environment.get_home_dir ());
+    try {
+        chooser_dialog.set_current_folder (File.new_for_path (Environment.get_home_dir ()));
+    } catch (Error e) {
+        debug ("Unable to open the folder: %s", e.message);
+    }
     chooser_dialog.set_current_name ("Photos Import Log.txt");
-    chooser_dialog.set_local_only (false);
 
-    int dialog_result = chooser_dialog.run ();
+    int dialog_result = run_native_dialog (chooser_dialog);
     File? chosen_file = chooser_dialog.get_file ();
-    chooser_dialog.hide ();
     chooser_dialog.destroy ();
 
     if (dialog_result == Gtk.ResponseType.ACCEPT && chosen_file != null) {
@@ -724,16 +725,19 @@ public string build_alert_body_text (string? primary_text, string? secondary_tex
 
 // Entry completion for values separated by separators (e.g. comma in the case of tags)
 // Partly inspired by the class of the same name in gtkmm-utils by Marko Anastasov
-public class EntryMultiCompletion : Gtk.EntryCompletion {
+public class EntryMultiCompletion : Object {
+    public Gtk.EntryCompletion completion = new Gtk.EntryCompletion ();
+
     private string delimiter;
 
     public EntryMultiCompletion (Gee.Collection<string> completion_list, string? delimiter) {
         assert (delimiter == null || delimiter.length == 1);
         this.delimiter = delimiter;
 
-        set_model (create_completion_store (completion_list));
-        set_text_column (0);
-        set_match_func (match_func);
+        completion.set_model (create_completion_store (completion_list));
+        completion.set_text_column (0);
+        completion.set_match_func (match_func);
+        completion.match_selected.connect (on_match_selected);
     }
 
     private static Gtk.ListStore create_completion_store (Gee.Collection<string> completion_list) {
@@ -766,7 +770,7 @@ public class EntryMultiCompletion : Gtk.EntryCompletion {
             if (normed_key.contains (delimiter)) {
                 // check whether cursor is before last delimiter
                 int offset = normed_key.char_count (normed_key.last_index_of_char (delimiter[0]));
-                int position = ((Gtk.Entry) get_entry ()).get_position ();
+                int position = ((Gtk.Entry) completion.get_entry ()).get_position ();
                 if (position <= offset)
                     return false; // TODO: Autocompletion for tags not last in list
             }
@@ -780,11 +784,11 @@ public class EntryMultiCompletion : Gtk.EntryCompletion {
         }
     }
 
-    public override bool match_selected (Gtk.TreeModel model, Gtk.TreeIter iter) {
+    private bool on_match_selected (Gtk.TreeModel model, Gtk.TreeIter iter) {
         string match;
         model.get (iter, 0, out match);
 
-        Gtk.Entry entry = (Gtk.Entry)get_entry ();
+        Gtk.Entry entry = (Gtk.Entry) completion.get_entry ();
 
         string old_text = entry.get_text ().normalize (-1, NormalizeMode.ALL_COMPOSE);
         if (old_text.length > 0) {
@@ -851,9 +855,9 @@ public bool revert_editable_dialog (Gtk.Window parent, Gee.Collection<Photo> pho
     dialog.transient_for = parent;
 
     var revert_button = dialog.add_button (action, Gtk.ResponseType.YES);
-    revert_button.get_style_context ().add_class (Gtk.STYLE_CLASS_DESTRUCTIVE_ACTION);
+    revert_button.add_css_class ("destructive-action");
 
-    var result = (Gtk.ResponseType) dialog.run ();
+    var result = (Gtk.ResponseType) run_dialog (dialog);
 
     dialog.destroy ();
 
@@ -886,9 +890,9 @@ public bool remove_offline_dialog (Gtk.Window owner, int count) {
     dialog.transient_for = owner;
 
     var remove_button = (Gtk.Button) dialog.add_button (_ ("_Remove"), Gtk.ResponseType.OK);
-    remove_button.get_style_context ().add_class (Gtk.STYLE_CLASS_DESTRUCTIVE_ACTION);
+    remove_button.add_css_class ("destructive-action");
 
-    var result = (Gtk.ResponseType) dialog.run ();
+    var result = (Gtk.ResponseType) run_dialog (dialog);
 
     dialog.destroy ();
 
@@ -917,7 +921,7 @@ public void multiple_object_error_dialog (Gee.ArrayList<DataObject> objects, str
     );
     dialog.transient_for = AppWindow.get_instance ();
 
-    dialog.run ();
+    run_dialog (dialog);
     dialog.destroy ();
 }
 
@@ -941,7 +945,7 @@ public Gtk.ResponseType copy_files_dialog () {
     dialog.add_button (_("Co_py Photos"), Gtk.ResponseType.ACCEPT);
     dialog.add_button (_("_Import in Place"), Gtk.ResponseType.REJECT);
 
-    var result = (Gtk.ResponseType) dialog.run ();
+    var result = (Gtk.ResponseType) run_dialog (dialog);
 
     dialog.destroy ();
 

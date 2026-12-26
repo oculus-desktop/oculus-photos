@@ -122,8 +122,11 @@ public class ToggleAction : Action {
         base.activate ();
     }
 
-    public void set_active (bool is_active) {
-        active = is_active;
+    // Shows the state without running the action
+    public void sync (bool is_active) {
+        state = is_active;
+        gaction.set_state (new Variant.boolean (state));
+        notify_property ("active");
     }
 }
 
@@ -199,10 +202,6 @@ public class RadioAction : Action {
             member.notify_property ("active");
             member.changed (chosen_action);
         }
-    }
-
-    public void set_active (bool is_active) {
-        active = is_active;
     }
 }
 

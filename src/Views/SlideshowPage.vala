@@ -49,6 +49,10 @@ class SlideshowPage : SinglePhotoPage {
     }
 
     construct {
+        var click = new Gtk.GestureClick ();
+        click.pressed.connect ((n_press) => on_pressed (n_press));
+        add_controller (click);
+
         Gee.Collection<string> pluggables = TransitionEffectsManager.get_instance ().get_effect_ids ();
         Gee.ArrayList<string> a = new Gee.ArrayList<string> ();
         a.add_all (pluggables);
@@ -101,19 +105,17 @@ class SlideshowPage : SinglePhotoPage {
             slideshow_settings.set_double ("delay", slider.get_value ());
         });
 
-        var slider_wrapper = new Gtk.ToolItem ();
-        slider_wrapper.margin_start = 6;
-        slider_wrapper.add (slider);
+        slider.margin_start = 6;
 
         var toolbar = base.get_toolbar ();
         toolbar.pack_start (previous_button);
         toolbar.pack_start (play_pause_button);
         toolbar.pack_start (next_button);
-        toolbar.add (new Gtk.Separator (Gtk.Orientation.VERTICAL));
+        toolbar.pack_start (new Gtk.Separator (Gtk.Orientation.VERTICAL));
         toolbar.pack_start (effect_selector);
         toolbar.pack_start (titles_toggle);
-        toolbar.pack_start (slider_wrapper);
-        toolbar.add (new Gtk.Separator (Gtk.Orientation.VERTICAL));
+        toolbar.pack_start (slider);
+        toolbar.pack_start (new Gtk.Separator (Gtk.Orientation.VERTICAL));
     }
 
     public override void switched_to () {
@@ -283,16 +285,16 @@ class SlideshowPage : SinglePhotoPage {
         return true;
     }
 
-    public override bool button_press_event (ButtonEvent event) {
-        if (event.type == ButtonEventType.DOUBLE_PRESS && event.button == Gdk.BUTTON_PRIMARY) {
+    // A double click leaves the slideshow
+    private void on_pressed (int n_press) {
+        if (n_press == 2) {
             hide_toolbar ();
             AppWindow.get_instance ().end_fullscreen ();
             switching_from ();
         }
-        return false;
     }
 
-    public override bool key_press_event (KeyEvent event) {
+    protected override bool on_app_key_pressed (KeyEvent event) {
         bool handled = true;
         switch (Gdk.keyval_name (event.keyval)) {
         case "space":
@@ -307,7 +309,7 @@ class SlideshowPage : SinglePhotoPage {
         if (handled)
             return true;
 
-        return (base.key_press_event != null) ? base.key_press_event (event) : true;
+        return base.on_app_key_pressed (event);
     }
 
     private void update_transition_effect () {

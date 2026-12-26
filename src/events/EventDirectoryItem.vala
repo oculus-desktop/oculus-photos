@@ -161,6 +161,12 @@ class EventDirectoryItem : CheckerboardItem {
         base.thumbnail_altered ();
     }
 
+    protected override int corner_radius {
+        get {
+            return 6;
+        }
+    }
+
     public override void paint (Cairo.Context ctx, Gtk.StyleContext style_context) {
         style_context.save ();
         style_context.add_class ("event");

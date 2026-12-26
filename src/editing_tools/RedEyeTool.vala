@@ -81,12 +81,12 @@ public class EditingTools.RedeyeTool : EditingTool {
             apply_button.set_tooltip_text (_ ("Remove any red-eye effects in the selected region"));
 
             Gtk.Box layout = new Gtk.Box (Gtk.Orientation.HORIZONTAL, CONTROL_SPACING);
-            layout.add (slider_label);
-            layout.add (slider);
-            layout.add (close_button);
-            layout.add (apply_button);
+            layout.append (slider_label);
+            layout.append (slider);
+            layout.append (close_button);
+            layout.append (apply_button);
 
-            content_area.add (layout);
+            grid_add (content_area, layout);
         }
     }
 
@@ -97,8 +97,6 @@ public class EditingTools.RedeyeTool : EditingTool {
     private bool is_reticle_move_in_progress = false;
     private Point reticle_move_mouse_start_point;
     private Point reticle_move_anchor;
-    private Gdk.Cursor cached_arrow_cursor;
-    private Gdk.Cursor cached_grab_cursor;
     private Gdk.Rectangle old_scaled_position;
     private Gdk.Pixbuf current_pixbuf = null;
     private int scale_factor = 1;
@@ -251,8 +249,6 @@ public class EditingTools.RedeyeTool : EditingTool {
 
         bind_window_handlers ();
 
-        cached_arrow_cursor = new Gdk.Cursor.for_display (Gdk.Display.get_default (), CursorType.LEFT_PTR);
-        cached_grab_cursor = new Gdk.Cursor.for_display (Gdk.Display.get_default (), CursorType.FLEUR);
 
         DataCollection? owner = canvas.photo.get_membership ();
         if (owner != null) {
@@ -373,9 +369,9 @@ public class EditingTools.RedeyeTool : EditingTool {
                 RedeyeInstance.to_bounds_rect (user_interaction_instance);
 
             if (coord_in_rectangle (x, y, bounds)) {
-                canvas.drawing_window.set_cursor (cached_grab_cursor);
+                canvas.drawing_widget.set_cursor_from_name (CursorType.HAND.to_name ());
             } else {
-                canvas.drawing_window.set_cursor (cached_arrow_cursor);
+                canvas.drawing_widget.set_cursor_from_name (null);
             }
         }
     }

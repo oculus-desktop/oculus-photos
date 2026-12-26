@@ -70,11 +70,7 @@ public class LibraryWindow : AppWindow {
     public const string TAG_PATH_MIME_TYPE = "shotwell/tag-path";
     public const string MEDIA_LIST_MIME_TYPE = "shotwell/media-id-atom";
 
-    public const Gtk.TargetEntry[] DND_TARGET_ENTRIES = {
-        { "text/uri-list", Gtk.TargetFlags.OTHER_APP, TargetType.URI_LIST },
-        { MEDIA_LIST_MIME_TYPE, Gtk.TargetFlags.SAME_APP, TargetType.MEDIA_LIST },
-        { TAG_PATH_MIME_TYPE, Gtk.TargetFlags.SAME_WIDGET, TargetType.TAG_PATH }
-    };
+
 
     // In fullscreen mode, want to use LibraryPhotoPage, but fullscreen has different requirements,
     // esp. regarding when the widget is realized and when it should first try and throw them image
@@ -111,7 +107,7 @@ public class LibraryWindow : AppWindow {
     private bool notify_library_is_home_dir = true;
 
     // Sidebar tree and roots (ordered by SidebarRootPosition)
-    private Granite.Widgets.Welcome welcome_page;
+    private Granite.Placeholder welcome_page;
     private Gtk.Frame right_frame;
     private Sidebar.Tree sidebar_tree;
     private Library.Branch library_branch = new Library.Branch ();
@@ -157,55 +153,29 @@ public class LibraryWindow : AppWindow {
 
         top_display = new TopDisplay ();
 
-        var import_menu_item = new Gtk.ModelButton () {
-            related_action = get_common_action ("CommonFileImport"),
-            text = _("_Import From Folder…")
-        };
+        var menu_popover = new Gtk.Popover ();
+        menu_popover.add_css_class ("menu");
 
-        var separator = new Gtk.Separator (Gtk.Orientation.HORIZONTAL) {
+        var menu_popover_grid = new Gtk.Box (Gtk.Orientation.VERTICAL, 0) {
+            margin_bottom = 3,
+            margin_top = 3
+        };
+        menu_popover_grid.append (menu_button (menu_popover, "CommonFileImport", _("_Import From Folder…")));
+        menu_popover_grid.append (new Gtk.Separator (Gtk.Orientation.HORIZONTAL) {
             margin_top = 3,
             margin_bottom = 3
-        };
-
-        var sidebar_modelbutton = new Gtk.ModelButton () {
-            related_action = get_common_action ("CommonDisplaySidebar"),
-        };
-        sidebar_modelbutton.get_child ().destroy ();
-        sidebar_modelbutton.add (new Granite.AccelLabel (_("Toggle Sidebar"), "F9"));
-
-        var metadata_modelbutton = new Gtk.ModelButton () {
-            related_action = get_common_action ("CommonDisplayMetadataSidebar"),
-        };
-        metadata_modelbutton.get_child ().destroy ();
-        metadata_modelbutton.add (new Granite.AccelLabel (_("Toggle Photo Info"), "F10"));
-
-        var preferences_menu_item = new Gtk.ModelButton () {
-            related_action = get_common_action ("CommonPreferences"),
-            text = _("_Preferences")
-        };
-
-        var menu_popover_grid = new Gtk.Grid () {
-            margin_bottom = 3,
-            margin_top = 3,
-            orientation = Gtk.Orientation.VERTICAL
-        };
-        menu_popover_grid.add (import_menu_item);
-        menu_popover_grid.add (separator);
-        menu_popover_grid.add (sidebar_modelbutton);
-        menu_popover_grid.add (metadata_modelbutton);
-        menu_popover_grid.add (preferences_menu_item);
-        menu_popover_grid.show_all ();
-
-        var menu_popover = new Gtk.Popover (null);
-        menu_popover.add (menu_popover_grid);
+        });
+        menu_popover_grid.append (menu_button (menu_popover, "CommonDisplaySidebar", _("Toggle Sidebar"), "F9"));
+        menu_popover_grid.append (menu_button (menu_popover, "CommonDisplayMetadataSidebar", _("Toggle Photo Info"),
+                                               "F10"));
+        menu_popover_grid.append (menu_button (menu_popover, "CommonPreferences", _("_Preferences")));
+        menu_popover.child = menu_popover_grid;
 
         var settings = new Gtk.MenuButton () {
-            image = icon_image ("open-menu", Gtk.IconSize.LARGE),
+            child = icon_image ("open-menu", Gtk.IconSize.LARGE),
             tooltip_text = _("Settings"),
             popover = menu_popover
         };
-
-        settings.show_all ();
 
         search_entry = new SearchFilterEntry () {
             valign = Gtk.Align.CENTER
@@ -215,19 +185,19 @@ public class LibraryWindow : AppWindow {
         header.pack_end (redo_btn);
         header.pack_end (undo_btn);
         header.pack_end (search_entry);
-        header.set_custom_title (top_display);
+        header.title_widget = top_display;
 
-        sidebar_tree = new Sidebar.Tree (DND_TARGET_ENTRIES, Gdk.DragAction.ASK, external_drop_handler) {
+        sidebar_tree = new Sidebar.Tree (on_sidebar_drop) {
             width_request = SIDEBAR_MIN_WIDTH
         };
 
         // put the sidebar in a scrolling window
-        scrolled_sidebar = new Gtk.ScrolledWindow (null, null) {
+        scrolled_sidebar = new Gtk.ScrolledWindow () {
             hscrollbar_policy = Gtk.PolicyType.NEVER
         };
 
-        scrolled_sidebar.get_style_context ().add_class (Gtk.STYLE_CLASS_SIDEBAR);
-        scrolled_sidebar.add (sidebar_tree);
+        scrolled_sidebar.add_css_class (Granite.STYLE_CLASS_SIDEBAR);
+        scrolled_sidebar.child = sidebar_tree;
 
         // use a Notebook to hold all the pages, which are switched when a sidebar child is selected
         notebook = new Gtk.Notebook () {
@@ -246,31 +216,35 @@ public class LibraryWindow : AppWindow {
             width_request = METADATA_SIDEBAR_MIN_WIDTH
         };
 
-        right_client_paned.pack1 (notebook, true, false);
-        right_client_paned.pack2 (metadata_sidebar, false, false);
+        right_client_paned.start_child = notebook;
+        right_client_paned.resize_start_child = true;
+        right_client_paned.shrink_start_child = false;
+        right_client_paned.end_child = metadata_sidebar;
+        right_client_paned.resize_end_child = false;
+        right_client_paned.shrink_end_child = false;
 
         right_vbox = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
-        right_vbox.pack_start (right_client_paned, true, true, 0);
+        right_client_paned.vexpand = true;
+        right_vbox.append (right_client_paned);
 
         // layout the selection tree to the left of the collection/toolbar box with an adjustable
         // gutter between them, framed for presentation
         right_frame = new Gtk.Frame (null);
-        right_frame.get_style_context ().add_class (Gtk.STYLE_CLASS_FLAT);
-        right_frame.add (right_vbox);
+        right_frame.add_css_class ("flat");
+        right_frame.child = right_vbox;
 
         client_paned = new Gtk.Paned (Gtk.Orientation.HORIZONTAL) {
-            expand = true
+            hexpand = true,
+            vexpand = true
         };
-        client_paned.pack1 (scrolled_sidebar, false, false);
-        client_paned.pack2 (right_frame, true, false);
+        client_paned.start_child = scrolled_sidebar;
+        client_paned.resize_start_child = false;
+        client_paned.shrink_start_child = false;
+        client_paned.end_child = right_frame;
+        client_paned.resize_end_child = true;
+        client_paned.shrink_end_child = false;
 
-        var layout = new Gtk.Grid () {
-            orientation = Gtk.Orientation.VERTICAL
-        };
-
-        layout.add (header);
-        layout.add (client_paned);
-        add (layout);
+        child = client_paned;
 
         ui_settings.bind ("sidebar-position", client_paned, "position", DEFAULT);
         // -1 until the sidebar has been resized, which is not a position GTK takes
@@ -321,14 +295,7 @@ public class LibraryWindow : AppWindow {
 
         // set up main window as a drag-and-drop destination (rather than each page; assume
         // a drag and drop is for general library import, which means it goes to library_page)
-        Gtk.TargetEntry[] main_window_dnd_targets = {
-            DND_TARGET_ENTRIES[TargetType.URI_LIST],
-            DND_TARGET_ENTRIES[TargetType.MEDIA_LIST]
-            /* the main window accepts URI lists and media lists but not tag paths -- yet; we
-               might wish to support dropping tags onto photos at some future point */
-        };
-        Gtk.drag_dest_set (this, Gtk.DestDefaults.ALL, main_window_dnd_targets,
-                           Gdk.DragAction.COPY | Gdk.DragAction.LINK | Gdk.DragAction.ASK);
+        accept_dropped_files ();
 
         MetadataWriter.get_instance ().progress.connect (on_metadata_writer_progress);
 
@@ -455,15 +422,10 @@ public class LibraryWindow : AppWindow {
     protected override ActionGroup[] create_common_action_groups () {
         ActionGroup[] groups = base.create_common_action_groups ();
 
-        common_action_group.add_actions (create_common_actions (), this);
-        common_action_group.add_toggle_actions (create_common_toggle_actions (), this);
+        common_action_group.add_actions (create_common_actions ());
+        common_action_group.add_toggle_actions (create_common_toggle_actions ());
         add_common_radio_actions (common_action_group);
 
-        Action? action = common_action_group.get_action ("CommonDisplaySearchbar");
-        if (action != null) {
-            action.short_label = Resources.FIND_LABEL;
-            action.is_important = true;
-        }
 
         groups += common_action_group;
 
@@ -506,9 +468,8 @@ public class LibraryWindow : AppWindow {
             display_searchbar.active = true;
     }
 
-    // show_all () may make visible certain items we wish to keep programmatically hidden
-    public override void show_all () {
-        base.show_all ();
+    public override void map () {
+        base.map ();
 
         // Make sure rejected pictures are not being displayed on startup
         CheckerboardPage? current_page = get_current_page () as CheckerboardPage;
@@ -518,6 +479,24 @@ public class LibraryWindow : AppWindow {
         // Sidebar
         set_sidebar_visible (is_sidebar_visible ());
         set_metadata_sidebar_visible (is_metadata_sidebar_visible ());
+    }
+
+    private Gtk.Button menu_button (Gtk.Popover popover, string name, string label, string? accel = null) {
+        var action = get_common_action (name);
+        var button = new Gtk.Button () {
+            child = accel == null
+                ? (Gtk.Widget) new Gtk.Label.with_mnemonic (label) { xalign = 0 }
+                : new Granite.AccelLabel (label, accel)
+        };
+        button.add_css_class ("flat");
+        button.add_css_class ("modelbutton");
+        action.bind_property ("sensitive", button, "sensitive", BindingFlags.SYNC_CREATE);
+        button.clicked.connect (() => {
+            popover.popdown ();
+            action.activate ();
+        });
+
+        return button;
     }
 
     public static LibraryWindow get_app () {
@@ -565,7 +544,7 @@ public class LibraryWindow : AppWindow {
     }
 
     protected override void on_quit () {
-        window_settings.set_boolean ("library-maximize", is_maximized);
+        window_settings.set_boolean ("library-maximize", maximized);
         window_settings.set_int ("library-width", dimensions.width);
         window_settings.set_int ("library-height", dimensions.height);
 
@@ -667,32 +646,41 @@ public class LibraryWindow : AppWindow {
     private void on_file_import () {
         var import_dialog = new Gtk.FileChooserNative (
             _("Import From Folder"),
-            null,
+            this,
             Gtk.FileChooserAction.SELECT_FOLDER,
             _("Import"),
             _("Cancel")
         );
-        import_dialog.set_local_only (false);
-        import_dialog.set_select_multiple (true);
-        import_dialog.set_current_folder (import_dir);
+        import_dialog.select_multiple = true;
+        try {
+            import_dialog.set_current_folder (File.new_for_path (import_dir));
+        } catch (Error e) {
+            debug ("Unable to open %s: %s", import_dir, e.message);
+        }
 
-        if (import_dialog.run () == Gtk.ResponseType.ACCEPT) {
-            /* Set invisible the dialog because some wm keep it in front
-             * giving the sensation of a froozen program.*/
-            import_dialog.visible = false;
+        if (run_native_dialog (import_dialog) == Gtk.ResponseType.ACCEPT) {
+            var chosen = import_dialog.get_files ();
+            var uris = new GLib.SList<string> ();
+            bool in_library = true;
+            for (uint i = 0; i < chosen.get_n_items (); i++) {
+                var file = (File) chosen.get_item (i);
+                uris.append (file.get_uri ());
+                in_library = in_library && AppDirs.is_in_import_dir (file);
+            }
 
             // force file linking if directory is inside current library directory
-            Gtk.ResponseType copy_files_response =
-                AppDirs.is_in_import_dir (File.new_for_uri (import_dialog.get_uri ()))
-                ? Gtk.ResponseType.REJECT : copy_files_dialog ();
+            Gtk.ResponseType copy_files_response = in_library ? Gtk.ResponseType.REJECT : copy_files_dialog ();
 
             if (copy_files_response != Gtk.ResponseType.CANCEL) {
-                dispatch_import_jobs (import_dialog.get_uris (), "folders",
-                                      copy_files_response == Gtk.ResponseType.ACCEPT);
+                dispatch_import_jobs (uris, "folders", copy_files_response == Gtk.ResponseType.ACCEPT);
             }
         }
 
-        import_dir = import_dialog.get_current_folder ();
+        var folder = import_dialog.get_current_folder ();
+        if (folder != null) {
+            import_dir = folder.get_path ();
+        }
+
         import_dialog.destroy ();
     }
 
@@ -723,9 +711,7 @@ public class LibraryWindow : AppWindow {
     public void update_common_toggle_actions () {
         ToggleAction? sidebar_action = get_common_action ("CommonDisplayMetadataSidebar") as ToggleAction;
         if (sidebar_action != null) {
-            sidebar_action.toggled.disconnect (on_display_metadata_sidebar);
-            sidebar_action.active = is_metadata_sidebar_visible ();
-            sidebar_action.toggled.connect (on_display_metadata_sidebar);
+            sidebar_action.sync (is_metadata_sidebar_visible ());
         }
     }
 
@@ -790,7 +776,7 @@ public class LibraryWindow : AppWindow {
     }
 
     private void on_display_sidebar (Action action) {
-        set_sidebar_visible (((ToggleAction) action).get_active ());
+        set_sidebar_visible (((ToggleAction) action).active);
 
     }
 
@@ -799,7 +785,7 @@ public class LibraryWindow : AppWindow {
     }
 
     private void on_display_metadata_sidebar (Action action) {
-        set_metadata_sidebar_visible (((ToggleAction) action).get_active ());
+        set_metadata_sidebar_visible (((ToggleAction) action).active);
         get_current_page ().update_sidebar_action (!is_metadata_sidebar_visible ());
     }
 
@@ -866,108 +852,54 @@ public class LibraryWindow : AppWindow {
         }
     }
 
-    private Gdk.DragAction get_drag_action () {
-        Gdk.ModifierType mask;
+    // Files dragged onto the window from elsewhere are imported. Drags within the app are not.
+    private void accept_dropped_files () {
+        var target = new Gtk.DropTarget (typeof (Gdk.FileList), Gdk.DragAction.COPY | Gdk.DragAction.LINK);
+        target.accept.connect ((drop) => {
+            return drop.formats.contain_gtype (typeof (Gdk.FileList))
+                && !drop.formats.contain_gtype (typeof (Sidebar.MediaDrag));
+        });
+        target.drop.connect ((value, x, y) => {
+            var list = (Gdk.FileList) value.get_boxed ();
+            var state = target.get_current_event_state ();
+            File[] files = {};
+            foreach (var file in list.get_files ()) {
+                files += file;
+            }
 
-        var seat = Gdk.Display.get_default ().get_default_seat ();
-        get_window ().get_device_position (seat.get_pointer (), null, null, out mask);
+            // Once the drop is over, since it may ask a question
+            var action = (state & Gdk.ModifierType.CONTROL_MASK) == 0 ? Gdk.DragAction.ASK
+                : (state & Gdk.ModifierType.SHIFT_MASK) == 0 ? Gdk.DragAction.COPY : Gdk.DragAction.LINK;
+            string[] uris = {};
+            foreach (var file in files) {
+                uris += file.get_uri ();
+            }
 
-        bool ctrl = (mask & Gdk.ModifierType.CONTROL_MASK) != 0;
-        bool alt = (mask & Gdk.ModifierType.ALT_MASK) != 0;
-        bool shift = (mask & Gdk.ModifierType.SHIFT_MASK) != 0;
-
-        if (ctrl && !alt && !shift)
-            return Gdk.DragAction.COPY;
-        else if (!ctrl && alt && !shift)
-            return Gdk.DragAction.ASK;
-        else if (ctrl && !alt && shift)
-            return Gdk.DragAction.LINK;
-        else
-            return Gdk.DragAction.DEFAULT;
-    }
-
-    public override bool drag_motion (Gdk.DragContext context, int x, int y, uint time) {
-        Gdk.Atom target = Gtk.drag_dest_find_target (this, context, Gtk.drag_dest_get_target_list (this));
-        // Want to use GDK_NONE (or, properly bound, Gdk.Atom.NONE) but GTK3 doesn't have it bound
-        // See: https://bugzilla.gnome.org/show_bug.cgi?id=655094
-        if (((int) target) == 0) {
-            debug ("drag target is GDK_NONE");
-            Gdk.drag_status (context, 0, time);
-
+            Idle.add (() => {
+                on_sidebar_drop (null, uris, action);
+                return Source.REMOVE;
+            });
             return true;
-        }
-
-        // internal drag
-        if (Gtk.drag_get_source_widget (context) != null) {
-            Gdk.drag_status (context, Gdk.DragAction.PRIVATE, time);
-
-            return true;
-        }
-
-        // since we cannot set a default action, we must set it when we spy a drag motion
-        Gdk.DragAction drag_action = get_drag_action ();
-
-        if (drag_action == Gdk.DragAction.DEFAULT)
-            drag_action = Gdk.DragAction.ASK;
-
-        Gdk.drag_status (context, drag_action, time);
-
-        return true;
+        });
+        ((Gtk.Widget) this).add_controller (target);
     }
 
-    public override void drag_data_received (Gdk.DragContext context, int x, int y,
-            Gtk.SelectionData selection_data, uint info, uint time) {
-        if (selection_data.get_data ().length < 0)
-            debug ("failed to retrieve SelectionData");
-
-        // If an external drop, piggyback on the sidebar ExternalDropHandler, otherwise it's an
-        // internal drop, which isn't handled by the main window
-        if (Gtk.drag_get_source_widget (context) == null)
-            external_drop_handler (context, null, selection_data, info, time);
-        else
-            Gtk.drag_finish (context, false, false, time);
-    }
-
-    private void external_drop_handler (Gdk.DragContext context, Sidebar.Entry? entry,
-                                        Gtk.SelectionData data, uint info, uint time) {
-        string[] uris_array = data.get_uris ();
-
-        GLib.SList<string> uris = new GLib.SList<string> ();
-        foreach (string uri in uris_array)
+    // Ctrl copies into the library and Ctrl+Shift links; otherwise it asks, unless the files are in the library
+    private void on_sidebar_drop (Sidebar.Entry? entry, string[] dropped, Gdk.DragAction action) {
+        var uris = new GLib.SList<string> ();
+        bool in_library = true;
+        foreach (unowned string uri in dropped) {
             uris.append (uri);
-
-        Gdk.DragAction selected_action = context.get_selected_action ();
-        if (selected_action == Gdk.DragAction.ASK) {
-            // Default action is to link, unless one or more URIs are external to the library
-            Gtk.ResponseType result = Gtk.ResponseType.REJECT;
-            foreach (string uri in uris) {
-                if (!AppDirs.is_in_import_dir (File.new_for_uri (uri))) {
-                    result = copy_files_dialog ();
-
-                    break;
-                }
-            }
-
-            switch (result) {
-            case Gtk.ResponseType.ACCEPT:
-                selected_action = Gdk.DragAction.COPY;
-                break;
-
-            case Gtk.ResponseType.REJECT:
-                selected_action = Gdk.DragAction.LINK;
-                break;
-
-            default:
-                // cancelled
-                Gtk.drag_finish (context, false, false, time);
-
-                return;
-            }
+            in_library = in_library && AppDirs.is_in_import_dir (File.new_for_uri (uri));
         }
 
-        dispatch_import_jobs (uris, "drag-and-drop", selected_action == Gdk.DragAction.COPY);
+        var response = action == Gdk.DragAction.COPY ? Gtk.ResponseType.ACCEPT
+            : action == Gdk.DragAction.LINK || in_library ? Gtk.ResponseType.REJECT : copy_files_dialog ();
+        if (response == Gtk.ResponseType.CANCEL) {
+            return;
+        }
 
-        Gtk.drag_finish (context, true, false, time);
+        dispatch_import_jobs (uris, "drag-and-drop", response == Gtk.ResponseType.ACCEPT);
     }
 
     public void switch_to_library_page () {
@@ -1045,21 +977,12 @@ public class LibraryWindow : AppWindow {
 
     // This should only be called by LibraryWindow and PageStub.
     public void add_to_notebook (Page page) {
-        // need to show all before handing over to notebook
-        page.show_all ();
-
         int pos = notebook.append_page (page, null);
         assert (pos >= 0);
-
-        // need to show_all () after pages are added and removed
-        notebook.show_all ();
     }
 
     private void remove_from_notebook (Page page) {
-        notebook.remove (page);
-
-        // need to show_all () after pages are added and removed
-        notebook.show_all ();
+        notebook.remove_page (notebook.page_num (page));
     }
 
     // check for settings that should persist between instances
@@ -1133,8 +1056,8 @@ public class LibraryWindow : AppWindow {
         Page current_page = get_current_page ();
         if (current_page != null) {
             Gtk.ActionBar toolbar = current_page.get_toolbar ();
-            if (toolbar != null) {
-                toolbar.destroy ();
+            if (toolbar != null && toolbar.get_parent () == right_vbox) {
+                right_vbox.remove (toolbar);
             }
             if (page_header_box != null)
                 header.remove (page_header_box);
@@ -1157,7 +1080,6 @@ public class LibraryWindow : AppWindow {
         base.set_current_page (page);
         page_header_box = page.get_header_buttons ();
         header.pack_start (page_header_box);
-        header.show_all ();
         // if the visible page is the LibraryPhotoPage, we need to prevent single-click inline
         // renaming in the sidebar because a single click while in the LibraryPhotoPage indicates
         // the user wants to return to the controlling page ... that is, in this special case, the
@@ -1185,8 +1107,6 @@ public class LibraryWindow : AppWindow {
         if (page is CheckerboardPage)
             init_view_filter ((CheckerboardPage)page);
 
-        page.show_all ();
-
         // subscribe to these signals for each event page so basic properties display will update
         subscribe_for_basic_information (get_current_page ());
 
@@ -1194,8 +1114,7 @@ public class LibraryWindow : AppWindow {
 
         var toolbar = page.get_toolbar ();
         if (toolbar != null) {
-            right_vbox.add (toolbar);
-            toolbar.show_all ();
+            right_vbox.append (toolbar);
         }
 
         page.ready ();
@@ -1212,40 +1131,27 @@ public class LibraryWindow : AppWindow {
 
     public void toggle_welcome_page (bool show, string title = "", string subtitle = "", bool show_import = false) {
         if (show == true) {
-            welcome_page = null;
-            welcome_page = new Granite.Widgets.Welcome (title, subtitle);
+            welcome_page = new Granite.Placeholder (title) {
+                description = subtitle
+            };
             if (show_import) {
-                welcome_page.append ("document-import", _ ("Import Photos"), _ ("Copy photos from a folder or external device."));
-                welcome_page.append ("folder-pictures", _ ("Change Library Folder"), _ ("Choose where to keep your photos."));
-                welcome_page.activated.connect ((index) => {
-                    switch (index) {
-                    case 0:
-                        on_file_import ();
-                        break;
-                    case 1:
-                        on_preferences ();
-                        break;
-                    }
-                });
+                var import_button = welcome_page.append_button (new ThemedIcon ("document-import"), _ ("Import Photos"),
+                                                                _ ("Copy photos from a folder or external device."));
+                import_button.clicked.connect (() => on_file_import ());
+                var folder_button = welcome_page.append_button (new ThemedIcon ("folder-pictures"),
+                                                                _ ("Change Library Folder"),
+                                                                _ ("Choose where to keep your photos."));
+                folder_button.clicked.connect (() => on_preferences ());
             }
         }
 
         if (right_frame != null) {
-            if (right_frame.get_child () != null)
-                right_frame.remove (right_frame.get_child ());
-
-            if (show) {
-                right_frame.add (welcome_page);
-            } else {
-                right_frame.add (right_vbox);
-            }
-
-            right_frame.show_all ();
+            right_frame.child = show ? (Gtk.Widget) welcome_page : right_vbox;
         }
 
         set_metadata_sidebar_visible (is_metadata_sidebar_visible ());
 
-        if (get_current_page () != null && !search_entry.has_focus) {
+        if (get_current_page () != null && !search_entry.is_typing ()) {
             get_current_page ().grab_focus ();
         }
     }
@@ -1369,13 +1275,13 @@ public class LibraryWindow : AppWindow {
         }
     }
 
-    public override bool key_press_event (KeyEvent event) {
-        if (sidebar_tree.has_focus && sidebar_tree.is_keypress_interpreted (event)
+    protected override bool on_window_key_pressed (KeyEvent event) {
+        if (sidebar_tree.has_keyboard_focus () && sidebar_tree.is_keypress_interpreted (event)
                 && sidebar_tree.key_press_event (event)) {
             return true;
         }
 
-        if (base.key_press_event (event))
+        if (base.on_window_key_pressed (event))
             return true;
 
         return false;

@@ -31,8 +31,8 @@ public abstract class Properties : Gtk.Grid {
             return;
         }
 
-        var label = new Properties.Header (GLib.Markup.printf_escaped ("%s", label_text));
-        var info_label = new Properties.Label (is_string_empty (info_text) ? "" : info_text);
+        var label = Properties.header (GLib.Markup.printf_escaped ("%s", label_text));
+        var info_label = Properties.value (is_string_empty (info_text) ? "" : info_text);
 
         attach (label, 0, (int) line_count, 1, 1);
         attach (info_label, 1, (int) line_count, 1, 1);
@@ -107,8 +107,8 @@ public abstract class Properties : Gtk.Grid {
     }
 
     protected virtual void clear_properties () {
-        foreach (Gtk.Widget child in get_children ())
-            remove (child);
+        while (get_first_child () != null)
+            remove (get_first_child ());
 
         line_count = 0;
     }
@@ -116,7 +116,6 @@ public abstract class Properties : Gtk.Grid {
     public virtual void update_properties (Page page) {
         clear_properties ();
         internal_update_properties (page);
-        show_all ();
     }
 
     public virtual void internal_update_properties (Page page) {
@@ -124,7 +123,7 @@ public abstract class Properties : Gtk.Grid {
     }
 
     public void unselect_text () {
-        foreach (Gtk.Widget child in get_children ()) {
+        for (var child = get_first_child (); child != null; child = child.get_next_sibling ()) {
             if (child is Gtk.Label)
                 ((Gtk.Label) child).select_region (0, 0);
         }
@@ -133,27 +132,29 @@ public abstract class Properties : Gtk.Grid {
     public virtual void save_changes_to_source () {
     }
 
-    public class Header : Gtk.Label {
-        public Header (string text) {
-            label = text;
-            lines = 8;
-            valign = Gtk.Align.START;
-            wrap = true;
-            wrap_mode = Pango.WrapMode.WORD_CHAR;
-            xalign = 1;
-        }
+    // A property's name
+    public static Gtk.Label header (string text) {
+        return new Gtk.Label (text) {
+            lines = 8,
+            valign = Gtk.Align.START,
+            wrap = true,
+            wrap_mode = Pango.WrapMode.WORD_CHAR,
+            xalign = 1
+        };
     }
 
-    public class Label : Gtk.Label {
-        public Label (string text) {
-            ellipsize = Pango.EllipsizeMode.END;
-            label = text;
-            lines = 8;
-            selectable = true;
-            use_markup = true;
-            wrap = true;
-            wrap_mode = Pango.WrapMode.WORD_CHAR;
-            xalign = 0;
-        }
+    // A property's value, which can be selected
+    public static Gtk.Label value (string text) {
+        var label = new Gtk.Label (null) {
+            ellipsize = Pango.EllipsizeMode.END,
+            lines = 8,
+            selectable = true,
+            use_markup = true,
+            wrap = true,
+            wrap_mode = Pango.WrapMode.WORD_CHAR,
+            xalign = 0
+        };
+        label.label = text;
+        return label;
     }
 }

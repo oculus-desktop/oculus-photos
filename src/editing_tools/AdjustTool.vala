@@ -82,7 +82,7 @@ public class EditingTools.AdjustTool : EditingTool {
                 draw_value = false,
                 has_origin = false
             };
-            tint_slider.get_style_context ().add_class ("tint");
+            tint_slider.add_css_class ("tint");
 
             var temperature_label = new Gtk.Label (_("Temperature:")) {
                 halign = Gtk.Align.END
@@ -97,7 +97,7 @@ public class EditingTools.AdjustTool : EditingTool {
                 draw_value = false,
                 has_origin = false
             };
-            temperature_slider.get_style_context ().add_class ("temperature");
+            temperature_slider.add_css_class ("temperature");
 
             var shadows_label = new Gtk.Label (_("Shadows:")) {
                 halign = Gtk.Align.END
@@ -129,12 +129,13 @@ public class EditingTools.AdjustTool : EditingTool {
             reset_button = new Gtk.Button.with_mnemonic (_("_Reset"));
             cancel_button = new Gtk.Button.with_mnemonic (_("_Cancel"));
 
-            var button_box = new Gtk.ButtonBox (Gtk.Orientation.HORIZONTAL) {
-                margin_top = 12
+            var button_box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 6) {
+                margin_top = 12,
+                homogeneous = true
             };
-            button_box.add (reset_button);
-            button_box.add (cancel_button);
-            button_box.add (ok_button);
+            button_box.append (reset_button);
+            button_box.append (cancel_button);
+            button_box.append (ok_button);
 
             var grid = new Gtk.Grid () {
                 column_spacing = 12,
@@ -155,7 +156,7 @@ public class EditingTools.AdjustTool : EditingTool {
             grid.attach (highlights_slider, 1, 6, 1, 1);
             grid.attach (button_box, 0, 7, 2, 1);
 
-            content_area.add (grid);
+            grid_add (content_area, grid);
         }
     }
 
@@ -671,18 +672,20 @@ public class EditingTools.AdjustTool : EditingTool {
         init_fp_pixel_cache (canvas.scaled_pixbuf);
     }
 
-    private bool on_hscale_reset (Gtk.Widget widget, ButtonEvent event) {
-        var source = (Gtk.Scale) widget;
+    private Gtk.GestureClick[] reset_controllers = {};
 
-        if (event.button == 1 && event.type == ButtonEventType.PRESS
-                && has_only_key_modifier (event.state, Gdk.ModifierType.CONTROL_MASK)) {
-            // Left Mouse Button and CTRL pressed
-            source.set_value (0);
-
-            return true;
-        }
-
-        return false;
+    // Ctrl+click puts a slider back
+    private Gtk.GestureClick reset_on_control_click (Gtk.Scale slider) {
+        var click = new Gtk.GestureClick ();
+        click.propagation_phase = Gtk.PropagationPhase.CAPTURE;
+        click.pressed.connect (() => {
+            if (has_only_key_modifier (click.get_current_event_state (), Gdk.ModifierType.CONTROL_MASK)) {
+                slider.set_value (0);
+                click.set_state (Gtk.EventSequenceState.CLAIMED);
+            }
+        });
+        slider.add_controller (click);
+        return click;
     }
 
     private void bind_canvas_handlers (PhotoCanvas canvas) {
@@ -705,12 +708,12 @@ public class EditingTools.AdjustTool : EditingTool {
         adjust_tool_window.highlights_slider.value_changed.connect (on_highlights_adjustment);
         adjust_tool_window.histogram_manipulator.nub_position_changed.connect (on_histogram_constraint);
 
-        adjust_tool_window.saturation_slider.button_press_event.connect (on_hscale_reset);
-        adjust_tool_window.exposure_slider.button_press_event.connect (on_hscale_reset);
-        adjust_tool_window.tint_slider.button_press_event.connect (on_hscale_reset);
-        adjust_tool_window.temperature_slider.button_press_event.connect (on_hscale_reset);
-        adjust_tool_window.shadows_slider.button_press_event.connect (on_hscale_reset);
-        adjust_tool_window.highlights_slider.button_press_event.connect (on_hscale_reset);
+        reset_controllers += reset_on_control_click (adjust_tool_window.saturation_slider);
+        reset_controllers += reset_on_control_click (adjust_tool_window.exposure_slider);
+        reset_controllers += reset_on_control_click (adjust_tool_window.tint_slider);
+        reset_controllers += reset_on_control_click (adjust_tool_window.temperature_slider);
+        reset_controllers += reset_on_control_click (adjust_tool_window.shadows_slider);
+        reset_controllers += reset_on_control_click (adjust_tool_window.highlights_slider);
     }
 
     private void unbind_window_handlers () {
@@ -725,12 +728,11 @@ public class EditingTools.AdjustTool : EditingTool {
         adjust_tool_window.highlights_slider.value_changed.disconnect (on_highlights_adjustment);
         adjust_tool_window.histogram_manipulator.nub_position_changed.disconnect (on_histogram_constraint);
 
-        adjust_tool_window.saturation_slider.button_press_event.disconnect (on_hscale_reset);
-        adjust_tool_window.exposure_slider.button_press_event.disconnect (on_hscale_reset);
-        adjust_tool_window.tint_slider.button_press_event.disconnect (on_hscale_reset);
-        adjust_tool_window.temperature_slider.button_press_event.disconnect (on_hscale_reset);
-        adjust_tool_window.shadows_slider.button_press_event.disconnect (on_hscale_reset);
-        adjust_tool_window.highlights_slider.button_press_event.disconnect (on_hscale_reset);
+        foreach (var controller in reset_controllers) {
+            controller.get_widget ().remove_controller (controller);
+        }
+
+        reset_controllers = {};
     }
 
     public bool enhance () {

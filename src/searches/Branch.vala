@@ -85,9 +85,8 @@ public class Searches.Grouping : Sidebar.Grouping, Sidebar.Contextable {
             context_menu = new Menu ();
 
             var new_search_menu_item = new MenuItem.with_mnemonic (_("New Smart Album…"));
-            new_search_menu_item.activate.connect (() => on_new_search);
+            new_search_menu_item.activate.connect (() => on_new_search ());
             context_menu.add (new_search_menu_item);
-            context_menu.show_all ();
         }
 
         return context_menu;

@@ -23,7 +23,7 @@ private class BasicProperties : Properties {
     private Dimensions dimensions;
     private EditableTitle title_entry;
     private MediaSource? source;
-    private Properties.Label place_label;
+    private Gtk.Label place_label;
     private int photo_count;
     private int event_count;
     private int video_count;
@@ -248,7 +248,7 @@ private class BasicProperties : Properties {
         }
 
         if (photo_count >= 0 || video_count >= 0) {
-            var label = new Properties.Header (_("Items:"));
+            var label = Properties.header (_("Items:"));
             attach (label, 0, (int) line_count, 1, 1);
 
             if (event_count >= 0) {
@@ -274,7 +274,7 @@ private class BasicProperties : Properties {
 
             if (start_date == end_date) {
                 if (start_time == end_time) {
-                    var datetime_label = new Properties.Label ("%s at %s".printf (start_date, start_time));
+                    var datetime_label = Properties.value ("%s at %s".printf (start_date, start_time));
                     attach (datetime_label, 0, (int) line_count, 2, 1);
                     line_count++;
                 } else {
@@ -291,8 +291,8 @@ private class BasicProperties : Properties {
         }
 
         if (gps_lat != 0.0 && gps_long != 0.0) {
-            place_label = new Properties.Label ("");
-            place_label.no_show_all = true;
+            place_label = Properties.value ("");
+            place_label.visible = false;
             place_label.visible = false;
 
             create_place_label.begin (gps_lat, gps_long);
@@ -303,14 +303,14 @@ private class BasicProperties : Properties {
         }
 
         if (dimensions.has_area ()) {
-            var size_label = new Properties.Label ("%s — %d &#215; %d".printf (format_size ((int64) filesize), dimensions.width, dimensions.height));
+            var size_label = Properties.value ("%s — %d &#215; %d".printf (format_size ((int64) filesize), dimensions.width, dimensions.height));
             attach (size_label, 0, (int) line_count, 2, 1);
 
             line_count++;
         }
 
         if (clip_duration > 0.0) {
-            var duration_label = new Properties.Label (ngettext ("%.1f second", "%.1f seconds", (ulong) clip_duration).printf (clip_duration));
+            var duration_label = Properties.value (ngettext ("%.1f second", "%.1f seconds", (ulong) clip_duration).printf (clip_duration));
             attach (duration_label, 0, (int) line_count, 2, 1);
 
             line_count++;
@@ -334,7 +334,7 @@ private class BasicProperties : Properties {
                 camera_string = camera_make + " " + camera_model;
             }
 
-            var camera_label = new Properties.Label (camera_string);
+            var camera_label = Properties.value (camera_string);
             camera_label.margin_top = 12;
 
             attach (camera_label, 0, 8, 2, 1);
@@ -350,32 +350,32 @@ private class BasicProperties : Properties {
 
         if (aperture != null && aperture != "") {
             var aperture_item = new ExifItem ("aperture-symbolic", _("Aperture"), aperture);
-            flowbox.add (aperture_item);
+            flowbox.append (aperture_item);
         }
 
         if (focal_length != null && focal_length != "") {
             var focal_length_item = new ExifItem ("focal-length-symbolic", _("Focal length"), focal_length);
-            flowbox.add (focal_length_item);
+            flowbox.append (focal_length_item);
         }
 
         if (exposure != null && exposure != "") {
             var exposure_item = new ExifItem ("exposure-symbolic", _("Exposure"), exposure);
-            flowbox.add (exposure_item);
+            flowbox.append (exposure_item);
         }
 
         if (iso != null && iso != "") {
             var iso_item = new ExifItem ("iso-symbolic", _("ISO"), iso);
-            flowbox.add (iso_item);
+            flowbox.append (iso_item);
         }
 
         if (exposure_bias != null && exposure_bias != "") {
             var exposure_bias_item = new ExifItem ("exposure-bias-symbolic", _("Exposure bias"), exposure_bias);
-            flowbox.add (exposure_bias_item);
+            flowbox.append (exposure_bias_item);
         }
 
         if (flash != null && flash != "") {
             var flash_item = new ExifItem ("flash-symbolic", _("Flash"), flash);
-            flowbox.add (flash_item);
+            flowbox.append (flash_item);
         }
     }
 
@@ -402,7 +402,7 @@ private class BasicProperties : Properties {
                     place_label.label = place.get_state () + ", " + place.get_country ();
                 }
 
-                place_label.no_show_all = false;
+                place_label.visible = true;
                 place_label.visible = true;
             }
         } catch (Error e) {
@@ -415,7 +415,7 @@ private class BasicProperties : Properties {
     }
 
     private void attach_item_count_label (string text) {
-        var label = new Properties.Label (text);
+        var label = Properties.value (text);
         attach (label, 1, (int) line_count, 1, 1);
         line_count++;
     }
@@ -425,16 +425,15 @@ private class BasicProperties : Properties {
             can_focus = false;
 
             var icon = icon_image (icon_name, Gtk.IconSize.NORMAL);
-            var label = new Properties.Label (data);
+            var label = Properties.value (data);
 
             var grid = new Gtk.Grid ();
             grid.column_spacing = 6;
             grid.tooltip_text = _(tooltip_text);
-            grid.add (icon);
-            grid.add (label);
+            grid_add (grid, icon);
+            grid_add (grid, label);
 
-            add (grid);
-            show_all ();
+            child = grid;
         }
     }
 }

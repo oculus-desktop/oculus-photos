@@ -128,9 +128,7 @@ public class DirectPhotoPage : EditingHostPage {
 
     protected override bool on_context_buttonpress (ButtonEvent event) {
         if (context_menu == null) {
-            context_menu = new Menu () {
-                attach_widget = this
-            };
+            context_menu = new Menu ();
 
             var revert_menu_item = new MenuItem.with_mnemonic (Resources.REVERT_MENU);
             var revert_action = get_action ("Revert");
@@ -169,7 +167,7 @@ public class DirectPhotoPage : EditingHostPage {
                 contractor_menu.add (print_menu_item);
                 contractor_menu.add (wallpaper_menuitem);
                 contractor_menu.add (email_menuitem);
-                contractor_menu_item.set_submenu (contractor_menu);
+                contractor_menu_item.submenu = contractor_menu;
 
                 context_menu.add (new SeparatorMenuItem ());
                 context_menu.add (copy_image_menu_item);
@@ -179,7 +177,6 @@ public class DirectPhotoPage : EditingHostPage {
                 context_menu.add (contractor_menu_item);
             }
 
-            context_menu.show_all ();
         }
 
         populate_contractor_menu (contractor_menu);
@@ -339,11 +336,11 @@ public class DirectPhotoPage : EditingHostPage {
         dialog.transient_for = AppWindow.get_instance ();
 
         var no_save_button = (Gtk.Button) dialog.add_button (_("Close _without Saving"), Gtk.ResponseType.YES);
-        no_save_button.get_style_context ().add_class (Gtk.STYLE_CLASS_DESTRUCTIVE_ACTION);
+        no_save_button.add_css_class ("destructive-action");
 
         dialog.add_buttons (_("_Cancel"), Gtk.ResponseType.CANCEL, save_option, Gtk.ResponseType.NO);
 
-        int response = dialog.run ();
+        int response = run_dialog (dialog);
 
         dialog.destroy ();
 
@@ -438,23 +435,25 @@ public class DirectPhotoPage : EditingHostPage {
         );
         save_as_dialog.set_select_multiple (false);
         save_as_dialog.set_current_name (filename);
-        save_as_dialog.set_current_folder (current_save_dir.get_path ());
+        try {
+        save_as_dialog.set_current_folder (File.new_for_path (current_save_dir.get_path ()));
+    } catch (Error e) {
+        debug ("Unable to open the folder: %s", e.message);
+    }
         save_as_dialog.add_filter (output_format_filter);
-        save_as_dialog.set_do_overwrite_confirmation (true);
-        save_as_dialog.set_local_only (false);
 
-        int response = save_as_dialog.run ();
+        int response = run_native_dialog (save_as_dialog);
         bool save_successful = false;
         if (response == Gtk.ResponseType.ACCEPT) {
             // flag to prevent asking user about losing changes to the old file (since they'll be
             // loaded right into the new one)
             drop_if_dirty = true;
-            save_successful = save (File.new_for_uri (save_as_dialog.get_uri ()), scale, constraint, export_params.quality,
+            save_successful = save (save_as_dialog.get_file (), scale, constraint, export_params.quality,
                   effective_export_format, export_params.mode == ExportFormatMode.UNMODIFIED,
                   export_params.export_metadata);
             drop_if_dirty = false;
 
-            current_save_dir = File.new_for_path (save_as_dialog.get_current_folder ());
+            current_save_dir = save_as_dialog.get_file ().get_parent ();
         }
 
         save_as_dialog.destroy ();

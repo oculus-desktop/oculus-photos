@@ -62,9 +62,6 @@ public class TrashPage : CheckerboardPage {
         restore_button.clicked.connect (on_restore);
         restore_button.tooltip_text = Resources.RESTORE_PHOTOS_TOOLTIP;
 
-        var restore_tool = new Gtk.ToolItem ();
-        restore_tool.add (restore_button);
-
         var restore_action = get_action ("Restore");
         restore_action.bind_property ("sensitive", restore_button, "sensitive", BindingFlags.SYNC_CREATE);
 
@@ -73,29 +70,23 @@ public class TrashPage : CheckerboardPage {
         delete_button.tooltip_text = Resources.DELETE_FROM_TRASH_TOOLTIP;
         delete_button.clicked.connect (on_delete);
 
-        var delete_tool = new Gtk.ToolItem ();
-        delete_tool.add (delete_button);
-
         var delete_action = get_action ("Delete");
         delete_action.bind_property ("sensitive", delete_button, "sensitive", BindingFlags.SYNC_CREATE);
 
         var empty_trash_button = new Gtk.Button.with_mnemonic (_("_Empty Trash"));
         empty_trash_button.margin_start = empty_trash_button.margin_end = 3;
         empty_trash_button.tooltip_text = _("Delete all photos in the trash");
-        empty_trash_button.get_style_context ().add_class (Gtk.STYLE_CLASS_DESTRUCTIVE_ACTION);
+        empty_trash_button.add_css_class ("destructive-action");
         empty_trash_button.clicked.connect (on_empty_trash);
-
-        var empty_trash_tool = new Gtk.ToolItem ();
-        empty_trash_tool.add (empty_trash_button);
 
         var empty_trash_action = get_action ("EmptyTrash");
         empty_trash_action.bind_property ("sensitive", empty_trash_button, "sensitive", BindingFlags.SYNC_CREATE);
 
         show_sidebar_button = MediaPage.create_sidebar_button ();
         show_sidebar_button.clicked.connect (on_show_sidebar);
-        toolbar.pack_start (restore_tool);
-        toolbar.pack_start (delete_tool);
-        toolbar.pack_start (empty_trash_tool);
+        toolbar.pack_start (restore_button);
+        toolbar.pack_start (delete_button);
+        toolbar.pack_start (empty_trash_button);
         toolbar.pack_end (new Gtk.Separator (Gtk.Orientation.VERTICAL));
         toolbar.pack_end (show_sidebar_button);
 
@@ -134,7 +125,6 @@ public class TrashPage : CheckerboardPage {
             item_context_menu.add (jump_menu_item);
             item_context_menu.add (new SeparatorMenuItem ());
             item_context_menu.add (empty_menu_item);
-            item_context_menu.show_all ();
         }
 
         return item_context_menu;
@@ -167,7 +157,7 @@ public class TrashPage : CheckerboardPage {
             var sort_menu = new Menu ();
             sort_menu.add (ascending_menu_item);
             sort_menu.add (descending_menu_item);
-            sort_menu_item.set_submenu (sort_menu);
+            sort_menu_item.submenu = sort_menu;
 
             var select_menu_item = new MenuItem.with_mnemonic (Resources.SELECT_ALL_MENU);
 
@@ -178,7 +168,6 @@ public class TrashPage : CheckerboardPage {
             page_context_menu.add (sort_menu_item);
             page_context_menu.add (new SeparatorMenuItem ());
             page_context_menu.add (select_menu_item);
-            page_context_menu.show_all ();
         }
 
         return page_context_menu;
@@ -192,7 +181,6 @@ public class TrashPage : CheckerboardPage {
             empty_trash_action.bind_property ("sensitive", empty_menu_item, "sensitive", BindingFlags.SYNC_CREATE);
             empty_menu_item.activate.connect (() => empty_trash_action.activate ());
             page_sidebar_menu.add (empty_menu_item);
-            page_sidebar_menu.show_all ();
         }
 
         return page_sidebar_menu;

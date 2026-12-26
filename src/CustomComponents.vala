@@ -35,12 +35,6 @@ public class RGBHistogramManipulator : Gtk.DrawingArea {
     private int left_nub_max = 255 - NUB_SIZE - 1;
     private int right_nub_min = NUB_SIZE + 1;
 
-    private static Gtk.Widget dummy_slider = null;
-    private static Gtk.Widget dummy_frame = null;
-    private static Gtk.WidgetPath slider_draw_path = new Gtk.WidgetPath ();
-    private static Gtk.WidgetPath frame_draw_path = new Gtk.WidgetPath ();
-    private static bool paths_setup = false;
-
     private RGBHistogram histogram = null;
     private int left_nub_position = 0;
     private int right_nub_position = 255;
@@ -65,31 +59,21 @@ public class RGBHistogramManipulator : Gtk.DrawingArea {
 
     public RGBHistogramManipulator () {
         set_size_request (CONTROL_WIDTH, CONTROL_HEIGHT);
+        set_draw_func (on_draw);
 
-        if (dummy_slider == null)
-            dummy_slider = new Gtk.Scale (Gtk.Orientation.HORIZONTAL, null);
-
-        if (dummy_frame == null)
-            dummy_frame = new Gtk.Frame (null);
-
-        if (!paths_setup) {
-            slider_draw_path.append_type (typeof (Gtk.Scale));
-            slider_draw_path.iter_add_class (0, "scale");
-            slider_draw_path.iter_add_class (0, "range");
-
-            frame_draw_path.append_type (typeof (Gtk.Frame));
-            frame_draw_path.iter_add_class (0, "default");
-
-            paths_setup = true;
-        }
-
-        add_events (Gdk.EventMask.BUTTON_PRESS_MASK);
-        add_events (Gdk.EventMask.BUTTON_RELEASE_MASK);
-        add_events (Gdk.EventMask.BUTTON_MOTION_MASK);
-
-        button_press_event.connect (on_button_press);
-        button_release_event.connect (on_button_release);
-        motion_notify_event.connect (on_button_motion);
+        var drag = new Gtk.GestureDrag ();
+        drag.drag_begin.connect ((x, y) => {
+            if (on_button_press (new ButtonEvent (this, x, y))) {
+                drag.set_state (Gtk.EventSequenceState.CLAIMED);
+            }
+        });
+        drag.drag_update.connect ((offset_x, offset_y) => {
+            double x, y;
+            drag.get_start_point (out x, out y);
+            on_button_motion (new MotionEvent (this, x + offset_x, y + offset_y));
+        });
+        drag.drag_end.connect (() => on_button_release ());
+        add_controller (drag);
     }
 
     private LocationCode hit_test_point (int x, int y) {
@@ -149,7 +133,7 @@ public class RGBHistogramManipulator : Gtk.DrawingArea {
         }
     }
 
-    private bool on_button_release (ButtonEvent event_record) {
+    private void on_button_release () {
         if (is_left_nub_tracking || is_right_nub_tracking) {
             nub_position_changed ();
             update_nub_extrema ();
@@ -157,8 +141,6 @@ public class RGBHistogramManipulator : Gtk.DrawingArea {
 
         is_left_nub_tracking = false;
         is_right_nub_tracking = false;
-
-        return false;
     }
 
     private bool on_button_motion (MotionEvent event_record) {
@@ -179,46 +161,26 @@ public class RGBHistogramManipulator : Gtk.DrawingArea {
         return true;
     }
 
-    public override bool draw (Cairo.Context ctx) {
-        Gtk.Border padding = get_style_context ().get_padding (Gtk.StateFlags.NORMAL);
-
+    private void on_draw (Gtk.DrawingArea drawing, Cairo.Context ctx, int width, int height) {
         Gdk.Rectangle area = Gdk.Rectangle ();
-        area.x = padding.left;
-        area.y = padding.top;
-        area.width = RGBHistogram.GRAPHIC_WIDTH + padding.right;
-        area.height = RGBHistogram.GRAPHIC_HEIGHT + padding.bottom;
+        area.width = RGBHistogram.GRAPHIC_WIDTH;
+        area.height = RGBHistogram.GRAPHIC_HEIGHT;
 
         draw_histogram_frame (ctx, area);
         draw_histogram (ctx, area);
         draw_trough (ctx, area);
         draw_nub (ctx, area, left_nub_position);
         draw_nub (ctx, area, right_nub_position);
-
-        return true;
     }
 
     private void draw_histogram_frame (Cairo.Context ctx, Gdk.Rectangle area) {
         // the framed area is inset and slightly smaller than the overall histogram
         // control area
-        Gdk.Rectangle framed_area = area;
-        framed_area.x += 5;
-        framed_area.y += 1;
-        framed_area.width -= 8;
-        framed_area.height -= 12;
-
-        Gtk.StyleContext stylectx = dummy_frame.get_style_context ();
-        stylectx.save ();
-
-        stylectx.get_path ().append_type (typeof (Gtk.Frame));
-        stylectx.get_path ().iter_add_class (0, "default");
-        stylectx.add_class (Gtk.STYLE_CLASS_TROUGH);
-        stylectx.set_junction_sides (Gtk.JunctionSides.TOP | Gtk.JunctionSides.BOTTOM |
-                                     Gtk.JunctionSides.LEFT | Gtk.JunctionSides.RIGHT);
-
-        stylectx.render_frame (ctx, framed_area.x, framed_area.y, framed_area.width,
-                               framed_area.height);
-
-        stylectx.restore ();
+        var color = get_color ();
+        ctx.set_source_rgba (color.red, color.green, color.blue, 0.2);
+        ctx.set_line_width (1);
+        ctx.rectangle (area.x + 5.5, area.y + 1.5, area.width - 9, area.height - 13);
+        ctx.stroke ();
     }
 
     private void draw_histogram (Cairo.Context ctx, Gdk.Rectangle area) {
@@ -306,16 +268,10 @@ public class RGBHistogramManipulator : Gtk.DrawingArea {
         int trough_x = area.x;
         int trough_y = area.y + (CONTROL_HEIGHT - TROUGH_HEIGHT - TROUGH_BOTTOM_OFFSET - 3);
 
-        Gtk.StyleContext stylectx = dummy_slider.get_style_context ();
-        stylectx.save ();
-
-        stylectx.get_path ().append_type (typeof (Gtk.Scale));
-        stylectx.get_path ().iter_add_class (0, "scale");
-        stylectx.add_class (Gtk.STYLE_CLASS_TROUGH);
-
-        stylectx.render_activity (ctx, trough_x, trough_y, TROUGH_WIDTH, TROUGH_HEIGHT);
-
-        stylectx.restore ();
+        var color = get_color ();
+        ctx.set_source_rgba (color.red, color.green, color.blue, 0.2);
+        ctx.rectangle (trough_x, trough_y, TROUGH_WIDTH, TROUGH_HEIGHT);
+        ctx.fill ();
     }
 
     private void draw_nub (Cairo.Context ctx, Gdk.Rectangle area, int position) {
@@ -324,8 +280,7 @@ public class RGBHistogramManipulator : Gtk.DrawingArea {
     }
 
     private void force_update () {
-        get_window ().invalidate_rect (null, true);
-        get_window ().process_updates (true);
+        queue_draw ();
     }
 
     private void update_nub_extrema () {

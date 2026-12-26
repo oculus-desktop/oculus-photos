@@ -18,7 +18,7 @@
 * Boston, MA 02110-1301 USA
 */
 
-public class MetadataView : Gtk.ScrolledWindow {
+public class MetadataView : Gtk.Box {
     private List<Properties> properties_collection = new List<Properties> ();
 
     private Gtk.Grid grid;
@@ -30,12 +30,17 @@ public class MetadataView : Gtk.ScrolledWindow {
     private BasicProperties collection_page_properties;
 
     public MetadataView () {
-        hscrollbar_policy = Gtk.PolicyType.NEVER;
+        var scrolled = new Gtk.ScrolledWindow () {
+            hscrollbar_policy = Gtk.PolicyType.NEVER,
+            hexpand = true,
+            vexpand = true
+        };
+        append (scrolled);
 
         grid = new Gtk.Grid ();
         grid.hexpand = true;
         grid.row_spacing = 12;
-        grid.margin = 12;
+        grid.margin_top = grid.margin_bottom = grid.margin_start = grid.margin_end = 12;
 
         properties_collection.append (new BasicProperties ());
         properties_collection.append (new LibraryProperties ());
@@ -47,16 +52,16 @@ public class MetadataView : Gtk.ScrolledWindow {
         }
 
         collection_page_properties = new BasicProperties ();
-        collection_page_properties.margin = 12;
+        collection_page_properties.margin_top = collection_page_properties.margin_bottom = collection_page_properties.margin_start = collection_page_properties.margin_end = 12;
 
         no_items_label = new Gtk.Label (_("No items selected"));
 
         stack = new Gtk.Stack ();
-        stack.add (grid);
-        stack.add (collection_page_properties);
-        stack.add (no_items_label);
+        stack.add_child (grid);
+        stack.add_child (collection_page_properties);
+        stack.add_child (no_items_label);
 
-        add (stack);
+        scrolled.child = stack;
     }
 
     public void update_properties (Page page) {

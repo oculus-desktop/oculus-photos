@@ -58,7 +58,6 @@ public class TagPage : CollectionPage {
             page_sidebar_menu.add (new SeparatorMenuItem ());
             page_sidebar_menu.add (rename_menu_item);
             page_sidebar_menu.add (delete_menu_item);
-            page_sidebar_menu.show_all ();
         }
 
         return page_sidebar_menu;

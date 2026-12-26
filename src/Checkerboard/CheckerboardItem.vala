@@ -373,6 +373,13 @@ public abstract class CheckerboardItem : ThumbnailView {
         return selection_button_area;
     }
 
+    // How round the corners of the picture are
+    protected virtual int corner_radius {
+        get {
+            return 0;
+        }
+    }
+
     public virtual void paint (Cairo.Context ctx, Gtk.StyleContext style_context) {
         style_context.save ();
         string selection_icon = null;
@@ -393,7 +400,7 @@ public abstract class CheckerboardItem : ThumbnailView {
             var pixbuf_width = display_pixbuf.width / scale_factor;
             var pixbuf_height = display_pixbuf.height / scale_factor;
             style_context.render_background (ctx, origin_x, origin_y, pixbuf_width, pixbuf_height);
-            var radius = style_context.get_property ("border-radius", style_context.get_state ()).get_int ();
+            var radius = corner_radius;
             ctx.save ();
             ctx.move_to (origin_x + radius, origin_y);
             ctx.arc (origin_x + pixbuf_width - radius, origin_y + radius, radius, Math.PI * 1.5, Math.PI * 2);
@@ -414,23 +421,20 @@ public abstract class CheckerboardItem : ThumbnailView {
         Gdk.Pixbuf? selection_icon_pix = null;
 
         if (selection_icon != null) {
-            try {
-                selection_icon_pix = Gtk.IconTheme.get_default ().load_icon_for_scale (selection_icon, SELECTION_ICON_SIZE, scale_factor, Gtk.IconLookupFlags.GENERIC_FALLBACK);
-            } catch (Error err) {
-                warning ("Could not load %s: %s", selection_icon, err.message);
-            }
+            selection_icon_pix = load_icon_pixbuf (selection_icon, SELECTION_ICON_SIZE, scale_factor);
         }
 
         if (selection_icon_pix != null) {
             Gdk.Rectangle selection_icon_area = get_selection_button_area ();
             ctx.save ();
             ctx.scale (1.0 / scale_factor, 1.0 / scale_factor);
-            style_context.render_icon (ctx, selection_icon_pix, selection_icon_area.x * scale_factor, selection_icon_area.y * scale_factor);
+            Gdk.cairo_set_source_pixbuf (ctx, selection_icon_pix, selection_icon_area.x * scale_factor,
+                                         selection_icon_area.y * scale_factor);
+            ctx.paint ();
             ctx.restore ();
         }
 
-        // Add the title and subtitle
-        style_context.add_class (Gtk.STYLE_CLASS_LABEL);
+        style_context.add_class ("label");
         // title and subtitles are LABEL_PADDING below bottom of pixbuf
         int text_y = allocation.y + FRAME_WIDTH + (pixbuf_dim.height / scale_factor) + FRAME_WIDTH + LABEL_PADDING;
         if (title != null && title_visible) {

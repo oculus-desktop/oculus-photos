@@ -31,7 +31,7 @@ public abstract class PageCommand : Command {
         page = AppWindow.get_instance ().get_current_page ();
 
         if (page != null) {
-            page.destroy.connect (on_page_destroyed);
+            page.destroyed.connect (on_page_destroyed);
 
             // If the command occurred on a LibaryPhotoPage, the PageCommand must record additional
             // objects to be restore it to its old state: a specific photo to focus on, a page to return
@@ -44,7 +44,7 @@ public abstract class PageCommand : Command {
 
                 if (library_photo != null && collection_page != null) {
                     library_photo.destroyed.connect (on_photo_destroyed);
-                    collection_page.destroy.connect (on_controller_destroyed);
+                    collection_page.destroyed.connect (on_controller_destroyed);
                 } else {
                     library_photo = null;
                     collection_page = null;
@@ -55,13 +55,13 @@ public abstract class PageCommand : Command {
 
     ~PageCommand () {
         if (page != null)
-            page.destroy.disconnect (on_page_destroyed);
+            page.destroyed.disconnect (on_page_destroyed);
 
         if (library_photo != null)
             library_photo.destroyed.disconnect (on_photo_destroyed);
 
         if (collection_page != null)
-            collection_page.destroy.disconnect (on_controller_destroyed);
+            collection_page.destroyed.disconnect (on_controller_destroyed);
     }
 
     public void set_auto_return_to_page (bool auto_return) {
@@ -97,7 +97,7 @@ public abstract class PageCommand : Command {
     }
 
     private void on_page_destroyed () {
-        page.destroy.disconnect (on_page_destroyed);
+        page.destroyed.disconnect (on_page_destroyed);
         page = null;
     }
 
@@ -107,7 +107,7 @@ public abstract class PageCommand : Command {
     }
 
     private void on_controller_destroyed () {
-        collection_page.destroy.disconnect (on_controller_destroyed);
+        collection_page.destroyed.disconnect (on_controller_destroyed);
         collection_page = null;
     }
 
@@ -396,6 +396,7 @@ public abstract class MultipleDataSourceCommand : PageCommand {
         if (total >= MIN_OPS_FOR_PROGRESS_WINDOW) {
             cancellable = can_cancel ? new Cancellable () : null;
             progress = new ProgressDialog (AppWindow.get_instance (), text, cancellable);
+            progress.present ();
         }
 
         foreach (DataSource source in todo) {
@@ -2410,7 +2411,6 @@ public class FlagUnflagCommand : MultipleDataSourceAtOnceCommand {
             progress_dialog = new ProgressDialog (null,
                                                   flag ? FLAG_PROGRESS : UNFLAG_PROGRESS);
 
-            progress_dialog.show_all ();
         }
     }
 

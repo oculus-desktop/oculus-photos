@@ -82,7 +82,7 @@ void library_exec (string[] mounts) {
             error_message,
             "dialog-error"
         );
-        dialog.run ();
+        run_dialog (dialog);
         dialog.destroy ();
 
         DatabaseTable.terminate ();
@@ -166,7 +166,8 @@ void library_exec (string[] mounts) {
     foreach (string mount in mounts)
         library_window.mounted_camera_shell_notification (mount, true);
 
-    library_window.show_all ();
+
+    library_window.present ();
 
     WelcomeServiceEntry[] selected_import_entries = new WelcomeServiceEntry[0];
 
@@ -214,7 +215,7 @@ void editing_exec (string filename) {
     //       we'll need to register DirectPhoto.global with the MediaCollectionRegistry
 
     DirectWindow direct_window = new DirectWindow (initial_file);
-    direct_window.show_all ();
+    direct_window.present ();
 
     debug ("%lf seconds to Gtk.main ()", startup_timer.elapsed ());
 
@@ -248,14 +249,19 @@ void main (string[] args) {
 
     // init GTK (valac has already called g_threads_init ())
     try {
-        Gtk.init_with_args (ref args, _ ("[FILE]"), CommandlineOptions.APP_OPTIONS,
-                            Resources.APP_GETTEXT_PACKAGE);
+        var options = new OptionContext (_ ("[FILE]"));
+        options.set_translation_domain (Resources.APP_GETTEXT_PACKAGE);
+        options.add_main_entries (CommandlineOptions.APP_OPTIONS, Resources.APP_GETTEXT_PACKAGE);
+        options.parse (ref args);
     } catch (Error e) {
         print (e.message + "\n");
         print (_ ("Run '%s --help' to see a full list of available command line options.\n"), args[0]);
         AppDirs.terminate ();
         return;
     }
+
+    Gtk.init ();
+    Granite.init ();
 
     if (CommandlineOptions.show_version) {
         print ("%s %s\n", _ (Resources.APP_TITLE), Resources.APP_VERSION);

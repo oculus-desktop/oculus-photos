@@ -23,7 +23,9 @@ public abstract class CheckerboardPage : Page {
 
     private CheckerboardLayout layout;
     private string page_sidebar_menu_path = null;
-    private Gtk.Viewport viewport = new Gtk.Viewport (null, null);
+    private Gtk.Viewport viewport = new Gtk.Viewport (null, null) {
+        scroll_to_focus = false
+    };
     protected CheckerboardItem anchor = null;
     protected CheckerboardItem cursor = null;
     private CheckerboardItem highlighted = null;
@@ -42,13 +44,13 @@ public abstract class CheckerboardPage : Page {
 
         set_event_source (layout);
 
-        viewport.add (layout);
+        viewport.child = layout;
 
         // want to set_adjustments before adding to ScrolledWindow to let our signal handlers
         // run first ... otherwise, the thumbnails draw late
         layout.set_adjustments (get_hadjustment (), get_vadjustment ());
 
-        add (viewport);
+        scrolled.child = viewport;
 
         // need to monitor items going hidden when dealing with anchor/cursor/highlighted items
         get_view ().items_hidden.connect (on_items_hidden);
@@ -211,7 +213,7 @@ public abstract class CheckerboardPage : Page {
         }
     }
 
-    protected override bool key_press_event (KeyEvent event) {
+    protected override bool on_app_key_pressed (KeyEvent event) {
         bool handled = true;
 
         // mask out the modifiers we're interested in
@@ -274,7 +276,7 @@ public abstract class CheckerboardPage : Page {
         if (handled)
             return true;
 
-        return (base.key_press_event != null) ? base.key_press_event (event) : true;
+        return base.on_app_key_pressed (event);
     }
 
     protected virtual bool is_point_on_item_selection_button (double x, double y, CheckerboardItem item) {
@@ -504,10 +506,14 @@ public abstract class CheckerboardPage : Page {
 
         // use "hand" cursor only to indicate that an item is ready for activation
         CursorType cursor_type = item != null && !is_point_on_item_selection_button (x, y, item)
-            ? CursorType.HAND1 : CursorType.ARROW;
+            ? CursorType.HAND : CursorType.ARROW;
         set_page_cursor (cursor_type);
 
         return true;
+    }
+
+    public override bool is_drag_selecting () {
+        return layout.is_drag_select_active ();
     }
 
     protected override bool on_motion (MotionEvent event, int x, int y, Gdk.ModifierType mask) {

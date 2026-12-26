@@ -332,8 +332,10 @@ public struct Scaling {
     }
 
     public static Dimensions get_screen_dimensions (Gtk.Window window) {
-        var display = window.get_window ().get_display ();
-        var monitor = display.get_monitor_at_window (window.get_window ());
+        var display = window.get_display ();
+        var surface = window.get_surface ();
+        // Before the window is shown, the first monitor stands for the one it will be on
+        var monitor = surface != null ? display.get_monitor_at_surface (surface) : (Gdk.Monitor) display.get_monitors ().get_item (0);
         var geometry = monitor.get_geometry ();
 
         int scale_factor = window.scale_factor;

@@ -39,16 +39,14 @@ public class ImportQueuePage : SinglePhotoPage {
     }
 
     public override void add_toolbar_widgets (Gtk.ActionBar toolbar) {
-        var progress_item = new Gtk.ToolItem ();
-        progress_item.set_expand (true);
-        progress_item.add (progress_bar);
+        progress_bar.hexpand = true;
 
         progress_bar.set_show_text (true);
 
         var stop_button = icon_button ("process-stop-symbolic", Gtk.IconSize.LARGE);
-        stop_button.set_related_action (get_action ("Stop"));
+        bind_button (stop_button, get_action ("Stop"));
 
-        toolbar.pack_start (progress_item);
+        toolbar.pack_start (progress_bar);
         toolbar.pack_end (stop_button);
         base.add_toolbar_widgets (toolbar);
     }

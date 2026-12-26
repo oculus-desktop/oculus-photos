@@ -44,34 +44,30 @@ public class ProgressDialog : Granite.Dialog {
 
         var primary_text_label = new Gtk.Label (text);
         primary_text_label.xalign = 0;
-        primary_text_label.get_style_context ().add_class (Granite.STYLE_CLASS_PRIMARY_LABEL);
+        primary_text_label.add_css_class ("primary");
 
         var grid = new Gtk.Grid ();
         grid.orientation = Gtk.Orientation.VERTICAL;
         grid.row_spacing = 12;
-        grid.margin = 12;
+        grid.margin_top = grid.margin_bottom = grid.margin_start = grid.margin_end = 12;
         grid.margin_top = 0;
-        grid.add (primary_text_label);
-        grid.add (progress_bar);
+        grid_add (grid, primary_text_label);
+        grid_add (grid, progress_bar);
 
-        get_content_area ().add (grid);
+        get_content_area ().append (grid);
 
         if (cancellable != null) {
             cancel_button = (Gtk.Button) add_button (_("_Cancel"), Gtk.ResponseType.CANCEL);
             cancel_button.clicked.connect (on_cancel);
-            delete_event.connect (on_window_closed);
+            close_request.connect (on_window_closed);
         }
+
+        // if unable to cancel the progress bar, there is no close button
+        deletable = cancellable != null;
 
         time_started = now_ms ();
     }
 
-    public override void realize () {
-        base.realize ();
-
-        // if unable to cancel the progress bar, remove the close button
-        if (cancellable == null)
-            get_window ().set_functions (Gdk.WMFunction.MOVE);
-    }
 
     public void update_display_every (int update_every) {
         assert (update_every >= 1);
@@ -105,7 +101,6 @@ public class ProgressDialog : Granite.Dialog {
         //UnityProgressBar: try to draw progress bar
         Granite.Services.Application.set_progress_visible.begin (true);
 
-        show_all ();
     }
 
     // This can be used as a ProgressMonitor delegate.
@@ -166,7 +161,6 @@ public class ProgressDialog : Granite.Dialog {
                 //UnityProgressBar: try to draw progress bar
                 Granite.Services.Application.set_progress_visible.begin (true);
 
-                show_all ();
                 spin_event_loop ();
             }
         }

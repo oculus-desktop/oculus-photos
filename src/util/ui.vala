@@ -82,9 +82,7 @@ public bool has_only_key_modifier (Gdk.ModifierType field, Gdk.ModifierType mask
             & (Gdk.ModifierType.SHIFT_MASK
                | Gdk.ModifierType.CONTROL_MASK
                | Gdk.ModifierType.ALT_MASK
-               | Gdk.ModifierType.MOD3_MASK
                | Gdk.ModifierType.SUPER_MASK
-               | Gdk.ModifierType.MOD5_MASK
                | Gdk.ModifierType.SUPER_MASK
                | Gdk.ModifierType.HYPER_MASK
                | Gdk.ModifierType.META_MASK)) == mask;
@@ -133,4 +131,59 @@ public int run_native_dialog (Gtk.NativeDialog dialog) {
     dialog.disconnect (handler);
 
     return answer;
+}
+
+// Files as file managers and other apps expect them on the clipboard
+public Gdk.ContentProvider files_for_clipboard (File[] files) {
+    // Only copying is supported
+    var copied = new StringBuilder ("copy");
+    foreach (var file in files) {
+        copied.append ("\n");
+        copied.append (file.get_uri ());
+    }
+
+    return new Gdk.ContentProvider.union ({
+        new Gdk.ContentProvider.for_bytes ("x-special/gnome-copied-files", new Bytes (copied.str.data)),
+        new Gdk.ContentProvider.for_value (new Gdk.FileList.from_array (files))
+    });
+}
+
+// A button that runs an action, and is usable when it is
+public void bind_button (Gtk.Button button, Action action) {
+    if (button.label == null && button.child == null) {
+        button.label = action.label;
+    }
+
+    button.use_underline = true;
+    button.tooltip_text = action.tooltip;
+    action.bind_property ("sensitive", button, "sensitive", BindingFlags.SYNC_CREATE);
+    action.bind_property ("visible", button, "visible", BindingFlags.SYNC_CREATE);
+    button.clicked.connect (() => action.activate ());
+}
+
+// Adds after the grid's last child, in the direction the grid runs
+public void grid_add (Gtk.Grid grid, Gtk.Widget child) {
+    var side = grid.orientation == Gtk.Orientation.VERTICAL ? Gtk.PositionType.BOTTOM : Gtk.PositionType.RIGHT;
+    grid.attach_next_to (child, null, side);
+}
+
+// A themed icon's pixels, for drawing by hand
+public Gdk.Pixbuf? load_icon_pixbuf (string name, int size, int scale) {
+    var icon = Gtk.IconTheme.get_for_display (Gdk.Display.get_default ()).lookup_icon (
+        name, null, size, scale, Gtk.TextDirection.NONE, 0);
+    var path = icon.file != null ? icon.file.get_path () : null;
+    try {
+        if (path != null) {
+            return new Gdk.Pixbuf.from_file_at_size (path, size * scale, size * scale);
+        }
+
+        var resource = icon.file != null ? icon.file.get_uri () : "";
+        if (resource.has_prefix ("resource://")) {
+            return new Gdk.Pixbuf.from_resource_at_scale (resource.substring (11), size * scale, size * scale, true);
+        }
+    } catch (Error e) {
+        warning ("Could not load %s: %s", name, e.message);
+    }
+
+    return null;
 }

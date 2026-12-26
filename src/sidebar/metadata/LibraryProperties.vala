@@ -41,7 +41,6 @@ private class LibraryProperties : Properties {
     }
     public override void update_properties (Page page) {
         internal_update_properties (page);
-        show_all ();
     }
 
     protected override void get_single_properties (DataView view) {
@@ -75,7 +74,7 @@ private class LibraryProperties : Properties {
 
             var frame = new Gtk.Frame (null);
             frame.hexpand = true;
-            frame.add (comment_entry);
+            frame.child = comment_entry;
 
             tags_entry = new Gtk.Entry ();
             tags_entry.placeholder_text = _("Tags, separated by commas");
@@ -190,16 +189,22 @@ private class LibraryProperties : Properties {
                 this.buffer.text = text;
             }
 
-            this.focus_in_event.connect (focus_in);
-            this.focus_out_event.connect (focus_out);
+            var focus = new Gtk.EventControllerFocus ();
+            focus.enter.connect (() => focus_in ());
+            focus.leave.connect (() => focus_out ());
+            add_controller (focus);
             this.paste_clipboard.connect (() => {
                 if (this.buffer.has_selection) {
                     this.buffer.delete_selection (true, true);
                 }
 
-                var clipboard = Gtk.Clipboard.get_for_display (Gdk.Display.get_default (),
-                                    Gdk.SELECTION_PRIMARY);
-                this.buffer.text = clipboard.wait_for_text ();
+                get_primary_clipboard ().read_text_async.begin (null, (obj, res) => {
+                    try {
+                        this.buffer.text = get_primary_clipboard ().read_text_async.end (res);
+                    } catch (Error e) {
+                        debug ("Nothing to paste: %s", e.message);
+                    }
+                });
             });
         }
 
@@ -211,15 +216,13 @@ private class LibraryProperties : Properties {
             }
         }
 
-        private bool focus_in (Gdk.EventFocus event) {
+        private void focus_in () {
             this.buffer = original_buffer;
-            return false;
         }
 
-        private bool focus_out (Gdk.EventFocus event) {
+        private void focus_out () {
             if (this.buffer.text == null || this.buffer.text == "")
                 this.buffer = placeholder_buffer;
-            return false;
         }
     }
 }
