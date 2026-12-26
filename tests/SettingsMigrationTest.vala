@@ -24,9 +24,12 @@ namespace SettingsMigrationTest {
         fixture.reset ();
     }
 
+    // GLib also calls this when it frees a case that was not run
     private static void teardown () {
-        fixture.reset ();
-        fixture = null;
+        if (fixture != null) {
+            fixture.reset ();
+            fixture = null;
+        }
     }
 
     private static void test_copies_what_was_set () {
@@ -61,21 +64,13 @@ namespace SettingsMigrationTest {
 
         assert_null (fixture.files.get_user_value ("import-dir"));
     }
-}
 
-int main (string[] args) {
-    Test.init (ref args);
-
-    var suite = new TestSuite ("settings-migration");
-    suite.add (new TestCase ("copies-what-was-set", SettingsMigrationTest.setup,
-                             SettingsMigrationTest.test_copies_what_was_set, SettingsMigrationTest.teardown));
-    suite.add (new TestCase ("leaves-defaults-unset", SettingsMigrationTest.setup,
-                             SettingsMigrationTest.test_leaves_defaults_unset, SettingsMigrationTest.teardown));
-    suite.add (new TestCase ("keeps-a-newer-value", SettingsMigrationTest.setup,
-                             SettingsMigrationTest.test_keeps_a_newer_value, SettingsMigrationTest.teardown));
-    suite.add (new TestCase ("runs-once", SettingsMigrationTest.setup,
-                             SettingsMigrationTest.test_runs_once, SettingsMigrationTest.teardown));
-    TestSuite.get_root ().add_suite ((owned) suite);
-
-    return Test.run ();
+    public void add_tests () {
+        var suite = new TestSuite ("settings-migration");
+        suite.add (new TestCase ("copies-what-was-set", setup, test_copies_what_was_set, teardown));
+        suite.add (new TestCase ("leaves-defaults-unset", setup, test_leaves_defaults_unset, teardown));
+        suite.add (new TestCase ("keeps-a-newer-value", setup, test_keeps_a_newer_value, teardown));
+        suite.add (new TestCase ("runs-once", setup, test_runs_once, teardown));
+        TestSuite.get_root ().add_suite ((owned) suite);
+    }
 }

@@ -110,6 +110,25 @@ icons_gresource = gnome.compile_resources(
 subdir('data')
 subdir('src')
 subdir('thumbnailer')
+
+# The tests: the app's own sources and every suite in one program. Declared here so that meson keeps the sources'
+# folders, several of which hold a file of the same name.
+photos_tests = executable(
+    'photos-tests',
+    files(
+        'tests/TestMain.vala',
+        'tests/Harness.vala',
+        'tests/FormatsTest.vala',
+        'tests/ImportTest.vala',
+        'tests/SettingsMigrationTest.vala'
+    ),
+    photos_files,
+    icons_gresource,
+    global_gresource,
+    dependencies: dependencies,
+    include_directories: vapi_include,
+    export_dynamic: true
+)
 subdir('tests')
 subdir('po')
 if get_option('documentation')
