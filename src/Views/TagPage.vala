@@ -81,15 +81,15 @@ public class TagPage : CollectionPage {
     protected override Gtk.ActionEntry[] init_collect_action_entries () {
         Gtk.ActionEntry[] actions = base.init_collect_action_entries ();
 
-        Gtk.ActionEntry delete_tag = { "DeleteTag", null, TRANSLATABLE, null, null, on_delete_tag };
+        Gtk.ActionEntry delete_tag = { "DeleteTag", null, Resources.TRANSLATABLE, null, null, on_delete_tag };
         // label and tooltip are assigned when the menu is displayed
         actions += delete_tag;
 
-        Gtk.ActionEntry rename_tag = { "RenameTag", null, TRANSLATABLE, null, null, on_rename_tag };
+        Gtk.ActionEntry rename_tag = { "RenameTag", null, Resources.TRANSLATABLE, null, null, on_rename_tag };
         // label and tooltip are assigned when the menu is displayed
         actions += rename_tag;
 
-        Gtk.ActionEntry remove_tag = { "RemoveTagFromPhotos", null, TRANSLATABLE, null, null,
+        Gtk.ActionEntry remove_tag = { "RemoveTagFromPhotos", null, Resources.TRANSLATABLE, null, null,
                                        on_remove_tag_from_photos
                                      };
         // label and tooltip are assigned when the menu is displayed

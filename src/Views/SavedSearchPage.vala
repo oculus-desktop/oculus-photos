@@ -74,13 +74,13 @@ public class SavedSearchPage : CollectionPage {
     protected override Gtk.ActionEntry[] init_collect_action_entries () {
         Gtk.ActionEntry[] actions = base.init_collect_action_entries ();
 
-        Gtk.ActionEntry rename_search = { "RenameSearch", null, TRANSLATABLE, null, null, on_rename_search };
+        Gtk.ActionEntry rename_search = { "RenameSearch", null, Resources.TRANSLATABLE, null, null, on_rename_search };
         actions += rename_search;
 
-        Gtk.ActionEntry edit_search = { "EditSearch", null, TRANSLATABLE, null, null, on_edit_search };
+        Gtk.ActionEntry edit_search = { "EditSearch", null, Resources.TRANSLATABLE, null, null, on_edit_search };
         actions += edit_search;
 
-        Gtk.ActionEntry delete_search = { "DeleteSearch", null, TRANSLATABLE, null, null, on_delete_search };
+        Gtk.ActionEntry delete_search = { "DeleteSearch", null, Resources.TRANSLATABLE, null, null, on_delete_search };
         actions += delete_search;
 
         return actions;

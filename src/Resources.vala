@@ -19,6 +19,7 @@
 */
 
 namespace Resources {
+public const string TRANSLATABLE = "translatable";
 // TRANSLATORS: This is the application name, not a category or mimetype name
 public const string APP_TITLE = N_("Photos");
 public const string APP_LIBRARY_ROLE = _("Photo Manager");

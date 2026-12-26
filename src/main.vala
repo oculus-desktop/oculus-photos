@@ -19,7 +19,6 @@
 
 private Timer startup_timer = null;
 private bool was_already_running = false;
-public const string TRANSLATABLE = "translatable";
 
 void library_exec (string[] mounts) {
     was_already_running = Photos.Application.app_get_is_remote ();
@@ -223,21 +222,6 @@ void editing_exec (string filename) {
 
     // terminate units for direct-edit mode
     Direct.app_terminate ();
-}
-
-namespace CommandlineOptions {
-    string data_dir = null;
-    bool no_runtime_monitoring = false;
-    bool no_startup_progress = false;
-    bool show_version = false;
-
-    const OptionEntry[] APP_OPTIONS = {
-        { "datadir", 'd', 0, OptionArg.FILENAME, out data_dir, N_("Path to Photos' private data"), N_("DIRECTORY")},
-        { "no-runtime-monitoring", 0, 0, OptionArg.NONE, out no_runtime_monitoring, N_("Do not monitor library directory at runtime for changes"), null},
-        { "no-startup-progress", 0, 0, OptionArg.NONE, out no_startup_progress, N_("Don't display startup progress meter"), null},
-        { "version", 'v', 0, OptionArg.NONE, out show_version, N_("Show the application's version"), null},
-        { null }
-    };
 }
 
 void main (string[] args) {

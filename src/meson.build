@@ -5,6 +5,7 @@ photos_files = files(
     'BatchImport.vala',
     'Box.vala',
     'CollectionViewManager.vala',
+    'CommandlineOptions.vala',
     'ColorTransformation.vala',
     'CommandManager.vala',
     'Commands.vala',
@@ -16,7 +17,6 @@ photos_files = files(
     'FullScreenWindow.vala',
     'LibraryFiles.vala',
     'LibraryMonitor.vala',
-    'main.vala',
     'MediaDataRepresentation.vala',
     'MediaInterfaces.vala',
     'MediaMetadata.vala',
@@ -213,8 +213,10 @@ photos_files = files(
     'Widgets/CustomPrintTab.vala'
 )
 
-photos_exe = executable(
+# main.vala stays out of photos_files: the tests compile those files with their own main
+executable(
     meson.project_name(),
+    'main.vala',
     photos_files,
     icons_gresource,
     global_gresource,

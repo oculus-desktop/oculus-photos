@@ -407,8 +407,8 @@ public class LibraryWindow : AppWindow {
     private Gtk.ToggleActionEntry[] create_common_toggle_actions () {
         Gtk.ToggleActionEntry[] actions = new Gtk.ToggleActionEntry[0];
 
-        Gtk.ToggleActionEntry searchbar = { "CommonDisplaySearchbar", null, TRANSLATABLE,
-                                            "<Ctrl>F", TRANSLATABLE, on_focus_search_entry, true
+        Gtk.ToggleActionEntry searchbar = { "CommonDisplaySearchbar", null, Resources.TRANSLATABLE,
+                                            "<Ctrl>F", Resources.TRANSLATABLE, on_focus_search_entry, true
                                           };
         actions += searchbar;
 
