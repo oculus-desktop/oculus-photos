@@ -1,41 +1,22 @@
-# Photos
-[![Packaging status](https://repology.org/badge/tiny-repos/elementary-photos.svg)](https://repology.org/metapackage/elementary-photos)
-[![Translation status](https://l10n.elementary.io/widgets/photos/-/svg-badge.svg)](https://l10n.elementary.io/projects/photos/?utm_source=widget)
+# Oculus Photos
 
-![Photos Screenshot](data/screenshot.png?raw=true)
+The photo app of Oculus Desktop (`com.oculusdesktop.photos`): import photos from folders and cameras, organize them by
+event and tag, and edit them without changing the originals.
 
-## Building, Testing, and Installation
+Oculus Photos is a fork of [elementary Photos](https://github.com/elementary/photos), based on upstream commit
+`8ecbad08` (after 8.0.2), which in turn descends from Yorba's Shotwell. It is versioned with the platform. Upstream
+changes are merged by hand:
 
-You'll need the following dependencies:
-* desktop-file-utils
-* intltool
-* libexif-dev
-* libgee-0.8-dev
-* libgeocode-glib-dev
-* libgexiv2-dev >= 0.12.2
-* libglib2.0-dev >= 2.76.0
-* libgphoto2-dev
-* libgranite-dev >= 6.0.0
-* libgstreamer1.0-dev
-* libgstreamer-plugins-base1.0-dev
-* libgtk-3-dev
-* libgudev-1.0-dev
-* libhandy-1-dev
-* libportal
-* libportal-gtk3
-* libraw-dev
-* libsqlite3-dev
-* libwebp-dev
-* meson >= 0.60.0
-* valac >= 0.40
+```bash
+git fetch upstream
+git merge upstream/master
+```
 
-Run `meson build` to configure the build environment. Change to the build directory and run `ninja` to build
+Changes are not sent to elementary.
 
-    meson build --prefix=/usr
-    cd build
-    ninja
+## Tests
 
-To install, use `ninja install`, then execute with `com.oculusdesktop.photos`
-
-    sudo ninja install
-    com.oculusdesktop.photos
+```bash
+meson setup build
+meson test -C build
+```

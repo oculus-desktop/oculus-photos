@@ -45,106 +45,10 @@
   <project_group>Oculus Desktop</project_group>
 
   <releases>
-    <release version="8.0.3" date="2026-09-05" urgency="medium">
-      <description>
-        <p>Improvements:</p>
-        <ul>
-          <li>Send up to 10MB of photos via email</li>
-        </ul>
+    <release version="27.0" date="2026-12-26" urgency="medium">
+      <description translate="no">
+        <p>The first release of Oculus Photos.</p>
       </description>
     </release>
-    <release version="8.0.2" date="2024-08-04" urgency="medium">
-      <description>
-        <p>Minor updates:</p>
-        <ul>
-          <li>Translation updates</li>
-        </ul>
-      </description>
-      <issues>
-        <issue>App crashes when loading images containing Exif metadata</issue>
-        <issue>Image is not updated when panning while zoomed</issue>
-      </issues>
-    </release>
-
-    <release version="8.0.1" date="2024-09-17" urgency="medium">
-      <description>
-        <p>Minor updates:</p>
-        <ul>
-          <li>Expand image viewer permissions to include the entire home folder</li>
-          <li>Fix loading slideshow plugins</li>
-          <li>Translation updates</li>
-        </ul>
-      </description>
-    </release>
-
-    <release version="8.0.0" date="2024-06-10" urgency="medium">
-      <description>
-        <p>Improvements:</p>
-        <ul>
-          <li>Remove dead publishing plugins</li>
-          <li>Use wallpaper portal</li>
-        </ul>
-        <p>Minor updates:</p>
-        <ul>
-          <li>Translation updates</li>
-        </ul>
-      </description>
-    </release>
-
-    <release version="2.8.0" date="2022-11-15" urgency="medium">
-      <description>
-        <p>Improvements:</p>
-        <ul>
-          <li>New actions to copy image or metadata to clipboard</li>
-        </ul>
-        <p>Minor updates:</p>
-        <ul>
-          <li>Redesigned Photo Viewer icon</li>
-          <li>Translation updates</li>
-        </ul>
-      </description>
-    </release>
-
-    <release version="2.7.5" date="2022-05-16" urgency="medium">
-      <description>
-        <p>Minor updates:</p>
-        <ul>
-          <li>Redesigned app icon</li>
-          <li>Translation updates</li>
-        </ul>
-      </description>
-    </release>
-
-    <release version="2.7.4" date="2022-01-31" urgency="medium">
-      <description>
-        <p>Fixes:</p>
-        <ul>
-          <li>Photos taken on the same day show under the same event</li>
-          <li>Replace all instances of "Shotwell" with "Photos"</li>
-          <li>Avoid a crash when importing videos</li>
-        </ul>
-        <p>Minor updates:</p>
-        <ul>
-          <li>Translation updates</li>
-        </ul>
-      </description>
-    </release>
-
-    <release version="2.7.3" date="2021-10-26" urgency="medium" />
-    <release version="2.7.2" date="2021-09-22" urgency="medium" />
-    <release version="2.7.1" date="2021-07-13" urgency="medium" />
-    <release version="2.7.0" date="2020-04-08" urgency="medium" />
-    <release version="2.6.5" date="2019-11-15" urgency="medium" />
-    <release version="2.6.4" date="2019-05-16" urgency="medium" />
-    <release version="2.6.3" date="2019-04-08" urgency="medium" />
-    <release version="2.6.2" date="2019-01-28" urgency="medium" />
-    <release version="2.6.1" date="2018-10-29" urgency="medium" />
-    <release version="2.6.0" date="2018-10-15" urgency="medium" />
-    <release version="0.2.5" date="2018-06-20" urgency="medium" />
-    <release version="0.2.4" date="2017-07-27" urgency="medium" />
-    <release version="0.2.3" date="2017-05-02" urgency="medium" />
-    <release version="0.2.2" date="2017-02-31" urgency="medium" />
-    <release version="0.2.1" date="2017-01-16" urgency="medium" />
-    <release version="0.2.0" date="2016-08-11" urgency="medium" />
   </releases>
 </component>
