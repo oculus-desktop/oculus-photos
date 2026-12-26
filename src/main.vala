@@ -241,6 +241,9 @@ namespace CommandlineOptions {
 }
 
 void main (string[] args) {
+    // Before anything reads a setting
+    SettingsMigration.run ();
+
     // Call AppDirs init *before* calling Gtk.init_with_args, as it will strip the
     // exec file from the array
     AppDirs.init (args[0]);

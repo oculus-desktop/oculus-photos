@@ -14,7 +14,7 @@
         "--socket=wayland",
         "--device=dri",
         "--talk-name=io.elementary.Contractor",
-        "--metadata=X-Dconf=migrate-path=/com/oculusdesktop/photos/"
+        "--metadata=X-Dconf=migrate-path=/io/elementary/photos/"
     ],
     "cleanup": [
         "/include",

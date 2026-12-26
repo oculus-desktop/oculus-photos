@@ -123,6 +123,7 @@ transitions_gresource = gnome.compile_resources(
 subdir('data')
 subdir('src')
 subdir('thumbnailer')
+subdir('tests')
 if get_option('plugins')
     subdir('plugins')
 endif

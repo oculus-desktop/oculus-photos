@@ -1,20 +1,25 @@
 <schemalist>
 
-<schema id="io.elementary.photos" path="/io/elementary/photos/">
-    <child name="preferences" schema="io.elementary.photos.preferences" />
-    <child name="video" schema="io.elementary.photos.video" />
-    <child name="printing" schema="io.elementary.photos.printing" />
-    <child name="plugins" schema="io.elementary.photos.plugins" />
+<schema id="com.oculusdesktop.photos" path="/com/oculusdesktop/photos/">
+    <key name="settings-migrated" type="b">
+        <default>false</default>
+        <summary>Whether settings were copied from io.elementary.photos</summary>
+    </key>
+
+    <child name="preferences" schema="com.oculusdesktop.photos.preferences" />
+    <child name="video" schema="com.oculusdesktop.photos.video" />
+    <child name="printing" schema="com.oculusdesktop.photos.printing" />
+    <child name="plugins" schema="com.oculusdesktop.photos.plugins" />
 </schema>
 
-<schema id="io.elementary.photos.preferences" path="/io/elementary/photos/preferences/">
-    <child name="ui" schema="io.elementary.photos.preferences.ui" />
-    <child name="slideshow" schema="io.elementary.photos.preferences.slideshow" />
-    <child name="window" schema="io.elementary.photos.preferences.window" />
-    <child name="files" schema="io.elementary.photos.preferences.files" />
+<schema id="com.oculusdesktop.photos.preferences" path="/com/oculusdesktop/photos/preferences/">
+    <child name="ui" schema="com.oculusdesktop.photos.preferences.ui" />
+    <child name="slideshow" schema="com.oculusdesktop.photos.preferences.slideshow" />
+    <child name="window" schema="com.oculusdesktop.photos.preferences.window" />
+    <child name="files" schema="com.oculusdesktop.photos.preferences.files" />
 </schema>
 
-<schema id="io.elementary.photos.preferences.ui" path="/io/elementary/photos/preferences/ui/">
+<schema id="com.oculusdesktop.photos.preferences.ui" path="/com/oculusdesktop/photos/preferences/ui/">
     <key name="display-sidebar" type="b">
         <default>true</default>
         <summary>display sidebar</summary>
@@ -124,7 +129,7 @@
     </key>
 </schema>
 
-<schema id="io.elementary.photos.preferences.slideshow" path="/io/elementary/photos/preferences/slideshow/">
+<schema id="com.oculusdesktop.photos.preferences.slideshow" path="/com/oculusdesktop/photos/preferences/slideshow/">
     <key name="delay" type="d">
         <default>3.0</default>
         <summary>delay</summary>
@@ -144,7 +149,7 @@
     </key>
 </schema>
 
-<schema id="io.elementary.photos.preferences.window" path="/io/elementary/photos/preferences/window/">
+<schema id="com.oculusdesktop.photos.preferences.window" path="/com/oculusdesktop/photos/preferences/window/">
     <key name="library-maximize" type="b">
         <default>false</default>
         <summary>maximize library window</summary>
@@ -182,7 +187,7 @@
     </key>
 </schema>
 
-<schema id="io.elementary.photos.preferences.files" path="/io/elementary/photos/preferences/files/">
+<schema id="com.oculusdesktop.photos.preferences.files" path="/com/oculusdesktop/photos/preferences/files/">
     <key name="import-dir" type="s">
         <default>""</default>
         <summary>import directory</summary>
@@ -214,7 +219,7 @@
     </key>
 </schema>
 
-<schema id="io.elementary.photos.crop-settings" path="/io/elementary/photos/crop-settings/">
+<schema id="com.oculusdesktop.photos.crop-settings" path="/com/oculusdesktop/photos/crop-settings/">
     <key name="last-crop-menu-choice" type="i">
         <default>1</default>
         <summary>Most-recently-used crop aspect ratio menu choice.</summary>
@@ -232,7 +237,7 @@
     </key>
 </schema>
 
-<schema id="io.elementary.photos.video" path="/io/elementary/photos/video/">
+<schema id="com.oculusdesktop.photos.video" path="/com/oculusdesktop/photos/video/">
     <key name="interpreter-state-cookie" type="i">
         <default>-1</default>
         <summary>interpreter state cookie</summary>
@@ -240,7 +245,7 @@
     </key>
 </schema>
 
-<schema id="io.elementary.photos.printing" path="/io/elementary/photos/printing/">
+<schema id="com.oculusdesktop.photos.printing" path="/com/oculusdesktop/photos/printing/">
     <key name="content-layout" type="i">
         <default>3</default>
         <summary>content layout mode</summary>
@@ -302,11 +307,11 @@
     </key>
 </schema>
 
-<schema id="io.elementary.photos.plugins" path="/io/elementary/photos/plugins/" >
-    <child name="enable-state" schema="io.elementary.photos.plugins.enable-state" />
+<schema id="com.oculusdesktop.photos.plugins" path="/com/oculusdesktop/photos/plugins/" >
+    <child name="enable-state" schema="com.oculusdesktop.photos.plugins.enable-state" />
 </schema>
 
-<schema id="io.elementary.photos.plugins.enable-state" path="/io/elementary/photos/plugins/enable-state/" >
+<schema id="com.oculusdesktop.photos.plugins.enable-state" path="/com/oculusdesktop/photos/plugins/enable-state/" >
     <key name="publishing-yandex-fotki" type="b">
         <default>false</default>
         <summary>enable yandex publishing plugin</summary>

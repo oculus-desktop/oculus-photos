@@ -35,6 +35,7 @@ photos_files = files(
     'PixbufCache.vala',
     'Printing.vala',
     'Resources.vala',
+    'SettingsMigration.vala',
     'SearchFilter.vala',
     'SortedList.vala',
     'Tag.vala',
