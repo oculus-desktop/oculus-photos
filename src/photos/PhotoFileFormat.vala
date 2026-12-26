@@ -18,7 +18,8 @@
 */
 
 public errordomain PhotoFormatError {
-    READ_ONLY
+    READ_ONLY,
+    CODEC_MISSING
 }
 
 //
@@ -78,6 +79,9 @@ public enum PhotoFileFormat {
     BMP,
     GIF,
     WEBP,
+    HEIF,
+    AVIF,
+    JXL,
     UNKNOWN;
 
     public static void init_supported () {
@@ -89,7 +93,7 @@ public enum PhotoFileFormat {
     // This is currently listed in the order of detection, that is, the file is examined from
     // left to right.  (See PhotoFileInterrogator.)
     public static PhotoFileFormat[] get_supported () {
-        return { JFIF, RAW, PNG, TIFF, BMP, GIF, WEBP };
+        return { JFIF, RAW, PNG, TIFF, BMP, GIF, WEBP, HEIF, AVIF, JXL };
     }
 
     public static PhotoFileFormat[] get_writeable () {
@@ -171,6 +175,15 @@ public enum PhotoFileFormat {
         case WEBP:
             return 6;
 
+        case HEIF:
+            return 7;
+
+        case AVIF:
+            return 8;
+
+        case JXL:
+            return 9;
+
         case UNKNOWN:
         default:
             return -1;
@@ -200,6 +213,15 @@ public enum PhotoFileFormat {
 
         case 6:
             return WEBP;
+
+        case 7:
+            return HEIF;
+
+        case 8:
+            return AVIF;
+
+        case 9:
+            return JXL;
 
         default:
             return UNKNOWN;
@@ -248,6 +270,19 @@ public enum PhotoFileFormat {
         case "gif":
             return PhotoFileFormat.GIF;
 
+        case "webp":
+            return PhotoFileFormat.WEBP;
+
+        case "heif":
+        case "heic":
+            return PhotoFileFormat.HEIF;
+
+        case "avif":
+            return PhotoFileFormat.AVIF;
+
+        case "jxl":
+            return PhotoFileFormat.JXL;
+
         default:
             return PhotoFileFormat.UNKNOWN;
         }
@@ -280,7 +315,10 @@ public enum PhotoFileFormat {
             break;
 
         case WEBP:
-            WebPFileFormatDriver.init ();
+        case HEIF:
+        case AVIF:
+        case JXL:
+            ModernFileFormatDriver.init (this);
             break;
 
         default:
@@ -309,7 +347,10 @@ public enum PhotoFileFormat {
             return GifFileFormatDriver.get_instance ();
 
         case WEBP:
-            return WebPFileFormatDriver.get_instance ();
+        case HEIF:
+        case AVIF:
+        case JXL:
+            return ModernFileFormatDriver.get_instance (this);
 
         default:
             error ("Unsupported file format %s", this.to_string ());
@@ -318,6 +359,12 @@ public enum PhotoFileFormat {
 
     public PhotoFileFormatProperties get_properties () {
         return get_driver ().get_properties ();
+    }
+
+    // HEIF, AVIF and JPEG XL decoders turn the image the right way up themselves, so the EXIF orientation that says how
+    // must not be applied again
+    public bool decoder_applies_orientation () {
+        return this == HEIF || this == AVIF || this == JXL;
     }
 
     // Supplied with a name, returns the name with the file format's default extension.

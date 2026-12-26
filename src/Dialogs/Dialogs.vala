@@ -167,6 +167,7 @@ private const int REPORT_FAILURE_COUNT = 4;
 internal const string SAVE_RESULTS_BUTTON_NAME = _ ("Save Details…");
 internal const string SAVE_RESULTS_FILE_CHOOSER_TITLE = _ ("Save Details");
 internal const int SAVE_RESULTS_RESPONSE_ID = 1024;
+internal const int GET_CODECS_RESPONSE_ID = 1025;
 
 private string? generate_import_failure_list (Gee.List<BatchImportResult> failed, bool show_dest_id) {
     if (failed.size == 0)
@@ -339,6 +340,17 @@ public string create_result_report_from_manifest (ImportManifest manifest) {
     }
 
     //
+    // Photos Not Imported Because Their Codec Is Not Installed
+    //
+    if (manifest.codec_missing.size > 0) {
+        builder.append (_ ("Photos Not Imported Because They Need the Extra Codecs:") + "\n\n");
+
+        foreach (BatchImportResult result in manifest.codec_missing) {
+            builder.append (result.src_identifier + "\n\n");
+        }
+    }
+
+    //
     // Photos/Videos Not Imported for Other Reasons
     //
     if (manifest.failed.size > 0) {
@@ -470,6 +482,17 @@ public bool report_manifest (ImportManifest manifest, bool show_dest_id,
         message += generate_import_failure_list (manifest.corrupt_files, show_dest_id);
     }
 
+    if (manifest.codec_missing.size > 0) {
+        if (message.length > 0)
+            message += "\n";
+
+        message += (ngettext ("1 photo needs the Extra Codecs from Software:\n",
+                              "%d photos need the Extra Codecs from Software:\n",
+                              manifest.codec_missing.size)).printf (manifest.codec_missing.size);
+
+        message += generate_import_failure_list (manifest.codec_missing, show_dest_id);
+    }
+
     if (manifest.skipped_photos.size > 0) {
         if (message.length > 0)
             message += "\n";
@@ -542,7 +565,8 @@ public bool report_manifest (ImportManifest manifest, bool show_dest_id,
 
     int total = manifest.success.size + manifest.failed.size + manifest.camera_failed.size
                 + manifest.skipped_photos.size + manifest.skipped_files.size + manifest.corrupt_files.size
-                + manifest.already_imported.size + manifest.aborted.size + manifest.write_failed.size;
+                + manifest.already_imported.size + manifest.aborted.size + manifest.write_failed.size
+                + manifest.codec_missing.size;
     assert (total == manifest.all.size);
 
     // if no media items were imported at all (i.e. an empty directory attempted), need to at least
@@ -563,11 +587,12 @@ public bool report_manifest (ImportManifest manifest, bool show_dest_id,
 
         var save_results_button = dialog.add_button (ImportUI.SAVE_RESULTS_BUTTON_NAME, ImportUI.SAVE_RESULTS_RESPONSE_ID);
         save_results_button.set_visible (manifest.success.size < manifest.all.size);
+        add_codecs_button (dialog, manifest);
 
         var ok_button = dialog.add_button (_("_Done"), Gtk.ResponseType.OK);
 
         dialog.set_default (ok_button);
-        dialog_response = dialog.run ();
+        dialog_response = run_import_report (dialog);
         dialog.destroy ();
 
         var dialog_parent = (Gtk.Window) dialog.get_parent ();
@@ -590,15 +615,17 @@ public bool report_manifest (ImportManifest manifest, bool show_dest_id,
         var save_results_button = dialog.add_button (ImportUI.SAVE_RESULTS_BUTTON_NAME, ImportUI.SAVE_RESULTS_RESPONSE_ID);
         save_results_button.set_visible (manifest.success.size < manifest.all.size);
 
+        add_codecs_button (dialog, manifest);
+
         var no_button = dialog.add_button (question.no_button, Gtk.ResponseType.NO);
 
         dialog.add_button (question.yes_button, Gtk.ResponseType.YES);
         dialog.set_default (no_button);
 
-        dialog_response = dialog.run ();
+        dialog_response = run_import_report (dialog);
         while (dialog_response == ImportUI.SAVE_RESULTS_RESPONSE_ID) {
             save_import_results (dialog, create_result_report_from_manifest (manifest));
-            dialog_response = dialog.run ();
+            dialog_response = run_import_report (dialog);
         }
 
         dialog.hide ();
@@ -606,6 +633,31 @@ public bool report_manifest (ImportManifest manifest, bool show_dest_id,
     }
 
     return (dialog_response == Gtk.ResponseType.YES);
+}
+
+// Software's page for the decoders this Platform cannot include, which HEIF photos from most phones need
+private const string EXTRA_CODECS_URI = "appstream://com.oculusdesktop.ExtraCodecs";
+
+private void add_codecs_button (Gtk.Dialog dialog, ImportManifest manifest) {
+    if (manifest.codec_missing.size > 0) {
+        dialog.add_button (_("Get Extra Codecs"), ImportUI.GET_CODECS_RESPONSE_ID);
+    }
+}
+
+// Runs the report, opening Software as often as its button asks, until another button closes it
+private int run_import_report (Gtk.Dialog dialog) {
+    var response = dialog.run ();
+    while (response == ImportUI.GET_CODECS_RESPONSE_ID) {
+        try {
+            Gtk.show_uri_on_window (dialog, EXTRA_CODECS_URI, Gdk.CURRENT_TIME);
+        } catch (Error e) {
+            warning ("Unable to open Software: %s", e.message);
+        }
+
+        response = dialog.run ();
+    }
+
+    return response;
 }
 
 internal void save_import_results (Gtk.Window? chooser_dialog_parent, string results_log) {

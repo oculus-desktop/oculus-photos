@@ -43,6 +43,9 @@ public abstract class GdkSniffer : PhotoFileSniffer {
     private bool size_ready = false;
     private bool area_prepared = false;
 
+    // Why the loader could not decode the file, when it could not
+    protected Error? load_error = null;
+
     protected GdkSniffer (File file, PhotoFileSniffer.Options options) {
         base (file, options);
     }
@@ -107,6 +110,7 @@ public abstract class GdkSniffer : PhotoFileSniffer {
         try {
             pixbuf_loader.close ();
         } catch (Error err) {
+            load_error = err;
         }
 
         if (fins != null)

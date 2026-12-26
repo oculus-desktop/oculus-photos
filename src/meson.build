@@ -128,6 +128,7 @@ photos_files = files(
     'photos/GifSupport.vala',
     'photos/GRaw.vala',
     'photos/JfifSupport.vala',
+    'photos/ModernSupport.vala',
     'photos/PhotoFileAdapter.vala',
     'photos/PhotoFileFormat.vala',
     'photos/PhotoFileSniffer.vala',
@@ -135,7 +136,6 @@ photos_files = files(
     'photos/PngSupport.vala',
     'photos/RawSupport.vala',
     'photos/TiffSupport.vala',
-    'photos/WebPSupport.vala',
 
     'plugins/Plugins.vala',
     'plugins/StandardHostInterface.vala',

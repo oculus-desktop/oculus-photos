@@ -336,6 +336,12 @@ public class ThumbnailCache : Object {
             // just propagate it up to the caller
             largest_thumbnail = reader.unscaled_read ();
         }
+
+        // A decoder that gives nothing back without saying why makes this import fail, not the app (os-image#29)
+        if (largest_thumbnail == null) {
+            throw new Gdk.PixbufError.CORRUPT_IMAGE (_("Unable to decode file"));
+        }
+
         largest_thumbnail = orientation.rotate_pixbuf (largest_thumbnail);
         Dimensions largest_thumb_dimensions = Dimensions.for_pixbuf (largest_thumbnail);
 

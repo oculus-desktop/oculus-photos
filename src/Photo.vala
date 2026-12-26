@@ -1111,7 +1111,7 @@ public abstract class Photo : PhotoSource, Dateable {
         } catch (Error err) {
             warning ("Unable to interrogate photo file %s: %s", file.get_path (), err.message);
 
-            return ImportResult.DECODE_ERROR;
+            return (err is PhotoFormatError.CODEC_MISSING) ? ImportResult.CODEC_MISSING : ImportResult.DECODE_ERROR;
         }
 
         // if not detected photo information, unsupported

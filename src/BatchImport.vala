@@ -31,7 +31,8 @@ public enum ImportResult {
     DISK_FULL,
     CAMERA_ERROR,
     FILE_WRITE_ERROR,
-    PIXBUF_CORRUPT_IMAGE;
+    PIXBUF_CORRUPT_IMAGE,
+    CODEC_MISSING;
 
     public string to_string () {
         switch (this) {
@@ -76,6 +77,9 @@ public enum ImportResult {
 
         case PIXBUF_CORRUPT_IMAGE:
             return _ ("Corrupt image file");
+
+        case CODEC_MISSING:
+            return _ ("Needs the Extra Codecs, from Software");
 
         default:
             return _ ("Imported failed (%d)").printf ((int) this);
@@ -138,6 +142,8 @@ public enum ImportResult {
                 return ImportResult.FILE_WRITE_ERROR;
             else
                 return ImportResult.FILE_ERROR;
+        } else if (err is PhotoFormatError.CODEC_MISSING) {
+            return ImportResult.CODEC_MISSING;
         } else if (err is GPhotoError) {
             return ImportResult.CAMERA_ERROR;
         } else if (err is Gdk.PixbufError) {
@@ -329,6 +335,7 @@ public class ImportManifest {
     public Gee.List<BatchImportResult> aborted = new Gee.ArrayList<BatchImportResult> ();
     public Gee.List<BatchImportResult> already_imported = new Gee.ArrayList<BatchImportResult> ();
     public Gee.List<BatchImportResult> corrupt_files = new Gee.ArrayList<BatchImportResult> ();
+    public Gee.List<BatchImportResult> codec_missing = new Gee.ArrayList<BatchImportResult> ();
     public Gee.List<BatchImportResult> all = new Gee.ArrayList<BatchImportResult> ();
 
     public ImportManifest (Gee.List<BatchImportJob>? prefailed = null,
@@ -392,6 +399,10 @@ public class ImportManifest {
 
         case ImportResult.PIXBUF_CORRUPT_IMAGE:
             corrupt_files.add (batch_result);
+            break;
+
+        case ImportResult.CODEC_MISSING:
+            codec_missing.add (batch_result);
             break;
 
         default:

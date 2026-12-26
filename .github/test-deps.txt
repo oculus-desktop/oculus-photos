@@ -17,6 +17,5 @@ pkgconfig(libhandy-1)
 pkgconfig(libportal)
 pkgconfig(libportal-gtk3)
 pkgconfig(libraw)
-pkgconfig(libwebp)
 pkgconfig(sqlite3)
 desktop-file-utils

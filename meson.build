@@ -60,7 +60,6 @@ handy = dependency('libhandy-1')
 libexif_dep = dependency('libexif', version: '>=0.6.16')
 gphoto2_dep = dependency('libgphoto2', version: '>=2.4.2')
 libraw_dep = dependency('libraw', version: '>=0.13.2')
-libwebp_dep = dependency('libwebp', version: '>=0.4.4')
 portal_dep = dependency('libportal')
 portal_gtk3_dep = dependency('libportal-gtk3')
 sqlite3_dep = dependency('sqlite3', version: '>=3.5.9')
@@ -91,7 +90,6 @@ dependencies = [
     libexif_dep,
     gphoto2_dep,
     libraw_dep,
-    libwebp_dep,
     sqlite3_dep,
     lconv_dep,
     linux_dep,
