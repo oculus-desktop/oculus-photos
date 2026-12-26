@@ -142,7 +142,7 @@ public class LibraryWindow : AppWindow {
     private static GLib.Settings ui_settings;
 
     static construct {
-        ui_settings = new GLib.Settings (GSettingsConfigurationEngine.UI_PREFS_SCHEMA_NAME);
+        ui_settings = new GLib.Settings (Config.UI_PREFS_SCHEMA_NAME);
     }
 
     construct {

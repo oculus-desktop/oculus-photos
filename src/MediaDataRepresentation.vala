@@ -775,7 +775,7 @@ public class MediaCollectionRegistry {
     }
 
     public static void init () {
-        file_settings = new GLib.Settings (GSettingsConfigurationEngine.FILES_PREFS_SCHEMA_NAME);
+        file_settings = new GLib.Settings (Config.FILES_PREFS_SCHEMA_NAME);
         instance = new MediaCollectionRegistry ();
         file_settings.changed.connect (on_config_changed);
     }

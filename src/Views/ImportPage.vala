@@ -505,7 +505,7 @@ public class ImportPage : CheckerboardPage {
 
         public CameraImportJob (GPhoto.ContextWrapper context, ImportSource import_file,
                                 DuplicatedFile? duplicated_file = null) {
-            file_settings = new GLib.Settings (GSettingsConfigurationEngine.FILES_PREFS_SCHEMA_NAME);
+            file_settings = new GLib.Settings (Config.FILES_PREFS_SCHEMA_NAME);
 
             this.context = context;
             this.import_file = import_file;

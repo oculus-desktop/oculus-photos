@@ -26,7 +26,7 @@ class AppDirs {
 
     // Because this is called prior to Debug.init (), this function cannot do any logging calls
     public static void init (string arg0) {
-        file_settings = new GLib.Settings (GSettingsConfigurationEngine.FILES_PREFS_SCHEMA_NAME);
+        file_settings = new GLib.Settings (Config.FILES_PREFS_SCHEMA_NAME);
         File exec_file = File.new_for_path (Posix.realpath (Environment.find_program_in_path (arg0)));
         exec_dir = exec_file.get_parent ();
     }

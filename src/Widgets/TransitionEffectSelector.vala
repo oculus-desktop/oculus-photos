@@ -24,7 +24,7 @@ public class TransitionEffectSelector : Gtk.ToolItem {
     private TransitionEffectsManager effect_manager;
 
     construct {
-        slideshow_settings = new GLib.Settings (GSettingsConfigurationEngine.SLIDESHOW_PREFS_SCHEMA_NAME);
+        slideshow_settings = new GLib.Settings (Config.SLIDESHOW_PREFS_SCHEMA_NAME);
         effect_manager = TransitionEffectsManager.get_instance ();
 
         valign = Gtk.Align.CENTER;

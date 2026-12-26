@@ -56,7 +56,7 @@ class SlideshowPage : SinglePhotoPage {
         a.remove (RandomEffectDescriptor.EFFECT_ID);
         transitions = a.to_array ();
 
-        slideshow_settings = new GLib.Settings (GSettingsConfigurationEngine.SLIDESHOW_PREFS_SCHEMA_NAME);
+        slideshow_settings = new GLib.Settings (Config.SLIDESHOW_PREFS_SCHEMA_NAME);
         slideshow_settings.changed.connect (() => update_transition_effect ());
 
         update_transition_effect ();

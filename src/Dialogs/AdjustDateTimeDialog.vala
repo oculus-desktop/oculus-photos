@@ -49,8 +49,8 @@ public class AdjustDateTimeDialog : Granite.Dialog {
     private TimeSystem previous_time_system;
 
     construct {
-        ui_settings = new GLib.Settings (GSettingsConfigurationEngine.UI_PREFS_SCHEMA_NAME);
-        file_settings = new GLib.Settings (GSettingsConfigurationEngine.FILES_PREFS_SCHEMA_NAME);
+        ui_settings = new GLib.Settings (Config.UI_PREFS_SCHEMA_NAME);
+        file_settings = new GLib.Settings (Config.FILES_PREFS_SCHEMA_NAME);
 
         add_buttons (
             (_("_Cancel")), Gtk.ResponseType.CANCEL,

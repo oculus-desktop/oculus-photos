@@ -213,7 +213,7 @@ public class EditingTools.CropTool : EditingTool {
     }
 
     construct {
-        crop_settings = new GLib.Settings (GSettingsConfigurationEngine.CROP_SCHEMA_NAME);
+        crop_settings = new GLib.Settings (Config.CROP_SCHEMA_NAME);
     }
 
     public static CropTool factory () {

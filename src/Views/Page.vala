@@ -62,7 +62,7 @@ public abstract class Page : Gtk.ScrolledWindow {
 
     construct {
         // Need to construct ui_settings before calling init_collect_action_entries ()
-        ui_settings = new GLib.Settings (GSettingsConfigurationEngine.UI_PREFS_SCHEMA_NAME);
+        ui_settings = new GLib.Settings (Config.UI_PREFS_SCHEMA_NAME);
 
         view = new ViewCollection ("ViewCollection for Page %s".printf (page_name));
 

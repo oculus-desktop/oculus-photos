@@ -49,7 +49,7 @@ throws Error {
     }
 
     // Optionally convert to lower-case.
-    var file_settings = new GLib.Settings (GSettingsConfigurationEngine.FILES_PREFS_SCHEMA_NAME);
+    var file_settings = new GLib.Settings (Config.FILES_PREFS_SCHEMA_NAME);
     string newbasename = basename;
     if (file_settings.get_boolean ("use-lowercase-filenames"))
         newbasename = newbasename.down ();

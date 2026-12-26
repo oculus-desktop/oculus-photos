@@ -60,9 +60,7 @@ photos_files = files(
     'Dialogs/SavedSearchDialog.vala',
     'Dialogs/TextEntryDialog.vala',
 
-    'config/ConfigurationInterfaces.vala',
     'config/Config.vala',
-    'config/GSettingsEngine.vala',
 
     'core/AbstractViewManager.vala',
     'core/Alteration.vala',

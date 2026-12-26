@@ -43,7 +43,7 @@ public class PrintSettings {
     private GLib.Settings print_settings;
 
     public PrintSettings () {
-        print_settings = new GLib.Settings (GSettingsConfigurationEngine.PRINTING_SCHEMA_NAME);
+        print_settings = new GLib.Settings (Config.PRINTING_SCHEMA_NAME);
 
         var units = (MeasurementUnit) print_settings.get_int ("content-units") - 1;
         content_width = Measurement (print_settings.get_double ("content-width"), units);

@@ -104,7 +104,7 @@ public abstract class AppWindow : PageWindow {
         css_provider.load_from_resource ("/com/oculusdesktop/photos/application.css");
         Gtk.StyleContext.add_provider_for_screen (Gdk.Screen.get_default (), css_provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
 
-        window_settings = new GLib.Settings (GSettingsConfigurationEngine.WINDOW_PREFS_SCHEMA_NAME);
+        window_settings = new GLib.Settings (Config.WINDOW_PREFS_SCHEMA_NAME);
 
         // Because the first UIManager to associated with an ActionGroup claims the accelerators,
         // need to create the AppWindow's ActionGroup early on and add it to an application-wide

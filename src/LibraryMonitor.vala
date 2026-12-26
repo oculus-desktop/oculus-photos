@@ -248,7 +248,7 @@ public class LibraryMonitor : DirectoryMonitor {
     public signal void auto_import_progress (uint64 completed_bytes, uint64 total_bytes);
 
     construct {
-        file_settings = new GLib.Settings (GSettingsConfigurationEngine.FILES_PREFS_SCHEMA_NAME);
+        file_settings = new GLib.Settings (Config.FILES_PREFS_SCHEMA_NAME);
     }
 
     public LibraryMonitor (File root, bool recurse, bool monitoring) {

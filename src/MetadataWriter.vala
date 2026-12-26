@@ -177,7 +177,7 @@ public class MetadataWriter : Object {
     public signal void progress (uint completed, uint total);
 
     private MetadataWriter () {
-        file_settings = new GLib.Settings (GSettingsConfigurationEngine.FILES_PREFS_SCHEMA_NAME);
+        file_settings = new GLib.Settings (Config.FILES_PREFS_SCHEMA_NAME);
         dirty = new HashTimedQueue<LibraryPhoto> (COMMIT_DELAY_MSEC, on_photo_dequeued);
         dirty.set_dequeue_spacing_msec (COMMIT_SPACING_MSEC);
 

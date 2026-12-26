@@ -45,7 +45,7 @@ public class Events.Branch : Sidebar.Branch {
     private GLib.Settings ui_settings;
 
     construct {
-        ui_settings = new GLib.Settings (GSettingsConfigurationEngine.UI_PREFS_SCHEMA_NAME);
+        ui_settings = new GLib.Settings (Config.UI_PREFS_SCHEMA_NAME);
     }
 
     public Branch () {

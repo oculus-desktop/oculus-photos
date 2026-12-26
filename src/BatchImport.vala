@@ -501,7 +501,7 @@ public class BatchImport : Object {
     public signal void import_complete (ImportManifest manifest, BatchImportRoll import_roll);
 
     construct {
-        file_settings = new GLib.Settings (GSettingsConfigurationEngine.FILES_PREFS_SCHEMA_NAME);
+        file_settings = new GLib.Settings (Config.FILES_PREFS_SCHEMA_NAME);
     }
 
     public BatchImport (Gee.Iterable<BatchImportJob> jobs, string name, ImportReporter? reporter,

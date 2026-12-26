@@ -37,7 +37,7 @@ public class PreferencesDialog {
     private GLib.Settings file_settings;
 
     private PreferencesDialog () {
-        file_settings = new GLib.Settings (GSettingsConfigurationEngine.FILES_PREFS_SCHEMA_NAME);
+        file_settings = new GLib.Settings (Config.FILES_PREFS_SCHEMA_NAME);
 
         dialog = new Granite.Dialog ();
         dialog.width_request = 450;

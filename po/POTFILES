@@ -53,9 +53,7 @@ src/Dialogs/PreferencesDialog.vala
 src/Dialogs/ProgressDialog.vala
 src/Dialogs/SavedSearchDialog.vala
 src/Dialogs/TextEntryDialog.vala
-src/config/ConfigurationInterfaces.vala
 src/config/Config.vala
-src/config/GSettingsEngine.vala
 src/core/Alteration.vala
 src/core/ContainerSourceCollection.vala
 src/core/DatabaseSourceCollection.vala
