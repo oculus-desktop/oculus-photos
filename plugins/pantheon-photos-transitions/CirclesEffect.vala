@@ -24,7 +24,7 @@ private class CirclesEffectDescriptor : ShotwellTransitionDescriptor {
     }
 
     public override unowned string get_id () {
-        return "io.elementary.photos.transitions.circles";
+        return "com.oculusdesktop.photos.transitions.circles";
     }
 
     public override unowned string get_pluggable_name () {

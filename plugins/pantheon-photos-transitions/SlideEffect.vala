@@ -24,7 +24,7 @@ private class SlideEffectDescriptor : ShotwellTransitionDescriptor {
     }
 
     public override unowned string get_id () {
-        return "io.elementary.photos.transitions.slide";
+        return "com.oculusdesktop.photos.transitions.slide";
     }
 
     public override unowned string get_pluggable_name () {

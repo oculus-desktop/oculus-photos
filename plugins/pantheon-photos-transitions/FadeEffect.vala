@@ -24,7 +24,7 @@ private class FadeEffectDescriptor : ShotwellTransitionDescriptor {
     }
 
     public override unowned string get_id () {
-        return "io.elementary.photos.transitions.fade";
+        return "com.oculusdesktop.photos.transitions.fade";
     }
 
     public override unowned string get_pluggable_name () {

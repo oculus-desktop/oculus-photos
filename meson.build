@@ -1,5 +1,5 @@
 project(
-    'io.elementary.photos',
+    'com.oculusdesktop.photos',
     'vala', 'c',
     version: '8.0.2',
     meson_version: '>=0.60.0'
@@ -104,7 +104,7 @@ add_project_arguments(['--vapidir', join_paths(meson.current_source_dir(), 'vapi
 #FIXME: Move the Resource files when we have the required GLib version
 global_gresource = gnome.compile_resources(
     'gresource_global',
-    'data/io.elementary.photos.gresource.xml',
+    'data/com.oculusdesktop.photos.gresource.xml',
     source_dir: 'data'
 )
 
@@ -116,7 +116,7 @@ icons_gresource = gnome.compile_resources(
 
 transitions_gresource = gnome.compile_resources(
     'gresource_plugin_transitions',
-    'plugins/pantheon-photos-transitions/io.elementary.photos.plugins.transitions.gresource.xml',
+    'plugins/pantheon-photos-transitions/com.oculusdesktop.photos.plugins.transitions.gresource.xml',
     source_dir: 'plugins/pantheon-photos-transitions'
 )
 

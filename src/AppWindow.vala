@@ -86,7 +86,7 @@ public abstract class AppWindow : PageWindow {
         header = new Hdy.HeaderBar ();
         header.show_close_button = true;
 
-        icon_name = "io.elementary.photos";
+        icon_name = "com.oculusdesktop.photos";
         title = _(Resources.APP_TITLE);
 
         add_action_entries (ACTION_ENTRIES, this);

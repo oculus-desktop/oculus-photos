@@ -24,7 +24,7 @@ private class ChessEffectDescriptor : ShotwellTransitionDescriptor {
     }
 
     public override unowned string get_id () {
-        return "io.elementary.photos.transitions.chess";
+        return "com.oculusdesktop.photos.transitions.chess";
     }
 
     public override unowned string get_pluggable_name () {

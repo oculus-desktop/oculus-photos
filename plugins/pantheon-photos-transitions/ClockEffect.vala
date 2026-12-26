@@ -24,7 +24,7 @@ private class ClockEffectDescriptor : ShotwellTransitionDescriptor {
     }
 
     public override unowned string get_id () {
-        return "io.elementary.photos.transitions.clock";
+        return "com.oculusdesktop.photos.transitions.clock";
     }
 
     public override unowned string get_pluggable_name () {

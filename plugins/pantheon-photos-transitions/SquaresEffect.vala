@@ -24,7 +24,7 @@ private class SquaresEffectDescriptor : ShotwellTransitionDescriptor {
     }
 
     public override unowned string get_id () {
-        return "io.elementary.photos.transitions.squares";
+        return "com.oculusdesktop.photos.transitions.squares";
     }
 
     public override unowned string get_pluggable_name () {

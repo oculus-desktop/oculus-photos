@@ -24,7 +24,7 @@ private class StripesEffectDescriptor : ShotwellTransitionDescriptor {
     }
 
     public override unowned string get_id () {
-        return "io.elementary.photos.transitions.stripes";
+        return "com.oculusdesktop.photos.transitions.stripes";
     }
 
     public override unowned string get_pluggable_name () {

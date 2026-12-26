@@ -24,7 +24,7 @@ private class CrumbleEffectDescriptor : ShotwellTransitionDescriptor {
     }
 
     public override unowned string get_id () {
-        return "io.elementary.photos.transitions.crumble";
+        return "com.oculusdesktop.photos.transitions.crumble";
     }
 
     public override unowned string get_pluggable_name () {

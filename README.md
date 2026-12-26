@@ -35,7 +35,7 @@ Run `meson build` to configure the build environment. Change to the build direct
     cd build
     ninja
 
-To install, use `ninja install`, then execute with `io.elementary.photos`
+To install, use `ninja install`, then execute with `com.oculusdesktop.photos`
 
     sudo ninja install
-    io.elementary.photos
+    com.oculusdesktop.photos

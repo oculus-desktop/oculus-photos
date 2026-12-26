@@ -21,7 +21,7 @@ private class ShotwellTransitions : Object, Spit.Module {
     private Spit.Pluggable[] pluggables = new Spit.Pluggable[0];
 
     public ShotwellTransitions (GLib.File module_file) {
-        Gtk.IconTheme.get_default ().add_resource_path ("/io/elementary/photos/plugins/transitions/icons");
+        Gtk.IconTheme.get_default ().add_resource_path ("/com/oculusdesktop/photos/plugins/transitions/icons");
         GLib.File resource_directory = module_file.get_parent ();
 
         pluggables += new FadeEffectDescriptor (resource_directory);
@@ -45,7 +45,7 @@ private class ShotwellTransitions : Object, Spit.Module {
     }
 
     public unowned string get_id () {
-        return "io.elementary.photos.transitions";
+        return "com.oculusdesktop.photos.transitions";
     }
 
     public unowned Spit.Pluggable[]? get_pluggables () {

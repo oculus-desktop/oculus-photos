@@ -1,9 +1,9 @@
 {
-    "id": "io.elementary.photos",
+    "id": "com.oculusdesktop.photos",
     "runtime": "io.elementary.Platform",
     "runtime-version": "9.1",
     "sdk": "io.elementary.Sdk",
-    "command": "io.elementary.photos",
+    "command": "com.oculusdesktop.photos",
     "finish-args": [
         "--filesystem=home",
         "--filesystem=/media",
@@ -14,7 +14,7 @@
         "--socket=wayland",
         "--device=dri",
         "--talk-name=io.elementary.Contractor",
-        "--metadata=X-Dconf=migrate-path=/io/elementary/photos/"
+        "--metadata=X-Dconf=migrate-path=/com/oculusdesktop/photos/"
     ],
     "cleanup": [
         "/include",
