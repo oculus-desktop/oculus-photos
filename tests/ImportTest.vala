@@ -8,17 +8,6 @@ namespace ImportTest {
         Harness.start_library ();
     }
 
-    private static LibraryPhoto photo_named (string name) {
-        foreach (var object in LibraryPhoto.global.get_all ()) {
-            var photo = (LibraryPhoto) object;
-            if (photo.get_file ().get_basename () == name) {
-                return photo;
-            }
-        }
-
-        error ("%s is not in the library", name);
-    }
-
     private static void test_imports_a_folder () {
         var folder = Harness.folder ("import");
         Harness.picture (folder, "red.jpeg", "jpeg", (uint32) 0xff0000ffu);
@@ -37,14 +26,14 @@ namespace ImportTest {
         assert_cmpint (manifest.success.size, CompareOperator.EQ, 4);
         assert_cmpint (manifest.all.size, CompareOperator.GE, 5);
         assert_cmpint (LibraryPhoto.global.get_count (), CompareOperator.EQ, 4);
-        assert_cmpint (photo_named ("red.jpeg").get_file_format (), CompareOperator.EQ, PhotoFileFormat.JFIF);
-        assert_cmpint (photo_named ("m.webp").get_file_format (), CompareOperator.EQ, PhotoFileFormat.WEBP);
+        assert_cmpint (Harness.photo ("red.jpeg").get_file_format (), CompareOperator.EQ, PhotoFileFormat.JFIF);
+        assert_cmpint (Harness.photo ("m.webp").get_file_format (), CompareOperator.EQ, PhotoFileFormat.WEBP);
         // The same picture in both, upright in each
-        assert_cmpint (photo_named ("m.webp").get_dimensions ().width, CompareOperator.EQ, 480);
-        assert_cmpint (photo_named ("m.avif").get_dimensions ().width, CompareOperator.EQ, 480);
+        assert_cmpint (Harness.photo ("m.webp").get_dimensions ().width, CompareOperator.EQ, 480);
+        assert_cmpint (Harness.photo ("m.avif").get_dimensions ().width, CompareOperator.EQ, 480);
 
         try {
-            assert_cmpint (photo_named ("m.webp").get_pixbuf (Scaling.for_original ()).width, CompareOperator.EQ, 480);
+            assert_cmpint (Harness.photo ("m.webp").get_pixbuf (Scaling.for_original ()).width, CompareOperator.EQ, 480);
         } catch (Error e) {
             error ("%s", e.message);
         }

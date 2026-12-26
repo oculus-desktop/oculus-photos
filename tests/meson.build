@@ -19,12 +19,14 @@ test_env.set('GSETTINGS_SCHEMA_DIR', test_schema_dir)
 test_env.set('GSETTINGS_BACKEND', 'memory')
 test_env.set('TEST_DATA_DIR', meson.current_source_dir() / 'data')
 
-foreach suite : ['formats', 'import', 'settings-migration']
+foreach suite : ['formats', 'import', 'library', 'settings-migration']
     test(suite, photos_tests,
         args: ['-p', '/' + suite],
         env: test_env,
         depends: test_schemas,
         protocol: 'tap',
-        timeout: 120
+        timeout: 120,
+        # Each one brings up the whole app on the display
+        is_parallel: false
     )
 endforeach

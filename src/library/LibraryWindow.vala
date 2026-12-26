@@ -273,7 +273,15 @@ public class LibraryWindow : AppWindow {
         add (layout);
 
         ui_settings.bind ("sidebar-position", client_paned, "position", DEFAULT);
-        ui_settings.bind ("metadata-sidebar-position", right_client_paned, "position", DEFAULT);
+        // -1 until the sidebar has been resized, which is not a position GTK takes
+        var metadata_position = ui_settings.get_int ("metadata-sidebar-position");
+        if (metadata_position >= 0) {
+            right_client_paned.position = metadata_position;
+        }
+
+        right_client_paned.notify["position"].connect (() => {
+            ui_settings.set_int ("metadata-sidebar-position", right_client_paned.position);
+        });
 
         bind_property ("title", top_display, "title");
 

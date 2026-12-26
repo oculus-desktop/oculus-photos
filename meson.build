@@ -120,6 +120,7 @@ photos_tests = executable(
         'tests/Harness.vala',
         'tests/FormatsTest.vala',
         'tests/ImportTest.vala',
+        'tests/LibraryTest.vala',
         'tests/SettingsMigrationTest.vala'
     ),
     photos_files,

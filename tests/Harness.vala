@@ -8,6 +8,7 @@ namespace Harness {
     public string program;
     public string root;
     private bool library_ready = false;
+    private TestDBus? bus = null;
 
     // Before anything asks GLib for a folder
     public void prepare_folders () {
@@ -23,6 +24,12 @@ namespace Harness {
         }
     }
 
+    public void stop () {
+        if (bus != null) {
+            bus.stop ();
+        }
+    }
+
     public void start_library () {
         if (library_ready) {
             return;
@@ -30,6 +37,11 @@ namespace Harness {
 
         unowned string[]? args = null;
         Gtk.init (ref args);
+
+        // A bus of its own: the app claims a name there, and suites run side by side. After GTK has connected to the
+        // display, which starting the bus would hide
+        bus = new TestDBus (TestDBusFlags.NONE);
+        bus.up ();
         CommandlineOptions.no_runtime_monitoring = true;
         AppDirs.init (program);
         GExiv2.initialize ();
@@ -67,6 +79,62 @@ namespace Harness {
         MetadataWriter.init ();
 
         library_ready = true;
+    }
+
+    private LibraryWindow? library_window = null;
+
+    // The library window, shown: commands and searches work on the page it shows
+    public LibraryWindow window () {
+        start_library ();
+        if (library_window == null) {
+            var progress = new ProgressDialog (null, "Loading");
+            library_window = new LibraryWindow (progress.monitor);
+            progress.destroy ();
+            library_window.show_all ();
+        }
+
+        spin ();
+        return library_window;
+    }
+
+    // Runs what the main loop has waiting
+    public void spin (uint milliseconds = 50) {
+        var loop = new MainLoop ();
+        Timeout.add (milliseconds, () => {
+            loop.quit ();
+            return Source.REMOVE;
+        });
+        loop.run ();
+    }
+
+    // A JPEG taken when its name says, so that events have something to group by
+    public File photograph (File folder, string name, uint32 rgba, string taken) {
+        var file = picture (folder, name, "jpeg", rgba);
+        try {
+            var metadata = new GExiv2.Metadata ();
+            metadata.open_path (file.get_path ());
+            metadata.try_set_tag_string ("Exif.Photo.DateTimeOriginal", taken);
+            metadata.save_file (file.get_path ());
+        } catch (Error e) {
+            error ("%s", e.message);
+        }
+
+        return file;
+    }
+
+    public bool folder_has (string folder, string name) {
+        return File.new_for_path (root).get_child (folder).get_child (name).query_exists ();
+    }
+
+    public LibraryPhoto photo (string name) {
+        foreach (var object in LibraryPhoto.global.get_all ()) {
+            var photo = (LibraryPhoto) object;
+            if (photo.get_file ().get_basename () == name) {
+                return photo;
+            }
+        }
+
+        error ("%s is not in the library", name);
     }
 
     public File data_file (string name) {

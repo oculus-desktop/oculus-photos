@@ -14,6 +14,9 @@ int main (string[] args) {
     SettingsMigrationTest.add_tests ();
     FormatsTest.add_tests ();
     ImportTest.add_tests ();
+    LibraryTest.add_tests ();
 
-    return Test.run ();
+    var status = Test.run ();
+    Harness.stop ();
+    return status;
 }
