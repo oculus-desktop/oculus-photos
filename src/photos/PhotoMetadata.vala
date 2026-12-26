@@ -161,7 +161,6 @@ public class PhotoMetadata : MediaMetadata {
     }
 
     private GExiv2.Metadata exiv2 = new GExiv2.Metadata ();
-    private Exif.Data? exif = null;
     string source_name = "<uninitialized>";
 
     public PhotoMetadata () {
@@ -169,10 +168,8 @@ public class PhotoMetadata : MediaMetadata {
 
     public override void read_from_file (File file) throws Error {
         exiv2 = new GExiv2.Metadata ();
-        exif = null;
 
         exiv2.open_path (file.get_path ());
-        exif = Exif.Data.new_from_file (file.get_path ());
         source_name = file.get_basename ();
     }
 
@@ -186,19 +183,15 @@ public class PhotoMetadata : MediaMetadata {
         }
 
         exiv2 = new GExiv2.Metadata ();
-        exif = null;
 
         exiv2.open_buf (buffer[0:length]);
-        exif = Exif.Data.new_from_data (buffer[0:length]);
         source_name = "<memory buffer %d bytes>".printf (length);
     }
 
     public void read_from_app1_segment (Bytes buffer) throws Error {
         exiv2 = new GExiv2.Metadata ();
-        exif = null;
 
         exiv2.from_app1_segment (buffer.get_data ());
-        exif = Exif.Data.new_from_data (buffer.get_data ());
         source_name = "<app1 segment %zu bytes>".printf (buffer.get_size ());
     }
 
@@ -667,38 +660,18 @@ public class PhotoMetadata : MediaMetadata {
         });
     }
 
-    // Returns raw bytes of EXIF metadata, including signature and optionally the preview (if present).
-    public uint8[]? flatten_exif (bool include_preview) {
-        if (exif == null)
+    // Returns the file's EXIF metadata as raw bytes, to fingerprint it
+    public uint8[]? flatten_exif () {
+        if (!exiv2.has_exif ()) {
             return null;
-
-        // save thumbnail to strip if no attachments requested (so it can be added back and
-        // deallocated automatically)
-        uchar *thumbnail = exif.data;
-        uint thumbnail_size = exif.size;
-        if (!include_preview) {
-            exif.data = null;
-            exif.size = 0;
         }
 
-        uint8[]? flattened = null;
-
-        // save the struct to a buffer and copy into a Vala-friendly one
-        uchar *saved_data = null;
-        uint saved_size = 0;
-        exif.save_data (&saved_data, &saved_size);
-        if (saved_size > 0 && saved_data != null) {
-            flattened = new uint8[saved_size];
-            Memory.copy (flattened, saved_data, saved_size);
-
-            Exif.Mem.new_default ().free (saved_data);
+        try {
+            return exiv2.get_exif_data (GExiv2.ByteOrder.LITTLE).get_data ();
+        } catch (Error e) {
+            warning ("Error reading EXIF data from source %s. %s", source_name, e.message);
+            return null;
         }
-
-        // restore thumbnail (this works in either case)
-        exif.data = thumbnail;
-        exif.size = thumbnail_size;
-
-        return flattened;
     }
 
     // Returns raw bytes of EXIF preview, if present
@@ -726,12 +699,6 @@ public class PhotoMetadata : MediaMetadata {
         try {
             exiv2.try_erase_exif_thumbnail ();
         } catch (Error e) {}
-
-        if (exif != null) {
-            Exif.Mem.new_default ().free (exif.data);
-            exif.data = null;
-            exif.size = 0;
-        }
     }
 
     public void remove_tag (string tag) {

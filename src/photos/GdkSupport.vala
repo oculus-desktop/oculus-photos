@@ -71,7 +71,7 @@ public abstract class GdkSniffer : PhotoFileSniffer {
         }
 
         if (calc_md5 && detected.metadata != null) {
-            uint8[]? flattened_sans_thumbnail = detected.metadata.flatten_exif (false);
+            uint8[]? flattened_sans_thumbnail = detected.metadata.flatten_exif ();
             if (flattened_sans_thumbnail != null && flattened_sans_thumbnail.length > 0)
                 detected.exif_md5 = md5_binary (flattened_sans_thumbnail, flattened_sans_thumbnail.length);
 

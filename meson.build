@@ -55,7 +55,6 @@ granite_dep = dependency('granite', version: '>=6.0.0')
 gtk_dep = dependency('gtk+-3.0', version: '>=3.6.0')
 gudev_dep = dependency('gudev-1.0', version: '>=145')
 handy = dependency('libhandy-1')
-libexif_dep = dependency('libexif', version: '>=0.6.16')
 gphoto2_dep = dependency('libgphoto2', version: '>=2.4.2')
 libraw_dep = dependency('libraw', version: '>=0.13.2')
 portal_dep = dependency('libportal')
@@ -84,7 +83,6 @@ dependencies = [
     gtk_dep,
     gudev_dep,
     handy,
-    libexif_dep,
     gphoto2_dep,
     libraw_dep,
     sqlite3_dep,
