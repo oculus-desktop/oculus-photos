@@ -3,7 +3,6 @@ pkgconfig(gee-0.8)
 pkgconfig(geocode-glib-2.0)
 pkgconfig(gexiv2-0.16)
 pkgconfig(gio-unix-2.0)
-pkgconfig(gmodule-2.0)
 pkgconfig(granite)
 pkgconfig(gstreamer-1.0)
 pkgconfig(gstreamer-base-1.0)
@@ -18,3 +17,6 @@ pkgconfig(libportal-gtk3)
 pkgconfig(libraw)
 pkgconfig(sqlite3)
 desktop-file-utils
+# The tests give each suite its own session bus, and import pictures through the image loaders
+dbus-daemon
+glycin-loaders
