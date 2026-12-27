@@ -189,6 +189,24 @@ namespace LibraryTest {
         undo ();
     }
 
+    // What the system's actions are given: an edited photo as it looks now, anything else as it is
+    private static void test_contract_files () {
+        var photo = Harness.photo ("forest.jpg");
+        try {
+            var original = photo.get_file ();
+            assert_true (Page.contract_file (photo).equal (original));
+            run (new RotateSingleCommand (photo, Rotation.CLOCKWISE, "Rotate", "Rotating"));
+            var sent = Page.contract_file (photo);
+            assert_false (sent.equal (original));
+            var pixbuf = new Gdk.Pixbuf.from_file (sent.get_path ());
+            assert_cmpint (pixbuf.width, CompareOperator.EQ, photo.get_dimensions ().width);
+            assert_cmpint (pixbuf.height, CompareOperator.EQ, photo.get_dimensions ().height);
+            undo ();
+        } catch (Error e) {
+            error ("%s", e.message);
+        }
+    }
+
     public void add_tests () {
         var suite = new TestSuite ("library");
         suite.add (new TestCase ("events", setup, test_events, teardown));
@@ -197,6 +215,7 @@ namespace LibraryTest {
         suite.add (new TestCase ("titles-and-comments", setup, test_titles_and_comments, teardown));
         suite.add (new TestCase ("saved-search", setup, test_saved_search, teardown));
         suite.add (new TestCase ("export", setup, test_export, teardown));
+        suite.add (new TestCase ("contract-files", setup, test_contract_files, teardown));
         TestSuite.get_root ().add_suite ((owned) suite);
     }
 }
