@@ -109,14 +109,14 @@ public class Sidebar.Tree : Marble.SourceList {
         }
 
         /* Grey, and in the accent colour while the sidebar has the keyboard */
-        .sidebar-tree .navigation-sidebar > row:selected > box,
-        .sidebar-tree .navigation-sidebar > row.highlighted > box {
+        .sidebar-tree .navigation-sidebar > row:selected,
+        .sidebar-tree .navigation-sidebar > row.highlighted {
             background-color: color-mix(in srgb, var(--fg-color) 13%, transparent);
             color: inherit;
         }
 
-        .sidebar-tree .navigation-sidebar:focus-within > row:selected > box,
-        .sidebar-tree .navigation-sidebar:focus-within > row.highlighted > box {
+        .sidebar-tree .navigation-sidebar:focus-within > row:selected,
+        .sidebar-tree .navigation-sidebar:focus-within > row.highlighted {
             background-color: var(--selected-bg-color);
             color: var(--selected-fg-color);
         }
