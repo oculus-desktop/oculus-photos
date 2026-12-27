@@ -1056,6 +1056,13 @@ public abstract class Page : Gtk.Box {
         if (context_menu == null || !on_context_invoked ())
             return false;
 
+        // The menu is drawn from the actions as they are now, so an update still waiting for an idle moment, such as
+        // the one for the photo this click has just selected, is made first
+        if (update_actions_scheduler != null && update_actions_scheduler.is_scheduled ()) {
+            update_actions_scheduler.cancel ();
+            on_update_actions_on_idle ();
+        }
+
         // Opened by the keyboard, at the pointer's last place
         var parent = event == null ? (event_source ?? this) : event.widget;
         context_menu.popup_at (parent, event == null ? pointer_x : event.x, event == null ? pointer_y : event.y);

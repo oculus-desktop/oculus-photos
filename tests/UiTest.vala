@@ -94,7 +94,20 @@ namespace UiTest {
         Drive.click (source, 300, 80);
         Drive.drag (source, 5, 5, 500, 400);
         assert_cmpint (page ().get_view ().get_selected_count (), CompareOperator.GT, 0);
+        // A right-click selects the photo under it, and its menu is for that selection
+        win (AppWindow.ACTION_SELECT_NONE);
+        Harness.spin (200);
         Drive.click (source, 80, 80, 3);
+        assert_cmpint (page ().get_view ().get_selected_count (), CompareOperator.EQ, 1);
+        var duplicate = Drive.find ((Gtk.Widget) window (), (widget) => widget is Gtk.Label && widget.get_mapped ()
+                                    && ((Gtk.Label) widget).label.replace ("_", "") == "Duplicate");
+        assert_cmpint (duplicate.size, CompareOperator.EQ, 1);
+        assert_true (duplicate[0].is_sensitive ());
+        foreach (var menu in Drive.find ((Gtk.Widget) window (), (widget) => widget is Gtk.PopoverMenu)) {
+            ((Gtk.Popover) menu).popdown ();
+        }
+
+        Harness.spin (200);
         Drive.scroll (source, 0, 1);
         Drive.scroll (source, 0, -1);
 
