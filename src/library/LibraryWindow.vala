@@ -22,6 +22,8 @@ public class LibraryWindow : AppWindow {
     public const int SIDEBAR_MIN_WIDTH = 96;
     public const int SIDEBAR_MAX_WIDTH = 320;
     public const int METADATA_SIDEBAR_MIN_WIDTH = 150;
+    // What the sidebar takes when nobody has dragged it
+    private const int METADATA_SIDEBAR_WIDTH = 184;
     public static int PAGE_MIN_WIDTH {
         get {
             return Thumbnail.MAX_SCALE + (CheckerboardLayout.COLUMN_GUTTER_PADDING * 2);
@@ -154,11 +156,15 @@ public class LibraryWindow : AppWindow {
         top_display = new TopDisplay ();
 
         var menu_popover = new Gtk.Popover ();
-        menu_popover.add_css_class ("menu");
+        menu_popover.add_css_class ("app-menu");
+        // Inside the window, under the button
+        menu_popover.halign = Gtk.Align.END;
+        menu_popover.set_offset (38, 0);
 
         var menu_popover_grid = new Gtk.Box (Gtk.Orientation.VERTICAL, 0) {
             margin_bottom = 3,
-            margin_top = 3
+            margin_top = 3,
+            width_request = 176
         };
         menu_popover_grid.append (menu_button (menu_popover, "CommonFileImport", _("_Import From Folder…")));
         menu_popover_grid.append (new Gtk.Separator (Gtk.Orientation.HORIZONTAL) {
@@ -208,7 +214,7 @@ public class LibraryWindow : AppWindow {
         notebook.set_show_border (false);
         // TODO: Calc according to layout's size, to give sidebar a maximum width
         metadata_sidebar = new MetadataView () {
-            width_request = METADATA_SIDEBAR_MIN_WIDTH
+            width_request = METADATA_SIDEBAR_WIDTH
         };
 
 
@@ -1130,7 +1136,12 @@ public class LibraryWindow : AppWindow {
     }
 
     public void toggle_welcome_page (bool show, string title = "", string subtitle = "", bool show_import = false) {
-        if (show == true) {
+        // A page with nothing to say but that it is empty
+        var message_only = title == "" && !show_import;
+        var message = new Gtk.Label (subtitle);
+        message.add_css_class ("empty-message");
+
+        if (show == true && !message_only) {
             welcome_page = new Granite.Placeholder (title) {
                 description = subtitle
             };
@@ -1146,12 +1157,13 @@ public class LibraryWindow : AppWindow {
         }
 
         if (right_frame != null) {
-            right_frame.child = show ? (Gtk.Widget) welcome_page : right_vbox;
+            right_frame.child = !show ? (Gtk.Widget) right_vbox : message_only ? (Gtk.Widget) message : welcome_page;
         }
 
         set_metadata_sidebar_visible (is_metadata_sidebar_visible ());
 
-        if (get_current_page () != null && !search_entry.is_typing ()) {
+        // Moving through the sidebar keeps the keyboard there
+        if (get_current_page () != null && !search_entry.is_typing () && !sidebar_tree.has_keyboard_focus ()) {
             get_current_page ().grab_focus ();
         }
     }

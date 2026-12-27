@@ -43,7 +43,7 @@ public class ImportQueuePage : SinglePhotoPage {
 
         progress_bar.set_show_text (true);
 
-        var stop_button = icon_button ("process-stop-symbolic", Gtk.IconSize.LARGE);
+        var stop_button = new Gtk.Button ();
         bind_button (stop_button, get_action ("Stop"));
 
         toolbar.pack_start (progress_bar);

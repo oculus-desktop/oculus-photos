@@ -28,6 +28,8 @@ public class TransitionEffectSelector : Gtk.Box {
         effect_manager = TransitionEffectsManager.get_instance ();
 
         valign = Gtk.Align.CENTER;
+        // the label inside expands, the selector does not
+        hexpand = false;
 
         var selected_effect = effect_manager.get_effect_name (slideshow_settings.get_string ("transition-effect-id"));
 
@@ -61,6 +63,7 @@ public class TransitionEffectSelector : Gtk.Box {
 
         var button = new Gtk.ToggleButton ();
         button.width_request = 175;
+        button.add_css_class ("effect-button");
         button.tooltip_text = _("Transition Effect");
         button.child = button_grid;
 

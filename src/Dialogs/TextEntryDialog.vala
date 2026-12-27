@@ -52,7 +52,7 @@ public class TextEntryDialog : Granite.Dialog {
     construct {
         var name_label = new Gtk.Label (label);
         name_label.halign = Gtk.Align.START;
-        name_label.add_css_class ("h4");
+        name_label.add_css_class ("title-4");
 
         entry = new Gtk.Entry ();
         entry.hexpand = true;

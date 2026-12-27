@@ -102,16 +102,23 @@ public class Sidebar.Tree : Marble.SourceList {
     }
 
     private const string STYLESHEET = """
-        .sidebar-tree .navigation-sidebar > row:selected > box,
-        .sidebar-tree .navigation-sidebar > row.highlighted > box {
-            background-color: var(--selected-bg-color);
-            color: var(--selected-fg-color);
+        /* The rows keep their height */
+        .sidebar-tree .navigation-sidebar > row > box {
+            padding-top: 3px;
+            padding-bottom: 3px;
         }
 
-        .sidebar-tree .navigation-sidebar > row:selected:backdrop > box,
-        .sidebar-tree .navigation-sidebar > row.highlighted:backdrop > box {
-            background-color: color-mix(in srgb, var(--fg-color) 10%, transparent);
+        /* Grey, and in the accent colour while the sidebar has the keyboard */
+        .sidebar-tree .navigation-sidebar > row:selected > box,
+        .sidebar-tree .navigation-sidebar > row.highlighted > box {
+            background-color: color-mix(in srgb, var(--fg-color) 13%, transparent);
             color: inherit;
+        }
+
+        .sidebar-tree .navigation-sidebar:focus-within > row:selected > box,
+        .sidebar-tree .navigation-sidebar:focus-within > row.highlighted > box {
+            background-color: var(--selected-bg-color);
+            color: var(--selected-fg-color);
         }
     """;
 

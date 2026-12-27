@@ -58,7 +58,7 @@ public class EditableTitle : Gtk.Box {
 
         title = new Gtk.Label (title_name);
         title.ellipsize = Pango.EllipsizeMode.END;
-        title.add_css_class ("h3");
+        title.add_css_class ("title-3");
         title.hexpand = true;
         title.xalign = 0;
 

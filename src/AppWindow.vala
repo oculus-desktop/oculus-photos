@@ -93,10 +93,12 @@ public abstract class AppWindow : PageWindow {
         application_instance.set_accels_for_action (ACTION_PREFIX + ACTION_FULLSCREEN, {"F11"});
         application_instance.set_accels_for_action (ACTION_PREFIX + ACTION_JUMP_TO_FILE, {"<Ctrl><Shift>M"});
         application_instance.set_accels_for_action (ACTION_PREFIX + ACTION_QUIT, {"<Ctrl>Q"});
-        application_instance.set_accels_for_action (ACTION_PREFIX + ACTION_REDO, {"<Ctrl><Shift>Z"});
-        application_instance.set_accels_for_action (ACTION_PREFIX + ACTION_SELECT_ALL, {"<Ctrl>A"});
-        application_instance.set_accels_for_action (ACTION_PREFIX + ACTION_SELECT_NONE, {"<Ctrl><Shift>A"});
-        application_instance.set_accels_for_action (ACTION_PREFIX + ACTION_UNDO, {"<Ctrl>Z"});
+        set_editing_accels (application_instance, true);
+        // Shortcuts that also edit text are the text box's while one is being typed in
+        notify["focus-widget"].connect (() => {
+            var focus = get_focus ();
+            set_editing_accels (application_instance, !(focus is Gtk.Text || focus is Gtk.TextView));
+        });
 
         var css_provider = new Gtk.CssProvider ();
         css_provider.load_from_resource ("/com/oculusdesktop/photos/application.css");
@@ -117,6 +119,18 @@ public abstract class AppWindow : PageWindow {
             on_quit ();
             return true;
         });
+    }
+
+    private static void set_editing_accels (Gtk.Application application, bool enabled) {
+        string[] none = {};
+        string[] redo = {"<Ctrl><Shift>Z"};
+        string[] select_all = {"<Ctrl>A"};
+        string[] select_none = {"<Ctrl><Shift>A"};
+        string[] undo = {"<Ctrl>Z"};
+        application.set_accels_for_action (ACTION_PREFIX + ACTION_REDO, enabled ? redo : none);
+        application.set_accels_for_action (ACTION_PREFIX + ACTION_SELECT_ALL, enabled ? select_all : none);
+        application.set_accels_for_action (ACTION_PREFIX + ACTION_SELECT_NONE, enabled ? select_none : none);
+        application.set_accels_for_action (ACTION_PREFIX + ACTION_UNDO, enabled ? undo : none);
     }
 
     private void remember_dimensions () {

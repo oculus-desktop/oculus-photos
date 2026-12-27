@@ -32,6 +32,7 @@ public class MetadataView : Gtk.Box {
     public MetadataView () {
         var scrolled = new Gtk.ScrolledWindow () {
             hscrollbar_policy = Gtk.PolicyType.NEVER,
+            propagate_natural_width = true,
             hexpand = true,
             vexpand = true
         };

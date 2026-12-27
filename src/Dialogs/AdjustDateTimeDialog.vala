@@ -130,7 +130,9 @@ public class AdjustDateTimeDialog : Granite.Dialog {
             warning ("Unable to fetch preview for %s", source.to_string ());
         }
 
-        var image = (preview != null) ? new Gtk.Image.from_pixbuf (preview) : new Gtk.Image ();
+        var image = (preview != null) ? new Gtk.Picture.for_pixbuf (preview) : new Gtk.Picture ();
+        image.can_shrink = false;
+        image.halign = image.valign = Gtk.Align.CENTER;
         original_time_label = new Gtk.Label (null);
 
         notification = new Gtk.Label ("");

@@ -48,6 +48,8 @@ public class FullscreenWindow : PageWindow {
         toolbar.margin_top = toolbar.margin_bottom = 6;
         toolbar.margin_start = toolbar.margin_end = 6;
         toolbar.add_css_class ("overlay-toolbar");
+        // Only as wide as what is on it: an action bar gives both its ends the width of the wider one
+        toolbar.get_first_child ().get_first_child ().layout_manager = new Gtk.BoxLayout (Gtk.Orientation.HORIZONTAL);
 
         if (page is SlideshowPage) {
             // slideshow page doesn't own toolbar to hide it, subscribe to signal instead

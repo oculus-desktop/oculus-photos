@@ -89,9 +89,16 @@ public bool has_only_key_modifier (Gdk.ModifierType field, Gdk.ModifierType mask
 }
 
 public Gtk.Image icon_image (string name, Gtk.IconSize size) {
-    return new Gtk.Image.from_icon_name (name) {
+    var image = new Gtk.Image.from_icon_name (name) {
         icon_size = size
     };
+
+    // Toolbar icons stay 24 pixels, where GTK 4's large size is 32
+    if (size == Gtk.IconSize.LARGE) {
+        image.pixel_size = 24;
+    }
+
+    return image;
 }
 
 public Gtk.Button icon_button (string name, Gtk.IconSize size) {

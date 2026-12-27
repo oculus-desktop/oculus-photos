@@ -58,7 +58,7 @@ public abstract class EventsDirectoryPage : CheckerboardPage {
     private Menu item_context_menu;
 
     construct {
-        var merge_button = icon_button (Resources.MERGE, Gtk.IconSize.LARGE);
+        var merge_button = new Gtk.Button ();
         bind_button (merge_button, get_action ("Merge"));
         merge_button.tooltip_text = _("Merge events");
 

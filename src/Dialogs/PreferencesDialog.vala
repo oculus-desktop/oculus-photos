@@ -41,7 +41,7 @@ public class PreferencesDialog {
         file_settings = new GLib.Settings (Config.FILES_PREFS_SCHEMA_NAME);
 
         dialog = new Granite.Dialog ();
-        dialog.width_request = 450;
+        dialog.width_request = 362;
         dialog.resizable = false;
         dialog.deletable = false;
         dialog.hide_on_close = true; // prevent widgets from getting destroyed
@@ -59,10 +59,13 @@ public class PreferencesDialog {
         };
         button_content.append (new Gtk.Image.from_icon_name ("folder"));
         button_content.append (library_dir_name);
-        button_content.append (new Gtk.Image.from_icon_name ("document-open-symbolic"));
+        button_content.append (new Gtk.Image.from_icon_name ("pan-down-symbolic"));
         library_dir_button = new Gtk.Button () {
-            child = button_content
+            child = button_content,
+            halign = Gtk.Align.START,
+            width_request = 117
         };
+        library_dir_button.add_css_class ("folder-button");
         library_dir_button.clicked.connect (choose_library_dir);
 
         var library_dir_label = new Gtk.Label.with_mnemonic (_("_Import photos to:"));

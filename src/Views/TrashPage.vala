@@ -194,7 +194,7 @@ public class TrashPage : CheckerboardPage {
                                         };
         actions += delete_action;
 
-        ActionEntry restore = { "Restore", null, Resources.RESTORE_PHOTOS_MENU, "Restore", Resources.RESTORE_PHOTOS_TOOLTIP,
+        ActionEntry restore = { "Restore", null, Resources.RESTORE_PHOTOS_MENU, null, Resources.RESTORE_PHOTOS_TOOLTIP,
                                     on_restore
                                   };
         actions += restore;

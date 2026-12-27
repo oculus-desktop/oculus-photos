@@ -117,9 +117,10 @@ public class Menu : Object {
 
         var actions = new SimpleActionGroup ();
         int next = 0;
-        popover = new Gtk.PopoverMenu.from_model (build (actions, ref next));
-        popover.insert_action_group ("menu", actions);
+        // Submenus open beside their item
+        popover = new Gtk.PopoverMenu.from_model_full (build (actions, ref next), Gtk.PopoverMenuFlags.NESTED);
         popover.set_parent (parent);
+        popover.insert_action_group ("menu", actions);
         popover.has_arrow = false;
         popover.halign = Gtk.Align.START;
         popover.pointing_to = Gdk.Rectangle () { x = (int) x, y = (int) y, width = 1, height = 1 };
@@ -169,8 +170,13 @@ public class Menu : Object {
             }
 
             var entry = new GLib.MenuItem (item.label, null);
-            if (item.action_name != null && item.sensitive) {
-                entry.set_action_and_target_value (item.action_name, item.action_target);
+            if (item.action_name != null) {
+                // Through an action of the menu's own, so that no shortcut is shown beside it
+                var proxy = new SimpleAction ("item%d".printf (next++), null);
+                proxy.set_enabled (item.sensitive);
+                connect_target (proxy, item.action_name, item.action_target);
+                actions.add_action (proxy);
+                entry.set_detailed_action ("menu." + proxy.name);
             } else {
                 var action_name = "item%d".printf (next++);
                 var check = item as CheckMenuItem;
@@ -183,10 +189,6 @@ public class Menu : Object {
                 entry.set_detailed_action ("menu." + action_name);
             }
 
-            if (item.accelerator != null) {
-                entry.set_attribute ("accel", "s", item.accelerator);
-            }
-
             section.append_item (entry);
         }
 
@@ -195,6 +197,10 @@ public class Menu : Object {
         }
 
         return model;
+    }
+
+    private void connect_target (SimpleAction proxy, string name, Variant? target) {
+        proxy.activate.connect (() => popover.get_parent ().activate_action_variant (name, target));
     }
 
     private static void connect_item (SimpleAction action, MenuItem item) {

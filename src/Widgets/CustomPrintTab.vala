@@ -47,7 +47,7 @@ public class CustomPrintTab : Gtk.Fixed {
     construct {
         var printed_size_label = new Gtk.Label (_("Printed Image Size"));
         printed_size_label.xalign = 0;
-        printed_size_label.add_css_class ("h4");
+        printed_size_label.add_css_class ("title-4");
 
         standard_size_radio = new Gtk.CheckButton.with_mnemonic (_("Use a _standard size:"));
         standard_size_radio.margin_start = 12;
@@ -109,7 +109,7 @@ public class CustomPrintTab : Gtk.Fixed {
 
         var titles_label = new Gtk.Label (_("Titles"));
         titles_label.xalign = 0;
-        titles_label.add_css_class ("h4");
+        titles_label.add_css_class ("title-4");
 
         title_print_check = new Gtk.CheckButton.with_mnemonic (_("Print image _title"));
         title_print_check.margin_start = 12;
@@ -119,7 +119,7 @@ public class CustomPrintTab : Gtk.Fixed {
 
         var resolution_label = new Gtk.Label (_("Pixel Resolution"));
         resolution_label.xalign = 0;
-        resolution_label.add_css_class ("h4");
+        resolution_label.add_css_class ("title-4");
 
         ppi_entry = new Gtk.SpinButton.with_range (PrintSettings.MIN_CONTENT_PPI, PrintSettings.MAX_CONTENT_PPI, 100);
         ppi_entry.hexpand = true;

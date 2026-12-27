@@ -68,14 +68,18 @@ public class LibraryPhotoPage : EditingHostPage {
         if (return_page != null) {
             var last_name = return_page.get_back_name ();
             // Back Button
-            var back_button = new Gtk.Button ();
-            back_button.clicked.connect (return_to_collection);
+            // Not Granite.BackButton, which is disabled outside a navigation view
+            var back_content = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 3);
+            back_content.append (new Gtk.Image.from_icon_name ("go-previous-symbolic"));
+            back_content.append (new Gtk.Label (last_name));
+            var back_button = new Gtk.Button () {
+                child = back_content
+            };
             back_button.add_css_class ("back-button");
-            back_button.can_focus = false;
+            back_button.clicked.connect (return_to_collection);
+            back_button.focusable = false;
             back_button.valign = Gtk.Align.CENTER;
             back_button.vexpand = false;
-            back_button.visible = false;
-            back_button.label = last_name;
             header_box.append (back_button);
         }
 

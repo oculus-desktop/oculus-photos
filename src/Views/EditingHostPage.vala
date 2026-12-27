@@ -827,7 +827,7 @@ public abstract class EditingHostPage : SinglePhotoPage {
         }
         if (pixbuf == null) {
             // Create empty pixbuf.
-            pixbuf = load_icon_pixbuf ("image-missing", 24, 1);
+            pixbuf = load_icon_pixbuf ("image-missing", 48, 1);
             if (pixbuf != null) {
                 get_canvas_scaling ().perform_on_pixbuf (pixbuf, Gdk.InterpType.NEAREST, true);
             }
@@ -1902,6 +1902,9 @@ public abstract class EditingHostPage : SinglePhotoPage {
             overlay.add_overlay (tool_window);
         }
 
+        // A hidden widget measures nothing
+        tool_window.present ();
+
         int width, height;
         tool_window.measure (Gtk.Orientation.HORIZONTAL, -1, null, out width, null, null);
         tool_window.measure (Gtk.Orientation.VERTICAL, -1, null, out height, null, null);
@@ -1912,14 +1915,20 @@ public abstract class EditingHostPage : SinglePhotoPage {
             x = last_locations[current_tool.name + "_x"];
             y = last_locations[current_tool.name + "_y"];
         } else {
-            // No stored position: centered at the bottom of the photo
+            // No stored position: where the window manager has always put it, centred over the
+            // window and a third of the way down
+            Graphene.Rect area = {};
+            if (root == null || !overlay.compute_bounds (root, out area)) {
+                area.init (0, 0, overlay.get_width (), overlay.get_height ());
+            }
+
             x = (overlay.get_width () - width) / 2;
-            y = overlay.get_height () - height - 12;
+            y = (root == null ? overlay.get_height () : root.get_height ()) - height;
+            y = y / 3 - (int) area.origin.y;
         }
 
         tool_window.margin_start = int.max (0, x);
         tool_window.margin_top = int.max (0, y);
-        tool_window.present ();
     }
 
     protected override void on_next_photo () {
