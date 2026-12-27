@@ -209,7 +209,6 @@ photos_files = files(
     'Widgets/SearchRowModified.vala',
     'Widgets/SearchRowText.vala',
     'Widgets/SliderAssembly.vala',
-    'Widgets/ContractMenuItem.vala',
     'Widgets/CustomPrintTab.vala',
     'compat/Events.vala',
     'compat/Actions.vala',

@@ -52,6 +52,7 @@ public abstract class Page : Gtk.Box {
     private ActionGroup? action_group = null;
     private ActionGroup[]? common_action_groups = null;
     private GLib.List<MenuItem> contractor_menu_items;
+    private Marble.Contractor contractor = new Marble.Contractor ();
     protected Gtk.Box header_box;
     protected GLib.Settings ui_settings;
 
@@ -135,37 +136,74 @@ public abstract class Page : Gtk.Box {
     }
 
     protected void populate_contractor_menu (Menu menu) {
-        File[] files = {};
-        Gee.List<Granite.Services.Contract> contracts = null;
-        try {
-            var selected = get_view ().get_selected_sources ();
-            foreach (var item in selected) {
-                if (item is MediaSource) {
-                    files += ((MediaSource)item).get_file ();
-                }
-            }
-
-            contracts = Granite.Services.ContractorProxy.get_contracts_for_files (files);
-        } catch (Error e) {
-            warning (e.message);
-        }
-        // Remove old contracts
+        // Remove the actions listed last time
         foreach (var item in contractor_menu_items) {
             menu.remove (item);
         }
 
         contractor_menu_items = new GLib.List<MenuItem> ();
 
-        //and replace it with menu_item from contractor
-        for (int i = 0; contracts != null && i < contracts.size; i++) {
-            var contract = contracts.get (i);
-            var sources = view.get_selected_sources (); // Maybe empty list?
-            if (sources.size > 0) {
-                var menu_item = new ContractMenuItem (contract, sources);
-                menu.append (menu_item);
-                contractor_menu_items.append (menu_item);
+        var sources = new Gee.ArrayList<MediaSource> ();
+        File[] files = {};
+        foreach (var source in get_view ().get_selected_sources ()) {
+            if (source is MediaSource) {
+                sources.add ((MediaSource) source);
+                files += ((MediaSource) source).get_file ();
             }
         }
+
+        if (sources.size == 0) {
+            return;
+        }
+
+        try {
+            var entries = contractor.get_entries (files);
+            foreach (unowned var entry in entries) {
+                var item = contract_item (entry, sources);
+                menu.append (item);
+                contractor_menu_items.append (item);
+            }
+        } catch (Error e) {
+            warning (e.message);
+        }
+    }
+
+    private MenuItem contract_item (Marble.ContractorEntry entry, Gee.List<MediaSource> sources) {
+        var item = new MenuItem.with_label (entry.name);
+        if (entry.children != null) {
+            item.submenu = new Menu ();
+            foreach (unowned var child in entry.children) {
+                item.submenu.append (contract_item (child, sources));
+            }
+        } else {
+            var id = entry.id;
+            item.activate.connect (() => run_contract (id, sources));
+        }
+
+        return item;
+    }
+
+    private void run_contract (string id, Gee.List<MediaSource> sources) {
+        try {
+            File[] files = {};
+            foreach (var source in sources) {
+                files += contract_file (source);
+            }
+
+            contractor.execute (id, files);
+        } catch (Error e) {
+            warning (e.message);
+        }
+    }
+
+    // What an action is given: a photo as it looks now, and anything else as it is
+    internal static File contract_file (MediaSource source) throws Error {
+        var photo = source as Photo;
+        if (photo != null && photo.get_file_format () != PhotoFileFormat.RAW && photo.has_alterations ()) {
+            return photo.get_modified_file ();
+        }
+
+        return source.get_file ();
     }
 
     protected void populate_portal_menu_items () {
