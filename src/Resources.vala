@@ -256,15 +256,13 @@ public Gdk.Pixbuf? get_flag_trinket () {
     cr.rectangle (0, 0, padded_size, padded_size);
     cr.paint ();
 
-    var icon = Gtk.IconTheme.get_for_display (Gdk.Display.get_default ()).lookup_icon (
-        ICON_FLAGGED_PAGE, null, size, 1, Gtk.TextDirection.NONE, 0);
-    try {
-        var flag = new Gdk.Pixbuf.from_file_at_size (icon.file.get_path (), size, size);
-        Gdk.cairo_set_source_pixbuf (cr, flag, FLAG_PADDING, FLAG_PADDING);
-        cr.paint ();
-    } catch (Error e) {
+    var flag = load_icon_pixbuf (ICON_FLAGGED_PAGE, size, 1);
+    if (flag == null) {
         return null;
     }
+
+    Gdk.cairo_set_source_pixbuf (cr, flag, FLAG_PADDING, FLAG_PADDING);
+    cr.paint ();
 
     flag_trinket_cache = Gdk.pixbuf_get_from_surface (surface, 0, 0, padded_size, padded_size);
     return flag_trinket_cache;

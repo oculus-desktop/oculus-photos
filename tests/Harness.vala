@@ -37,13 +37,26 @@ namespace Harness {
             return;
         }
 
-        Gtk.init ();
-        Granite.init ();
+        // A bus of its own: the app claims a name there, and suites run side by side. Before GTK starts, because the
+        // bus's watcher is a fork that leaves through exit (), and once Mesa is loaded that waits for threads the
+        // fork does not have, so the test never goes on
+        string[] display = { "DISPLAY", "WAYLAND_DISPLAY", "XDG_RUNTIME_DIR" };
+        string?[] shown = {};
+        foreach (unowned var name in display) {
+            shown += Environment.get_variable (name);
+        }
 
-        // A bus of its own: the app claims a name there, and suites run side by side. After GTK has connected to the
-        // display, which starting the bus would hide
         bus = new TestDBus (TestDBusFlags.NONE);
         bus.up ();
+        // Starting the bus hides the display from what it starts
+        for (int i = 0; i < display.length; i++) {
+            if (shown[i] != null) {
+                Environment.set_variable (display[i], shown[i], true);
+            }
+        }
+
+        Gtk.init ();
+        Granite.init ();
         CommandlineOptions.no_runtime_monitoring = !monitoring;
         AppDirs.init (program);
         GExiv2.initialize ();
