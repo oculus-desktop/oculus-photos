@@ -160,10 +160,16 @@ popover.app-menu .modelbutton {
     font-weight: normal;
 }
 
-popover.app-menu .modelbutton:not(:hover) {
+popover.app-menu .modelbutton {
     background: none;
     border: none;
     box-shadow: none;
+}
+
+/* Lit under the pointer and the keyboard, as a row of any other menu is */
+popover.app-menu .modelbutton:hover:not(:disabled),
+popover.app-menu .modelbutton:focus-visible {
+    background: alpha(currentColor, 0.1);
 }
 
 /* The rubber band of the thumbnail grid, which is drawn by hand */
