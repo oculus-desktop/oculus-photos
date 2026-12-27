@@ -198,7 +198,8 @@ namespace LibraryTest {
             run (new RotateSingleCommand (photo, Rotation.CLOCKWISE, "Rotate", "Rotating"));
             var sent = Page.contract_file (photo);
             assert_false (sent.equal (original));
-            var pixbuf = new Gdk.Pixbuf.from_file (sent.get_path ());
+            // The copy says how it is turned in its orientation tag
+            var pixbuf = new Gdk.Pixbuf.from_file (sent.get_path ()).apply_embedded_orientation ();
             assert_cmpint (pixbuf.width, CompareOperator.EQ, photo.get_dimensions ().width);
             assert_cmpint (pixbuf.height, CompareOperator.EQ, photo.get_dimensions ().height);
             undo ();
