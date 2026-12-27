@@ -7,6 +7,8 @@
 namespace Harness {
     public string program;
     public string root;
+    // Whether the library watches its folder, as the app does unless told not to
+    public bool monitoring = false;
     private bool library_ready = false;
     private TestDBus? bus = null;
 
@@ -42,7 +44,7 @@ namespace Harness {
         // display, which starting the bus would hide
         bus = new TestDBus (TestDBusFlags.NONE);
         bus.up ();
-        CommandlineOptions.no_runtime_monitoring = true;
+        CommandlineOptions.no_runtime_monitoring = !monitoring;
         AppDirs.init (program);
         GExiv2.initialize ();
         Photos.Application.init ();

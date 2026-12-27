@@ -121,6 +121,8 @@ photos_tests = executable(
         'tests/FormatsTest.vala',
         'tests/ImportTest.vala',
         'tests/LibraryTest.vala',
+        'tests/UiTest.vala',
+        'tests/Drive.vala',
         'tests/SettingsMigrationTest.vala'
     ),
     photos_files,

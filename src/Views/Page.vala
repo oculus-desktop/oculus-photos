@@ -376,7 +376,10 @@ public abstract class Page : Gtk.Box {
     }
 
     private ButtonEvent button_event (Gtk.GestureClick click, double x, double y) {
-        var event = new ButtonEvent (event_source, x, y, click.get_current_button (), click.get_current_event_state ());
+        // A gesture emitted by the program, as the tests do, has no event to take the button from
+        var button = click.get_current_button ();
+        var event = new ButtonEvent (event_source, x, y, button != 0 ? button : click.button,
+                                     click.get_current_event_state ());
         event.time = click.get_current_event_time ();
         pointer_x = x;
         pointer_y = y;

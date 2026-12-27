@@ -15,6 +15,7 @@ int main (string[] args) {
     FormatsTest.add_tests ();
     ImportTest.add_tests ();
     LibraryTest.add_tests ();
+    UiTest.add_tests ();
 
     var status = Test.run ();
     Harness.stop ();

@@ -744,6 +744,11 @@ public class LibraryMonitor : DirectoryMonitor {
     // monitor is negated).
     public static void blacklist_file (File file, string reason) {
         mdbg ("[%s] Blacklisting %s".printf (reason, file.get_path ()));
+        // No list until there is a monitor, and with none there is nothing to hide the file from
+        if (blacklist == null) {
+            return;
+        }
+
         lock (blacklist) {
             blacklist.add (file);
         }
@@ -752,6 +757,10 @@ public class LibraryMonitor : DirectoryMonitor {
     public static void unblacklist_file (File file) {
         // don't want to immediately remove the blacklisted file because the monitoring events
         // can come in much later
+        if (blacklist == null) {
+            return;
+        }
+
         lock (blacklist) {
             if (blacklist.contains (file) && !to_unblacklist.contains (file))
                 to_unblacklist.enqueue (file);
@@ -771,6 +780,10 @@ public class LibraryMonitor : DirectoryMonitor {
     }
 
     public static bool is_blacklisted (File file) {
+        if (blacklist == null) {
+            return false;
+        }
+
         lock (blacklist) {
             return blacklist.contains (file);
         }

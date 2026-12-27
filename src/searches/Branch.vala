@@ -128,6 +128,10 @@ public class Searches.SidebarEntry : Sidebar.SimplePageEntry, Sidebar.Renameable
     }
 
     public void rename (string new_name) {
+        // A name still being typed is committed when the album is removed from under it
+        if (!SavedSearchTable.get_instance ().exists (search.get_name ()))
+            return;
+
         if (!SavedSearchTable.get_instance ().exists (new_name))
             AppWindow.get_command_manager ().execute (new RenameSavedSearchCommand (search, new_name));
         else if (new_name != search.get_name ())

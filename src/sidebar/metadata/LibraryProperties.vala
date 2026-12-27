@@ -103,7 +103,8 @@ private class LibraryProperties : Properties {
         if (media_source != null && is_media) {
             comment = comment_entry.get_text ().strip ();
 
-            if (comment != null && comment != media_source.get_comment ()) {
+            // No comment is stored as none at all, which an empty box must not count as a change to
+            if (comment != null && comment != (media_source.get_comment () ?? "")) {
                 AppWindow.get_command_manager ().execute (new EditCommentCommand (media_source, comment));
             }
 
