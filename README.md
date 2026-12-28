@@ -3,7 +3,7 @@
 The photo app of Oculus Desktop (`com.oculusdesktop.photos`): import photos from folders and cameras, organize them by
 event and tag, and edit them without changing the originals.
 
-Oculus Photos is a fork of [elementary Photos](https://github.com/elementary/photos), based on upstream commit
+Oculus Photos originated as [elementary Photos](https://github.com/elementary/photos), has been heavily modified and is maintained by Oculus. It started from upstream commit
 `8ecbad08` (after 8.0.2), which in turn descends from Yorba's Shotwell. It is versioned with the platform. Upstream
 changes are merged by hand:
 
