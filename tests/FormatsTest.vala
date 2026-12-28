@@ -141,6 +141,54 @@ namespace FormatsTest {
         assert_true (PhotoFileFormat.JFIF.can_write ());
     }
 
+    // Files opens a picture by what it holds, whatever its name ("Unnamed Download")
+    private static void test_opens_by_content () {
+        var folder = Harness.folder ("nameless");
+        foreach (var type in new string[] { "jpeg", "png" }) {
+            var file = Harness.picture (folder, "Unnamed " + type, type, 0x336699ff);
+            assert_false (PhotoFileFormat.is_file_supported (file));
+            assert_true (PhotoFileFormat.is_file_openable (file));
+        }
+
+        var text = folder.get_child ("notes");
+        try {
+            FileUtils.set_contents (text.get_path (), "not a picture");
+        } catch (Error e) {
+            error ("%s", e.message);
+        }
+
+        assert_false (PhotoFileFormat.is_file_openable (text));
+    }
+
+    // An error that is only a title once showed no dialog at all
+    private static void test_shows_an_error_without_details () {
+        int before = Drive.answered;
+        Drive.answer (Gtk.ResponseType.CLOSE);
+        AppWindow.error_message ("x");
+        assert_cmpint (Drive.answered, CompareOperator.EQ, before + 1);
+    }
+
+    // Saving a turned picture over a file with no extension once wrote a second file beside it
+    private static void test_saves_over_a_nameless_file () {
+        var folder = Harness.folder ("saved");
+        var file = Harness.picture (folder, "Unnamed", "jpeg", 0x336699ff);
+        DirectPhoto.init (file);
+        DirectPhoto photo;
+        assert_null (DirectPhoto.global.fetch (file, out photo, false));
+        photo.demand_load ();
+        photo.rotate (Rotation.CLOCKWISE);
+
+        try {
+            photo.export (file, Scaling.for_original (), Jpeg.Quality.HIGH, PhotoFileFormat.JFIF);
+        } catch (Error e) {
+            error ("%s", e.message);
+        }
+
+        assert_false (folder.get_child ("Unnamed.jpg").query_exists ());
+        var turned = detect (file);
+        assert_cmpint (turned.metadata.get_orientation (), CompareOperator.EQ, Orientation.RIGHT_TOP);
+    }
+
     private static void teardown () {
     }
 
@@ -153,6 +201,9 @@ namespace FormatsTest {
         suite.add (new TestCase ("identifies-lead-bytes", setup, test_identifies_lead_bytes, teardown));
         suite.add (new TestCase ("stored-numbers", setup, test_stored_numbers, teardown));
         suite.add (new TestCase ("extensions", setup, test_extensions, teardown));
+        suite.add (new TestCase ("opens-by-content", setup, test_opens_by_content, teardown));
+        suite.add (new TestCase ("shows-an-error-without-details", setup, test_shows_an_error_without_details, teardown));
+        suite.add (new TestCase ("saves-over-a-nameless-file", setup, test_saves_over_a_nameless_file, teardown));
         TestSuite.get_root ().add_suite ((owned) suite);
     }
 }

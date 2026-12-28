@@ -127,6 +127,23 @@ public enum PhotoFileFormat {
         return is_basename_supported (file.get_basename ());
     }
 
+    // For a file asked for by name, which the file manager picks by content and so may have no extension
+    public static bool is_file_openable (File file) {
+        if (is_file_supported (file))
+            return true;
+
+        var interrogator = new PhotoFileInterrogator (file, PhotoFileSniffer.Options.NO_MD5);
+        try {
+            interrogator.interrogate ();
+        } catch (Error err) {
+            debug ("Unable to interrogate %s: %s", file.get_path (), err.message);
+
+            return false;
+        }
+
+        return interrogator.get_detected_photo_information () != null;
+    }
+
     public static bool is_basename_supported (string basename) {
         string name, ext;
         disassemble_filename (basename, out name, out ext);

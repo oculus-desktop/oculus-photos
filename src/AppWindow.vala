@@ -153,7 +153,7 @@ public abstract class AppWindow : PageWindow {
     public static void error_message (string title, string? message = null, Gtk.Window? parent = null) {
         var dialog = new Granite.MessageDialog.with_image_from_icon_name (
             title,
-            message,
+            message ?? "",
             "dialog-error",
             Gtk.ButtonsType.CLOSE
         );

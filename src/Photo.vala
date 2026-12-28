@@ -3606,8 +3606,9 @@ public abstract class Photo : PhotoSource, Dateable {
 
         PhotoFileFormatProperties format_properties = export_reader.get_file_format ().get_properties ();
 
-        // Build a destination file with the caller's name but the appropriate extension
-        File dest_file = format_properties.convert_file_extension (file);
+        // Build a destination file with the caller's name but the appropriate extension. Saving
+        // over the photo keeps its name, which may have none.
+        File dest_file = file.equal (get_master_file ()) ? file : format_properties.convert_file_extension (file);
 
         // Create a PhotoFileMetadataWriter that matches the PhotoFileReader's file format
         PhotoFileMetadataWriter writer = export_reader.get_file_format ().create_metadata_writer (

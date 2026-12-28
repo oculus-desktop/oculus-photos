@@ -99,7 +99,7 @@ public class DirectPhotoPage : EditingHostPage {
             AppWindow.error_message (_ ("%s does not exist.").printf (file.get_path ()));
         else if (!FileUtils.test (file.get_path (), FileTest.IS_REGULAR))
             AppWindow.error_message (_ ("%s is not a file.").printf (file.get_path ()));
-        else if (!PhotoFileFormat.is_file_supported (file))
+        else if (!PhotoFileFormat.is_file_openable (file))
             AppWindow.error_message (_ ("%s does not support the file format of\n%s.").printf (
                                          _ (Resources.APP_TITLE), file.get_path ()));
         else
